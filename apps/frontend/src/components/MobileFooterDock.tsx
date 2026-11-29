@@ -1,6 +1,6 @@
 import { Link, useLocation } from "react-router-dom";
 import { motion } from "motion/react";
-import { FolderOpen, Home, Layers, LayoutDashboard } from "lucide-react";
+import { BookOpen, FolderOpen, Home, Layers, LayoutDashboard } from "lucide-react";
 import type { Role } from "@/lib/auth";
 
 export interface MobileFooterDockProps {
@@ -23,15 +23,16 @@ const unauthenticatedItems: DockItem[] = [
 export function MobileFooterDock({ isAuthenticated, activeRole }: MobileFooterDockProps) {
   const location = useLocation();
 
-  const canAccessResources =
+  const canAccessStudio =
     activeRole === "teacher" ||
     activeRole === "org_admin" ||
     activeRole === "platform_admin";
 
-  const authenticatedItems: DockItem[] = canAccessResources
+  const authenticatedItems: DockItem[] = canAccessStudio
     ? [
         { key: "home", label: "Home", to: "/", icon: Home },
         { key: "dashboard", label: "Dashboard", to: "/dashboard", icon: LayoutDashboard },
+        { key: "lessons", label: "Lessons", to: "/lessons", icon: BookOpen },
         { key: "resources", label: "Resources", to: "/resources", icon: FolderOpen },
       ]
     : [
@@ -47,6 +48,9 @@ export function MobileFooterDock({ isAuthenticated, activeRole }: MobileFooterDo
     }
     if (item.to === "/") {
       return location.pathname === "/" && location.hash !== "#engines";
+    }
+    if (item.to === "/lessons") {
+      return location.pathname === "/lessons" || location.pathname.startsWith("/lessons/");
     }
     return location.pathname === item.to;
   };

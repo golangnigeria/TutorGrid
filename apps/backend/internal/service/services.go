@@ -14,6 +14,7 @@ type Services struct {
 	Auth     *AuthService
 	Tenancy  *TenancyService
 	Resource *ResourceService
+	Lesson   *LessonService
 	Job      *job.JobService
 }
 
@@ -42,10 +43,13 @@ func NewServices(s *server.Server, repos *repository.Repositories) (*Services, e
 		s.Job.SetResourceJobHandler(resourceService)
 	}
 
+	lessonService := NewLessonService(repos.Lesson, repos.Resource, s.Logger)
+
 	return &Services{
 		Job:      s.Job,
 		Auth:     authService,
 		Tenancy:  tenancyService,
 		Resource: resourceService,
+		Lesson:   lessonService,
 	}, nil
 }

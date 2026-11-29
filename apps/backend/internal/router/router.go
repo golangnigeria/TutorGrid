@@ -94,5 +94,19 @@ func NewRouter(s *server.Server, h *handler.Handlers, services *service.Services
 	resources.DELETE("/:id", h.Resource.Delete,
 		middlewares.Auth.RequirePermission(model.PermissionResourceWrite))
 
+	// tenant-scoped Lesson Studio routes (Slice 4a: teacher & admin authoring; learners receive 403)
+	lessons := authed.Group("/lessons",
+		middlewares.Auth.RequireTenant,
+		middlewares.Auth.RequirePermission(model.PermissionLessonAuthor),
+	)
+	lessons.GET("", h.Lesson.List)
+	lessons.POST("", h.Lesson.Create)
+	lessons.GET("/:id", h.Lesson.Get)
+	lessons.PUT("/:id/draft", h.Lesson.SaveDraft)
+	lessons.POST("/:id/duplicate", h.Lesson.Duplicate)
+	lessons.POST("/:id/archive", h.Lesson.Archive)
+	lessons.POST("/:id/unarchive", h.Lesson.Unarchive)
+	lessons.DELETE("/:id", h.Lesson.Delete)
+
 	return router
 }

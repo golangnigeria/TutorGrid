@@ -10,6 +10,7 @@ type Handlers struct {
 	OpenAPI  *OpenAPIHandler
 	Tenancy  *TenancyHandler
 	Resource *ResourceHandler
+	Lesson   *LessonHandler
 }
 
 func NewHandlers(s *server.Server, services *service.Services) *Handlers {
@@ -18,5 +19,6 @@ func NewHandlers(s *server.Server, services *service.Services) *Handlers {
 		OpenAPI:  NewOpenAPIHandler(s),
 		Tenancy:  NewTenancyHandler(s, services.Tenancy, services.Auth),
 		Resource: NewResourceHandler(s, services.Resource),
+		Lesson:   NewLessonHandler(s, services.Lesson),
 	}
 }

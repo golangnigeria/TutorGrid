@@ -336,6 +336,66 @@ func (r *ResourceRepository) ListReady(
 	return items, nil
 }
 
+// GetReadyByIDs batch-fetches tenant-scoped ready resources under PostgreSQL RLS.
+func (r *ResourceRepository) GetReadyByIDs(
+	ctx context.Context,
+	tenantID uuid.UUID,
+	ids []uuid.UUID,
+) (map[uuid.UUID]model.Resource, error) {
+	result := make(map[uuid.UUID]model.Resource, len(ids))
+	if len(ids) == 0 {
+		return result, nil
+	}
+
+	err := database.RunInTenantTx(ctx, r.pool, tenantID, func(ctx context.Context, tx pgx.Tx) error {
+		rows, err := tx.Query(ctx, `
+			SELECT id, tenant_id, uploaded_by_user_id, filename, content_type,
+			       size_bytes, object_key, etag, status, malware_scan_status, created_at, updated_at
+			FROM public.resources
+			WHERE id = ANY(@ids) AND status = 'ready'
+		`, pgx.StrictNamedArgs{
+			"ids": ids,
+		})
+		if err != nil {
+			return err
+		}
+		defer rows.Close()
+
+		for rows.Next() {
+			var res model.Resource
+			var statusStr, scanStr string
+			var etagPtr *string
+			if err := rows.Scan(
+				&res.ID,
+				&res.TenantID,
+				&res.UploadedByUserID,
+				&res.Filename,
+				&res.ContentType,
+				&res.SizeBytes,
+				&res.ObjectKey,
+				&etagPtr,
+				&statusStr,
+				&scanStr,
+				&res.CreatedAt,
+				&res.UpdatedAt,
+			); err != nil {
+				return err
+			}
+			if etagPtr != nil {
+				res.ETag = *etagPtr
+			}
+			res.Status = model.ResourceStatus(statusStr)
+			res.MalwareScanStatus = model.MalwareScanStatus(scanStr)
+			result[res.ID] = res
+		}
+		return rows.Err()
+	})
+	if err != nil {
+		return nil, fmt.Errorf("repository: batch get ready resources: %w", err)
+	}
+	return result, nil
+}
+
 // ListReconcileCandidates calls the tightly constrained SECURITY DEFINER pointer function
 // owned by tutorgrid_reconcile_definer (NOLOGIN NOSUPERUSER NOBYPASSRLS), returning ONLY
 // (tenant_id, resource_id, status) pointers for bounded reconciliation.

@@ -15,9 +15,9 @@
 
 ---
 
-## Phase 1 — Secure Platform Skeleton *(Auth Done — Slice 2b; NATS + B2 Storage In Progress — Slice 3)*
+## Phase 1 — Secure Platform Skeleton *(Completed — Slices 2b & 3)*
 - [x] **Slice 2 / 2b (Accepted — `ADR 0002`):** Embedded Limen (`github.com/thecodearcher/limen`) Google & GitHub OAuth (no email/password), `limen_*` schema coexistence, PostgreSQL Dual RLS (zero `SECURITY DEFINER`), server-bound active workspace switching (`user_active_tenants`), RBAC (`platform_admin`, `org_admin`, `teacher`, `learner`), atomic email-restricted invitations with transactional outbox + Resend, in-app pending invitation discovery, and TutorGrid Circle dark-only React shell.
-- [ ] **Slice 3 (Stage 1: `ADR 0006` NATS JetStream; Stage 2: `ADR 0003` Backblaze B2-Only Resource Library):**
+- [x] **Slice 3 (Stage 1: `ADR 0006` NATS JetStream; Stage 2: `ADR 0003` Backblaze B2-Only Resource Library):**
   - Restore **NATS JetStream** as the single durable job/event system (removing Asynq and migrating Slice 2b invitation emails onto JetStream).
   - Single S3-compatible Go storage adapter (`aws-sdk-go-v2/service/s3`) targeting **Backblaze B2 exclusively** across dev, test/CI, staging, and production (no MinIO; separate private dev & test buckets; opt-in live B2 tests that never fall back to dev bucket).
   - Two-step direct presigned PUT upload (`pending` → `HeadObject` untrusted-size check + magic-byte + deep OOXML PPTX validation → idempotent `ready`), 25 MB cap, MIME allowlist (PNG, JPEG, WebP, PDF, PPT, PPTX; no raw SVG), 5-min `Content-Disposition: attachment` presigned GET (zero inline rendering), durable partial-failure reconciliation (`deleting` state + JetStream retries + bounded periodic reconciler via non-login/`NOBYPASSRLS` pointer function), and `malware_scan_status = 'pending'` extension point (**mandatory real malware-scanning gate required before broader learner-facing resource delivery**).
@@ -27,14 +27,20 @@
 
 ---
 
-## Phase 2 — Lesson Studio Vertical Slice *(Slice 4)*
-- Create, edit, save, duplicate, and archive lessons with extensible metadata (title, subject, grade/age band, topic, objectives, duration).
-- Ordered sections/steps with add, edit, reorder, and delete (structured content blocks—never one opaque HTML blob).
-- Attach uploaded PDF/PowerPoint/image resources as reference materials (no silent auto-conversion into editable lessons).
-- Explicit draft autosave, preview, and **immutable `lesson_versions` publishing**.
-- *Open decision before coding:* Confirm math/equation renderer (`OD-06`, KaTeX recommended).
+## Phase 2 — Lesson Studio Vertical Slices *(Slices 4a, 4b & 4c — `ADR 0007`)*
+- [x] **Slice 4a — Core Lesson Studio, `FORCE RLS`, 2-Level Outline, Rich Text & Resource Attachments:**
+  - Create, edit, save, duplicate, archive/unarchive, and delete (unpublished-only) lessons with full extensible instructional metadata (title, description, subject, grade/age band, topic/subtopics, objectives, expected outcomes, prerequisites, teaching methodology, assessment criteria, teacher prep notes, flexible JSONB curriculum mappings, duration, and Pre-K–12 density mode).
+  - Focused 2-panel Studio workspace (`/lessons` library + `/lessons/:id` editor with Left 2-level outline supporting Sections + optional Subsections/Steps with stage tags & durations, Center Document editor, collapsible Metadata drawer, explicit `Unsaved / Saving / Saved / Error` autosave with `draft_revision` optimistic concurrency, and 50-step client Undo/Redo).
+  - TutorGrid-owned typed JSON content blocks starting with **Tiptap (ProseMirror JSON)** rich text (server-validated node/mark/URL allowlist) and **Resource Library attachment cards** (all unscanned B2 files remain attachment-only downloads with captions, presentation cues, and `Unscanned` badges; zero inline rendering and no PDF/PPTX auto-conversion).
+  - Author/admin edit RBAC, peer-teacher read/duplicate on published lessons only (private drafts protected), and `403 Forbidden` for learners enforced server-side + PostgreSQL `FORCE ROW LEVEL SECURITY`.
+- [ ] **Slice 4b — Rich STEM & Pedagogical Blocks (`OD-06` KaTeX) & Immutable Versioning / Restore:**
+  - Expand typed block palette to **KaTeX math equations** (`OD-06` confirmed, `trust: false`), **syntax-highlighted code snippets** (`prism-react-renderer`), **structured tables**, **worked examples** (step-by-step with optional math), and **teacher-only prep notes** (strictly hidden from learner views).
+  - Immutable `lesson_versions` publishing (`v1`, `v2`, ...) with optional release notes, DB-enforced immutability (`SELECT, INSERT` only + trigger), Version History drawer (inspect any snapshot read-only), **Restore-to-Draft**, and graceful `Resource Unavailable` status if an attached Resource Library file was later deleted.
+- [ ] **Slice 4c — Templates, Reusable Libraries & Interactive Multi-Mode Preview:**
+  - Curated Pre-K–12 starter templates (*Blank Studio*, *5E Science Inquiry*, *Guided Math Workshop*, *Early Reading & Phonics*, *STEM Coding Lab*), **Save-as-Template**, and **Personal + opt-in Workspace-shared** reusable templates, sections, and blocks library (always deep-copied on insert so originals are never mutated).
+  - Full Interactive Preview Mode: **Teacher View** vs. **Learner View** (strips teacher-only notes & prep metadata), **Document Mode** vs. keyboard-navigable **Slide Deck Mode**, **Pre-K–12 density rendering**, and **Desktop / Tablet / Mobile** viewport preview frames.
 
-**Exit gate:** Teacher completes create → edit → attach resource → preview → publish; version immutability and cross-tenant isolation tests pass.
+**Exit gate:** Teacher completes template/create → 2-level outline & STEM/pedagogical authoring → resource attachment → multi-mode preview → immutable publish & restore → reusable section deep-copy; immutability, optimistic concurrency, RBAC, and cross-tenant `FORCE RLS` tests pass.
 
 ---
 

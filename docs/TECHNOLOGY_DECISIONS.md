@@ -39,6 +39,7 @@
 | **Secrets Management** | Northflank secrets initially; Vault later if justified | Confirmed direction | Master Blueprint §18.5, §23 | — |
 | **Observability** | New Relic APM + Zerolog *(supersedes OTel/Prometheus/Grafana/Sentry)* | Confirmed | Explicit Product-Owner Decision (2026-11-27); ADR 0005 | [`ADR 0005`](./ADR/0005-go-boilerplate-pgx-tern-asynq-newrelic.md) |
 | **Transactional Email** | Resend (`resend-go/v2`) | Confirmed | Explicit Product-Owner Decision (2026-11-27); ADR 0005 | [`ADR 0005`](./ADR/0005-go-boilerplate-pgx-tern-asynq-newrelic.md) |
+| **Lesson Studio Editor & Math** | TutorGrid-owned typed JSON blocks + **Tiptap** (ProseMirror JSON) + **KaTeX** (`OD-06` resolved, `trust: false`) + `prism-react-renderer` | Confirmed | Explicit Product-Owner Decision (2026-11-28); ADR 0007 | [`ADR 0007`](./ADR/0007-lesson-studio-document-model-tiptap-katex.md) |
 
 ---
 
@@ -51,7 +52,7 @@
 | **OD-03** | **Whiteboard CRDT Library & Algorithm** | **Open** | Master Blueprint §4.2.8, §24 #3. CRDT principles confirmed; exact library/algorithm open. | Phase 3 (Whiteboard) |
 | **OD-04** | **Learner Guest Access** | **Open / Recommended** | Master Blueprint §6.6, §24 #4. Short-lived, scoped, revocable invite tokens discussed; not confirmed. | Phase 4 (Classroom) |
 | **OD-05** | **LiveKit Learner Media Defaults & Permissions** | **Recommended (Pending Approval)** | Master Blueprint §8.6, §24 #6. Learners media-disabled by default with teacher grant/revoke is recommended, not confirmed. | Phase 4 (Classroom) |
-| **OD-06** | **Math / Equation Renderer** | **Recommended (Pending Approval)** | KaTeX candidate; not confirmed in Master Blueprint. | Phase 2 (Lesson Studio) |
+| **OD-06** | **Math / Equation Renderer** | **Confirmed (`ADR 0007`)** | **KaTeX** (`trust: false`, `throwOnError: false`) approved 2026-11-28 for Phase 2 Lesson Studio. | Resolved |
 | **OD-07** | **Pilot Concurrency Profile** | **Open** | `docs/MVP_SCOPE.md`. Must define peak concurrent rooms, participants/room, and event rates before load testing. | Phase 6 (Pilot Hardening) |
 | **OD-08** | **MVP Starter Activity Template List** | **Open** | `docs/MVP_SCOPE.md`. Finalize exact starter count/types (quiz, matching, sorting, fill-in-the-blank). | Phase 5 (Activity Engine) |
 | **OD-09** | **External Partner OIDC/SSO** | **Open (Future)** | Master Blueprint §6.5, §24 #5. Exact provider support and timing open. | Phase 4+ / Partner API |

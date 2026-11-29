@@ -18,6 +18,8 @@ import { TutorGridLockup } from "@/components/TutorGridLogo";
 import { OnboardingView } from "@/components/OnboardingView";
 import { WorkspaceView } from "@/components/WorkspaceView";
 import { ResourcesView } from "@/components/ResourcesView";
+import { LessonsLibraryView } from "@/components/LessonsLibraryView";
+import { LessonStudioView } from "@/components/studio/LessonStudioView";
 import "./index.css";
 
 const PENDING_INVITE_STORAGE_KEY = "tg_pending_invite_token";
@@ -396,6 +398,69 @@ function ResourcesPage({ session }: { session: SessionState }) {
   return <ResourcesView me={session.me} />;
 }
 
+function LessonsPage({ session }: { session: SessionState }) {
+  if (session.status === "loading") {
+    return (
+      <div
+        role="status"
+        className="mx-auto my-12 flex max-w-md items-center justify-center gap-3 rounded-2xl border border-[#F3F0E8]/14 bg-[#181F1A]/82 px-6 py-8 text-sm text-[#A6B0A8] backdrop-blur-md"
+      >
+        <span className="h-2 w-2 animate-pulse rounded-full bg-[#8FAF94]" />
+        Loading Lesson Studio...
+      </div>
+    );
+  }
+  if (session.status === "error") {
+    return (
+      <div
+        role="alert"
+        className="mx-auto my-12 max-w-md rounded-2xl border border-[#D97373]/40 bg-[#181F1A]/88 p-4 text-sm text-[#F4C2C2] backdrop-blur-md"
+      >
+        {session.message}
+      </div>
+    );
+  }
+  if (session.status === "unauthenticated") {
+    return <Navigate to="/sign-in?next=/lessons" replace />;
+  }
+  if (session.me.memberships.length === 0) {
+    return <Navigate to="/dashboard" replace />;
+  }
+  return <LessonsLibraryView me={session.me} />;
+}
+
+function LessonStudioPage({ session }: { session: SessionState }) {
+  const location = useLocation();
+  if (session.status === "loading") {
+    return (
+      <div
+        role="status"
+        className="mx-auto my-12 flex max-w-md items-center justify-center gap-3 rounded-2xl border border-[#F3F0E8]/14 bg-[#181F1A]/82 px-6 py-8 text-sm text-[#A6B0A8] backdrop-blur-md"
+      >
+        <span className="h-2 w-2 animate-pulse rounded-full bg-[#8FAF94]" />
+        Loading Lesson Studio...
+      </div>
+    );
+  }
+  if (session.status === "error") {
+    return (
+      <div
+        role="alert"
+        className="mx-auto my-12 max-w-md rounded-2xl border border-[#D97373]/40 bg-[#181F1A]/88 p-4 text-sm text-[#F4C2C2] backdrop-blur-md"
+      >
+        {session.message}
+      </div>
+    );
+  }
+  if (session.status === "unauthenticated") {
+    return <Navigate to={`/sign-in?next=${encodeURIComponent(location.pathname)}`} replace />;
+  }
+  if (session.me.memberships.length === 0) {
+    return <Navigate to="/dashboard" replace />;
+  }
+  return <LessonStudioView me={session.me} />;
+}
+
 function HomeRoute({ isAuthenticated }: { isAuthenticated: boolean }) {
   const [searchParams] = useSearchParams();
   const legacyInvite = searchParams.get("invite");
@@ -449,6 +514,9 @@ function App() {
       ? session.me.memberships.find((m) => m.tenant_id === session.me.active_tenant_id)?.role ?? null
       : null;
 
+  const isStudioRoute =
+    location.pathname.startsWith("/lessons/") && location.pathname.length > "/lessons/".length;
+
   return (
     <MotionConfig reducedMotion="user">
       <Toaster
@@ -480,7 +548,11 @@ function App() {
           <Navigation7 />
         )}
 
-        <main className="relative z-10 mx-auto w-full max-w-5xl flex-1 px-4 pt-24 pb-28 sm:px-6">
+        <main
+          className={`relative z-10 mx-auto w-full flex-1 px-4 pt-24 sm:px-6 ${
+            isStudioRoute ? "max-w-[1440px] pb-10" : "max-w-5xl pb-28"
+          }`}
+        >
           <Routes>
             <Route
               path="/"
@@ -496,15 +568,19 @@ function App() {
               path="/dashboard"
               element={<DashboardPage session={session} onRefreshMe={loadSession} />}
             />
+            <Route path="/lessons" element={<LessonsPage session={session} />} />
+            <Route path="/lessons/:id" element={<LessonStudioPage session={session} />} />
             <Route path="/resources" element={<ResourcesPage session={session} />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </main>
 
-        <MobileFooterDock
-          isAuthenticated={session.status === "authenticated"}
-          activeRole={activeRole}
-        />
+        {!isStudioRoute && (
+          <MobileFooterDock
+            isAuthenticated={session.status === "authenticated"}
+            activeRole={activeRole}
+          />
+        )}
       </div>
     </MotionConfig>
   );

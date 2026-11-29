@@ -125,3 +125,85 @@
     color: var(--foreground);
   }
 }
+
+/* Lesson Studio Tiptap ProseMirror dark typography */
+.tutorgrid-prose .ProseMirror {
+  outline: none;
+  color: #F3F0E8;
+  line-height: 1.65;
+  min-height: 5.5rem;
+}
+
+.tutorgrid-prose .ProseMirror p.is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
+  float: left;
+  color: #7E8A80;
+  pointer-events: none;
+  height: 0;
+}
+
+.tutorgrid-prose .ProseMirror h1 {
+  font-family: var(--font-display-family);
+  font-size: 1.5rem;
+  font-weight: 600;
+  margin: 0.75rem 0 0.4rem;
+  color: #F3F0E8;
+}
+
+.tutorgrid-prose .ProseMirror h2 {
+  font-family: var(--font-display-family);
+  font-size: 1.25rem;
+  font-weight: 600;
+  margin: 0.65rem 0 0.35rem;
+  color: #F3F0E8;
+}
+
+.tutorgrid-prose .ProseMirror h3 {
+  font-size: 1.05rem;
+  font-weight: 600;
+  margin: 0.5rem 0 0.25rem;
+  color: #E3E1D8;
+}
+
+.tutorgrid-prose .ProseMirror p {
+  margin: 0.35rem 0;
+}
+
+.tutorgrid-prose .ProseMirror ul {
+  list-style-type: disc;
+  padding-left: 1.35rem;
+  margin: 0.45rem 0;
+}
+
+.tutorgrid-prose .ProseMirror ol {
+  list-style-type: decimal;
+  padding-left: 1.35rem;
+  margin: 0.45rem 0;
+}
+
+.tutorgrid-prose .ProseMirror blockquote {
+  border-left: 2px solid #8FAF94;
+  padding-left: 0.85rem;
+  margin: 0.55rem 0;
+  color: #C7CFC8;
+}
+
+.tutorgrid-prose .ProseMirror code {
+  background-color: rgba(243, 240, 232, 0.08);
+  border: 1px solid rgba(243, 240, 232, 0.12);
+  border-radius: 0.35rem;
+  padding: 0.1rem 0.35rem;
+  font-size: 0.85em;
+  color: #D6C29F;
+}
+
+.tutorgrid-prose .ProseMirror a {
+  color: #8FAF94;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.tutorgrid-prose .ProseMirror hr {
+  border-color: rgba(243, 240, 232, 0.14);
+  margin: 0.9rem 0;
+}
