@@ -8,14 +8,21 @@ import {
   ArrowLeft,
   ArrowUp,
   CheckCircle2,
+  Code2,
   Copy,
+  EyeOff,
   FilePlus2,
+  History,
+  ListChecks,
   Loader2,
   Paperclip,
   Redo2,
   RefreshCw,
   Save,
+  Send,
+  Sigma,
   SlidersHorizontal,
+  Table2,
   Trash2,
   Undo2,
 } from "lucide-react";
@@ -25,27 +32,37 @@ import type { ResourceItem } from "@/lib/resources";
 import {
   STAGE_TAG_OPTIONS,
   archiveLesson,
+  blockTypeLabel,
+  defaultCodeSnippetPayload,
+  defaultMathEquationPayload,
+  defaultTablePayload,
+  defaultTeacherNotePayload,
+  defaultWorkedExamplePayload,
   densityModeLabel,
   duplicateLesson,
   emptyRichTextDoc,
   generateStudioId,
   getLesson,
+  publishLesson,
+  restoreLessonVersion,
   saveLessonDraft,
   unarchiveLesson,
+  type BlockType,
   type DensityMode,
   type Lesson,
   type LessonBlock,
+  type LessonBlockPayload,
   type LessonDocument,
   type LessonSection,
   type ResourceAttachmentPayload,
   type StageTag,
-  type TiptapJSONDoc,
 } from "@/lib/lessons";
 import { OutlineSidebar } from "@/components/studio/OutlineSidebar";
-import { RichTextBlockEditor } from "@/components/studio/RichTextBlockEditor";
-import { ResourceAttachmentBlockCard } from "@/components/studio/ResourceAttachmentBlockCard";
+import { BlockRenderer } from "@/components/studio/BlockRenderer";
 import { ResourcePickerModal } from "@/components/studio/ResourcePickerModal";
 import { LessonMetadataInspector } from "@/components/studio/LessonMetadataInspector";
+import { PublishVersionDialog } from "@/components/studio/PublishVersionDialog";
+import { VersionHistoryDrawer } from "@/components/studio/VersionHistoryDrawer";
 
 interface LessonStudioViewProps {
   me: MeResponse;
@@ -102,6 +119,9 @@ export function LessonStudioView({ me }: LessonStudioViewProps) {
   const [inspectorOpen, setInspectorOpen] = useState<boolean>(
     () => typeof window !== "undefined" && window.innerWidth >= 1280,
   );
+  const [publishOpen, setPublishOpen] = useState(false);
+  const [publishing, setPublishing] = useState(false);
+  const [historyOpen, setHistoryOpen] = useState(false);
 
   const [pickerState, setPickerState] = useState<
     | { open: false }
@@ -146,9 +166,11 @@ export function LessonStudioView({ me }: LessonStudioViewProps) {
     void loadDocument();
   }, [loadDocument]);
 
-  const performSave = useCallback(async () => {
+  const performSave = useCallback(async (): Promise<number | null> => {
     const current = docRef.current;
-    if (!current || !current.can_edit || isSavingRef.current) return;
+    if (!current || !current.can_edit || isSavingRef.current) {
+      return current?.lesson.draft_revision ?? null;
+    }
 
     if (saveTimerRef.current) {
       window.clearTimeout(saveTimerRef.current);
@@ -209,6 +231,7 @@ export function LessonStudioView({ me }: LessonStudioViewProps) {
         minute: "2-digit",
       });
       setSaveState({ status: "saved", at: timeStr });
+      return saved.lesson.draft_revision;
     } catch (err) {
       if (err instanceof AuthApiError && err.status === 409) {
         setSaveState({ status: "conflict", message: err.message });
@@ -218,6 +241,7 @@ export function LessonStudioView({ me }: LessonStudioViewProps) {
           message: err instanceof AuthApiError ? err.message : "Autosave failed.",
         });
       }
+      return null;
     } finally {
       isSavingRef.current = false;
     }
@@ -515,7 +539,30 @@ export function LessonStudioView({ me }: LessonStudioViewProps) {
     }));
   };
 
-  const handleAddRichTextBlock = (sectionId: string) => {
+  const handleAddBlock = (sectionId: string, blockType: Exclude<BlockType, "resource_attachment">) => {
+    let payload: LessonBlockPayload;
+    switch (blockType) {
+      case "math_equation":
+        payload = defaultMathEquationPayload();
+        break;
+      case "code_snippet":
+        payload = defaultCodeSnippetPayload();
+        break;
+      case "table":
+        payload = defaultTablePayload();
+        break;
+      case "worked_example":
+        payload = defaultWorkedExamplePayload();
+        break;
+      case "teacher_note":
+        payload = defaultTeacherNotePayload();
+        break;
+      case "rich_text":
+      default:
+        payload = emptyRichTextDoc();
+        break;
+    }
+
     mutateDraft((prev) => {
       const count = prev.blocks.filter((b) => b.section_id === sectionId).length;
       return {
@@ -525,10 +572,10 @@ export function LessonStudioView({ me }: LessonStudioViewProps) {
           {
             id: generateStudioId(),
             section_id: sectionId,
-            block_type: "rich_text",
+            block_type: blockType,
             schema_version: 1,
             position: count,
-            payload: emptyRichTextDoc(),
+            payload,
           },
         ],
       };
@@ -605,10 +652,7 @@ export function LessonStudioView({ me }: LessonStudioViewProps) {
     }
   };
 
-  const handleUpdateBlockPayload = (
-    blockId: string,
-    payload: TiptapJSONDoc | ResourceAttachmentPayload,
-  ) => {
+  const handleUpdateBlockPayload = (blockId: string, payload: LessonBlockPayload) => {
     mutateDraft((prev) => ({
       ...prev,
       blocks: prev.blocks.map((b) => (b.id === blockId ? { ...b, payload } : b)),
@@ -704,6 +748,60 @@ export function LessonStudioView({ me }: LessonStudioViewProps) {
     }
   };
 
+  const handleConfirmPublish = async (changeSummary: string) => {
+    setPublishing(true);
+    try {
+      let revision = doc.lesson.draft_revision;
+      if (saveState.status === "dirty" || saveState.status === "error") {
+        const savedRev = await performSave();
+        if (savedRev === null) {
+          toast.error("Please resolve save issues before publishing.");
+          return;
+        }
+        revision = savedRev;
+      }
+
+      const res = await publishLesson(doc.lesson.id, {
+        expected_draft_revision: revision,
+        change_summary: changeSummary,
+      });
+      setDoc((prev) => (prev ? { ...prev, lesson: res.lesson } : prev));
+      setPublishOpen(false);
+      toast.success(`Published Version v${res.version.version_number}`, {
+        description: "Immutable snapshot saved and ready for classroom delivery.",
+      });
+    } catch (err) {
+      toast.error(err instanceof AuthApiError ? err.message : "Unable to publish lesson.");
+    } finally {
+      setPublishing(false);
+    }
+  };
+
+  const handleRestoreVersion = async (versionNumber: number) => {
+    try {
+      const restored = await restoreLessonVersion(
+        doc.lesson.id,
+        versionNumber,
+        doc.lesson.draft_revision,
+      );
+      setDoc(restored);
+      setUndoStack([]);
+      setRedoStack([]);
+      setSaveState({ status: "idle" });
+      const firstRoot =
+        restored.sections
+          .filter((s) => !s.parent_section_id)
+          .sort((a, b) => a.position - b.position)[0] ?? restored.sections[0];
+      setActiveSectionId(firstRoot?.id ?? null);
+      toast.success(`Restored v${versionNumber} into draft`, {
+        description: "Published versions remain immutable.",
+      });
+    } catch (err) {
+      toast.error(err instanceof AuthApiError ? err.message : "Unable to restore version.");
+      throw err;
+    }
+  };
+
   return (
     <div className="space-y-4">
       {/* Top Studio Toolbar */}
@@ -733,6 +831,11 @@ export function LessonStudioView({ me }: LessonStudioViewProps) {
             />
             <div className="flex flex-wrap items-center gap-2 text-[11px] text-[#A6B0A8]">
               <span className="capitalize">{doc.lesson.status}</span>
+              {doc.lesson.latest_published_version_number > 0 && (
+                <span className="rounded-full border border-[#8FAF94]/35 bg-[#8FAF94]/14 px-2 py-0.5 text-[10px] font-semibold text-[#8FAF94]">
+                  v{doc.lesson.latest_published_version_number}
+                </span>
+              )}
               <span>·</span>
               <span>Rev {doc.lesson.draft_revision}</span>
               <span>·</span>
@@ -816,12 +919,32 @@ export function LessonStudioView({ me }: LessonStudioViewProps) {
                 type="button"
                 onClick={() => void performSave()}
                 disabled={saveState.status === "saving"}
-                className="inline-flex min-h-8 cursor-pointer items-center gap-1.5 rounded-xl bg-[#8FAF94] px-3 py-1.5 text-xs font-semibold text-[#101411] hover:bg-[#A3C2A8] disabled:opacity-60"
+                className="inline-flex min-h-8 cursor-pointer items-center gap-1.5 rounded-xl border border-[#8FAF94]/40 bg-[#8FAF94]/14 px-3 py-1.5 text-xs font-semibold text-[#8FAF94] hover:bg-[#8FAF94]/24 disabled:opacity-60"
               >
                 <Save className="h-3.5 w-3.5" aria-hidden="true" />
                 Save
               </button>
+
+              <button
+                type="button"
+                onClick={() => setPublishOpen(true)}
+                className="inline-flex min-h-8 cursor-pointer items-center gap-1.5 rounded-xl bg-[#8FAF94] px-3 py-1.5 text-xs font-semibold text-[#101411] hover:bg-[#A3C2A8]"
+              >
+                <Send className="h-3.5 w-3.5" aria-hidden="true" />
+                Publish
+              </button>
             </>
+          )}
+
+          {doc.lesson.latest_published_version_number > 0 && (
+            <button
+              type="button"
+              onClick={() => setHistoryOpen(true)}
+              className="inline-flex min-h-8 cursor-pointer items-center gap-1.5 rounded-xl border border-[#F3F0E8]/16 bg-[#222B24] px-3 py-1.5 text-xs font-medium text-[#F3F0E8] hover:border-[#8FAF94]/45"
+            >
+              <History className="h-3.5 w-3.5 text-[#D6C29F]" aria-hidden="true" />
+              Versions ({doc.lesson.latest_published_version_number})
+            </button>
           )}
 
           <button
@@ -1004,10 +1127,14 @@ export function LessonStudioView({ me }: LessonStudioViewProps) {
                     className="group relative rounded-2xl border border-[#F3F0E8]/10 bg-[#141A16]/75 p-3"
                   >
                     <div className="mb-2 flex items-center justify-between gap-2">
-                      <span className="text-[10px] font-semibold uppercase tracking-wider text-[#A6B0A8]">
-                        {block.block_type === "rich_text"
-                          ? "Rich Text Block"
-                          : "Reference Attachment"}
+                      <span
+                        className={`text-[10px] font-semibold uppercase tracking-wider ${
+                          block.block_type === "teacher_note"
+                            ? "text-[#D6C29F]"
+                            : "text-[#A6B0A8]"
+                        }`}
+                      >
+                        {blockTypeLabel(block.block_type)}
                       </span>
 
                       {doc.can_edit && (
@@ -1050,52 +1177,85 @@ export function LessonStudioView({ me }: LessonStudioViewProps) {
                       )}
                     </div>
 
-                    {block.block_type === "rich_text" ? (
-                      <RichTextBlockEditor
-                        value={block.payload as TiptapJSONDoc}
-                        editable={doc.can_edit}
-                        onChange={(next) => handleUpdateBlockPayload(block.id, next)}
-                      />
-                    ) : (
-                      <ResourceAttachmentBlockCard
-                        payload={block.payload as ResourceAttachmentPayload}
-                        availability={
-                          doc.resource_availability[
-                            (block.payload as ResourceAttachmentPayload).resource_id
-                          ]
-                        }
-                        editable={doc.can_edit}
-                        onChange={(next) => handleUpdateBlockPayload(block.id, next)}
-                        onReplaceFile={() =>
-                          setPickerState({ open: true, mode: "replace", blockId: block.id })
-                        }
-                      />
-                    )}
+                    <BlockRenderer
+                      block={block}
+                      editable={doc.can_edit}
+                      resourceAvailability={doc.resource_availability}
+                      onChangePayload={(next) => handleUpdateBlockPayload(block.id, next)}
+                      onReplaceAttachment={() =>
+                        setPickerState({ open: true, mode: "replace", blockId: block.id })
+                      }
+                    />
                   </div>
                 ))}
               </div>
 
               {/* Add Block Bar */}
               {doc.can_edit && (
-                <div className="flex flex-wrap items-center gap-2 border-t border-[#F3F0E8]/10 pt-4">
-                  <button
-                    type="button"
-                    onClick={() => handleAddRichTextBlock(activeSection.id)}
-                    className="inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-xl border border-[#8FAF94]/35 bg-[#8FAF94]/12 px-3.5 py-1.5 text-xs font-medium text-[#8FAF94] hover:bg-[#8FAF94]/22"
-                  >
-                    <FilePlus2 className="h-3.5 w-3.5" aria-hidden="true" />
-                    Add Rich Text
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setPickerState({ open: true, mode: "add", sectionId: activeSection.id })
-                    }
-                    className="inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-xl border border-[#D6C29F]/35 bg-[#D6C29F]/10 px-3.5 py-1.5 text-xs font-medium text-[#D6C29F] hover:bg-[#D6C29F]/20"
-                  >
-                    <Paperclip className="h-3.5 w-3.5" aria-hidden="true" />
-                    Attach Resource File
-                  </button>
+                <div className="space-y-2 border-t border-[#F3F0E8]/10 pt-4">
+                  <p className="text-[10px] font-semibold uppercase tracking-wider text-[#7E8A80]">
+                    Insert Content Block
+                  </p>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => handleAddBlock(activeSection.id, "rich_text")}
+                      className="inline-flex min-h-8 cursor-pointer items-center gap-1.5 rounded-xl border border-[#8FAF94]/35 bg-[#8FAF94]/12 px-3 py-1.5 text-xs font-medium text-[#8FAF94] hover:bg-[#8FAF94]/22"
+                    >
+                      <FilePlus2 className="h-3.5 w-3.5" aria-hidden="true" />
+                      Rich Text
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleAddBlock(activeSection.id, "math_equation")}
+                      className="inline-flex min-h-8 cursor-pointer items-center gap-1.5 rounded-xl border border-[#F3F0E8]/16 bg-[#101411]/75 px-3 py-1.5 text-xs font-medium text-[#E3E1D8] hover:border-[#8FAF94]/45 hover:text-[#8FAF94]"
+                    >
+                      <Sigma className="h-3.5 w-3.5 text-[#8FAF94]" aria-hidden="true" />
+                      Math (KaTeX)
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleAddBlock(activeSection.id, "code_snippet")}
+                      className="inline-flex min-h-8 cursor-pointer items-center gap-1.5 rounded-xl border border-[#F3F0E8]/16 bg-[#101411]/75 px-3 py-1.5 text-xs font-medium text-[#E3E1D8] hover:border-[#8FAF94]/45 hover:text-[#8FAF94]"
+                    >
+                      <Code2 className="h-3.5 w-3.5 text-[#8FAF94]" aria-hidden="true" />
+                      Code
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleAddBlock(activeSection.id, "table")}
+                      className="inline-flex min-h-8 cursor-pointer items-center gap-1.5 rounded-xl border border-[#F3F0E8]/16 bg-[#101411]/75 px-3 py-1.5 text-xs font-medium text-[#E3E1D8] hover:border-[#8FAF94]/45 hover:text-[#8FAF94]"
+                    >
+                      <Table2 className="h-3.5 w-3.5 text-[#8FAF94]" aria-hidden="true" />
+                      Table
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleAddBlock(activeSection.id, "worked_example")}
+                      className="inline-flex min-h-8 cursor-pointer items-center gap-1.5 rounded-xl border border-[#F3F0E8]/16 bg-[#101411]/75 px-3 py-1.5 text-xs font-medium text-[#E3E1D8] hover:border-[#8FAF94]/45 hover:text-[#8FAF94]"
+                    >
+                      <ListChecks className="h-3.5 w-3.5 text-[#8FAF94]" aria-hidden="true" />
+                      Worked Example
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleAddBlock(activeSection.id, "teacher_note")}
+                      className="inline-flex min-h-8 cursor-pointer items-center gap-1.5 rounded-xl border border-[#D6C29F]/35 bg-[#D6C29F]/10 px-3 py-1.5 text-xs font-medium text-[#D6C29F] hover:bg-[#D6C29F]/20"
+                    >
+                      <EyeOff className="h-3.5 w-3.5" aria-hidden="true" />
+                      Teacher Note
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setPickerState({ open: true, mode: "add", sectionId: activeSection.id })
+                      }
+                      className="inline-flex min-h-8 cursor-pointer items-center gap-1.5 rounded-xl border border-[#D6C29F]/35 bg-[#D6C29F]/10 px-3 py-1.5 text-xs font-medium text-[#D6C29F] hover:bg-[#D6C29F]/20"
+                    >
+                      <Paperclip className="h-3.5 w-3.5" aria-hidden="true" />
+                      Attach File
+                    </button>
+                  </div>
                 </div>
               )}
             </div>
@@ -1121,6 +1281,23 @@ export function LessonStudioView({ me }: LessonStudioViewProps) {
         open={pickerState.open}
         onClose={() => setPickerState({ open: false })}
         onSelect={handleSelectResourceFromPicker}
+      />
+
+      <PublishVersionDialog
+        open={publishOpen}
+        nextVersionNumber={doc.lesson.latest_published_version_number + 1}
+        lessonTitle={doc.lesson.title}
+        publishing={publishing}
+        onClose={() => setPublishOpen(false)}
+        onConfirmPublish={handleConfirmPublish}
+      />
+
+      <VersionHistoryDrawer
+        open={historyOpen}
+        lessonId={doc.lesson.id}
+        canEdit={doc.can_edit}
+        onClose={() => setHistoryOpen(false)}
+        onRestoreVersion={handleRestoreVersion}
       />
     </div>
   );

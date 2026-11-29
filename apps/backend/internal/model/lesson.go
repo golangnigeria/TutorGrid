@@ -74,11 +74,22 @@ type BlockType string
 const (
 	BlockTypeRichText           BlockType = "rich_text"
 	BlockTypeResourceAttachment BlockType = "resource_attachment"
+	BlockTypeMathEquation       BlockType = "math_equation"
+	BlockTypeCodeSnippet        BlockType = "code_snippet"
+	BlockTypeTable              BlockType = "table"
+	BlockTypeWorkedExample      BlockType = "worked_example"
+	BlockTypeTeacherNote        BlockType = "teacher_note"
 )
 
 func (b BlockType) Valid() bool {
 	switch b {
-	case BlockTypeRichText, BlockTypeResourceAttachment:
+	case BlockTypeRichText,
+		BlockTypeResourceAttachment,
+		BlockTypeMathEquation,
+		BlockTypeCodeSnippet,
+		BlockTypeTable,
+		BlockTypeWorkedExample,
+		BlockTypeTeacherNote:
 		return true
 	default:
 		return false
@@ -140,6 +151,7 @@ type Lesson struct {
 	Status                       LessonStatus      `json:"status"`
 	DraftRevision                int               `json:"draft_revision"`
 	LatestPublishedVersionNumber int               `json:"latest_published_version_number"`
+	LatestPublishedVersionID     *uuid.UUID        `json:"latest_published_version_id,omitempty"`
 	CreatedAt                    time.Time         `json:"created_at"`
 	UpdatedAt                    time.Time         `json:"updated_at"`
 }
@@ -181,6 +193,48 @@ type ResourceAttachmentPayload struct {
 	SizeBytes       int64     `json:"size_bytes"`
 }
 
+// MathEquationPayload stores LaTeX rendered via KaTeX (OD-06 confirmed, trust: false).
+type MathEquationPayload struct {
+	Latex       string `json:"latex"`
+	DisplayMode string `json:"display_mode"` // "block" | "inline"
+	Caption     string `json:"caption"`
+}
+
+// CodeSnippetPayload stores syntax-highlighted STEM/CS code blocks.
+type CodeSnippetPayload struct {
+	Language        string `json:"language"`
+	Code            string `json:"code"`
+	Filename        string `json:"filename"`
+	ShowLineNumbers bool   `json:"show_line_numbers"`
+}
+
+// TablePayload stores bounded structured tabular data.
+type TablePayload struct {
+	Headers []string   `json:"headers"`
+	Rows    [][]string `json:"rows"`
+	Caption string     `json:"caption"`
+}
+
+// WorkedExampleStep represents one instructional step inside a WorkedExamplePayload.
+type WorkedExampleStep struct {
+	Label       string `json:"label"`
+	Explanation string `json:"explanation"`
+	Latex       string `json:"latex"`
+}
+
+// WorkedExamplePayload stores structured step-by-step instructional worked examples.
+type WorkedExamplePayload struct {
+	Prompt      string              `json:"prompt"`
+	Steps       []WorkedExampleStep `json:"steps"`
+	FinalAnswer string              `json:"final_answer"`
+}
+
+// TeacherNotePayload stores teacher-only private notes (stripped from learner views).
+type TeacherNotePayload struct {
+	NoteType string          `json:"note_type"` // "prep" | "pacing" | "differentiation" | "answer_key"
+	Body     json.RawMessage `json:"body"`      // Tiptap ProseMirror JSON
+}
+
 // ResourceRefInfo conveys live availability and scan status of an attached Backblaze B2 resource.
 type ResourceRefInfo struct {
 	ID                uuid.UUID         `json:"id"`
@@ -189,6 +243,39 @@ type ResourceRefInfo struct {
 	SizeBytes         int64             `json:"size_bytes"`
 	MalwareScanStatus MalwareScanStatus `json:"malware_scan_status"`
 	Available         bool              `json:"available"`
+}
+
+// LessonSnapshot is the complete frozen JSON document persisted inside public.lesson_versions.
+type LessonSnapshot struct {
+	Title                    string            `json:"title"`
+	Description              string            `json:"description"`
+	Subject                  string            `json:"subject"`
+	GradeBand                string            `json:"grade_band"`
+	AgeRange                 string            `json:"age_range"`
+	Topic                    string            `json:"topic"`
+	Subtopics                []string          `json:"subtopics"`
+	EstimatedDurationMinutes *int              `json:"estimated_duration_minutes,omitempty"`
+	DensityMode              DensityMode       `json:"density_mode"`
+	InstructionalMeta        InstructionalMeta `json:"instructional_meta"`
+	Sections                 []LessonSection   `json:"sections"`
+	Blocks                   []LessonBlock     `json:"blocks"`
+}
+
+type LessonVersionSummary struct {
+	ID                    uuid.UUID `json:"id"`
+	TenantID              uuid.UUID `json:"tenant_id"`
+	LessonID              uuid.UUID `json:"lesson_id"`
+	VersionNumber         int       `json:"version_number"`
+	PublishedByUserID     uuid.UUID `json:"published_by_user_id"`
+	ChangeSummary         string    `json:"change_summary"`
+	SnapshotSchemaVersion int       `json:"snapshot_schema_version"`
+	CreatedAt             time.Time `json:"created_at"`
+}
+
+type LessonVersionDetail struct {
+	Version              LessonVersionSummary       `json:"version"`
+	Snapshot             LessonSnapshot             `json:"snapshot"`
+	ResourceAvailability map[string]ResourceRefInfo `json:"resource_availability"`
 }
 
 type LessonListItem struct {
@@ -249,6 +336,15 @@ type SaveLessonDraftInput struct {
 	InstructionalMeta        InstructionalMeta   `json:"instructional_meta"`
 	Sections                 []DraftSectionInput `json:"sections"`
 	Blocks                   []DraftBlockInput   `json:"blocks"`
+}
+
+type PublishLessonInput struct {
+	ExpectedDraftRevision int    `json:"expected_draft_revision"`
+	ChangeSummary         string `json:"change_summary"`
+}
+
+type RestoreLessonVersionInput struct {
+	ExpectedDraftRevision int `json:"expected_draft_revision"`
 }
 
 type ListLessonsFilter struct {

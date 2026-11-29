@@ -47,7 +47,7 @@ func TestLessonStudioCoreRLSRBACConcurrencyAndAttachments(t *testing.T) {
 		t.Fatalf("migrate test db: %v", err)
 	}
 
-	if _, err := migratorConn.Exec(ctx, "TRUNCATE lesson_blocks, lesson_sections, lessons, resources, invitation_email_outbox, tenant_invitations, user_active_tenants, tenant_memberships, users, tenants CASCADE"); err != nil {
+	if _, err := migratorConn.Exec(ctx, "TRUNCATE lesson_versions, lesson_blocks, lesson_sections, lessons, resources, invitation_email_outbox, tenant_invitations, user_active_tenants, tenant_memberships, users, tenants CASCADE"); err != nil {
 		t.Fatalf("truncate fixtures: %v", err)
 	}
 
@@ -100,6 +100,10 @@ func TestLessonStudioCoreRLSRBACConcurrencyAndAttachments(t *testing.T) {
 	lessonGroup.POST("", lessonHandler.Create)
 	lessonGroup.GET("/:id", lessonHandler.Get)
 	lessonGroup.PUT("/:id/draft", lessonHandler.SaveDraft)
+	lessonGroup.POST("/:id/publish", lessonHandler.Publish)
+	lessonGroup.GET("/:id/versions", lessonHandler.ListVersions)
+	lessonGroup.GET("/:id/versions/:versionNumber", lessonHandler.GetVersion)
+	lessonGroup.POST("/:id/versions/:versionNumber/restore", lessonHandler.RestoreVersion)
 	lessonGroup.POST("/:id/duplicate", lessonHandler.Duplicate)
 	lessonGroup.POST("/:id/archive", lessonHandler.Archive)
 	lessonGroup.POST("/:id/unarchive", lessonHandler.Unarchive)
@@ -463,6 +467,197 @@ func TestLessonStudioCoreRLSRBACConcurrencyAndAttachments(t *testing.T) {
 		delDup := doJSON(http.MethodDelete, "/api/v1/lessons/"+dupDoc.Lesson.ID.String(), "admin-a", nil)
 		if delDup.Code != http.StatusOK {
 			t.Fatalf("expected delete unpublished lesson 200, got %d %s", delDup.Code, delDup.Body.String())
+		}
+	})
+
+	t.Run("Slice 4b STEM/pedagogical blocks, immutable publishing, peer snapshot isolation & restore", func(t *testing.T) {
+		rootID := createdDoc.Sections[0].ID
+		mathBlockID := uuid.New()
+		codeBlockID := uuid.New()
+		tableBlockID := uuid.New()
+		workedBlockID := uuid.New()
+		noteBlockID := uuid.New()
+
+		// Save draft with all 5 new Slice 4b block types alongside the existing deleted-resource attachment
+		saveSTEM := doJSON(http.MethodPut, "/api/v1/lessons/"+createdDoc.Lesson.ID.String()+"/draft", "teacher-a", map[string]any{
+			"expected_draft_revision": createdDoc.Lesson.DraftRevision,
+			"title":                   "Quadratic & STEM Foundations v1",
+			"description":             "Published baseline",
+			"subject":                 "Mathematics",
+			"grade_band":              "Grades 9-12",
+			"density_mode":            "high_school",
+			"instructional_meta":      createdDoc.Lesson.InstructionalMeta,
+			"sections":                createdDoc.Sections,
+			"blocks": append(createdDoc.Blocks,
+				model.LessonBlock{
+					ID:        mathBlockID,
+					SectionID: rootID,
+					BlockType: model.BlockTypeMathEquation,
+					Position:  1,
+					Payload:   json.RawMessage(`{"latex":"\\frac{-b \\pm \\sqrt{b^2-4ac}}{2a}","display_mode":"block","caption":"Quadratic Formula"}`),
+				},
+				model.LessonBlock{
+					ID:        codeBlockID,
+					SectionID: rootID,
+					BlockType: model.BlockTypeCodeSnippet,
+					Position:  2,
+					Payload:   json.RawMessage(`{"language":"python","code":"def disc(a, b, c):\n    return b*b - 4*a*c","filename":"disc.py","show_line_numbers":true}`),
+				},
+				model.LessonBlock{
+					ID:        tableBlockID,
+					SectionID: rootID,
+					BlockType: model.BlockTypeTable,
+					Position:  3,
+					Payload:   json.RawMessage(`{"headers":["Discriminant","Roots"],"rows":[["> 0","Two real"],["= 0","One repeated"]],"caption":"Root classification"}`),
+				},
+				model.LessonBlock{
+					ID:        workedBlockID,
+					SectionID: rootID,
+					BlockType: model.BlockTypeWorkedExample,
+					Position:  4,
+					Payload:   json.RawMessage(`{"prompt":"Solve x^2 - 5x + 6 = 0","steps":[{"label":"Factor","explanation":"Find two numbers summing to -5 and multiplying to 6","latex":"(x-2)(x-3)=0"}],"final_answer":"x = 2 or x = 3"}`),
+				},
+				model.LessonBlock{
+					ID:        noteBlockID,
+					SectionID: rootID,
+					BlockType: model.BlockTypeTeacherNote,
+					Position:  5,
+					Payload:   json.RawMessage(`{"note_type":"answer_key","body":{"type":"doc","content":[{"type":"paragraph","content":[{"type":"text","text":"Remind learners to check signs."}]}]}}`),
+				},
+			),
+		})
+		if saveSTEM.Code != http.StatusOK {
+			t.Fatalf("expected 200 save STEM blocks, got %d %s", saveSTEM.Code, saveSTEM.Body.String())
+		}
+		_ = json.Unmarshal(saveSTEM.Body.Bytes(), &createdDoc)
+
+		// Publish v1
+		pub1 := doJSON(http.MethodPost, "/api/v1/lessons/"+createdDoc.Lesson.ID.String()+"/publish", "teacher-a", map[string]any{
+			"expected_draft_revision": createdDoc.Lesson.DraftRevision,
+			"change_summary":          "Initial STEM release",
+		})
+		if pub1.Code != http.StatusCreated {
+			t.Fatalf("expected 201 publish v1, got %d %s", pub1.Code, pub1.Body.String())
+		}
+		var pub1Resp struct {
+			Lesson  model.Lesson               `json:"lesson"`
+			Version model.LessonVersionSummary `json:"version"`
+		}
+		_ = json.Unmarshal(pub1.Body.Bytes(), &pub1Resp)
+		if pub1Resp.Version.VersionNumber != 1 || pub1Resp.Lesson.Status != model.LessonStatusPublished || pub1Resp.Lesson.LatestPublishedVersionNumber != 1 {
+			t.Fatalf("unexpected publish v1 response: %+v", pub1Resp)
+		}
+		createdDoc.Lesson = pub1Resp.Lesson
+
+		// Published lesson cannot be permanently deleted (409 LESSON_ALREADY_PUBLISHED)
+		if delPub := doJSON(http.MethodDelete, "/api/v1/lessons/"+createdDoc.Lesson.ID.String(), "teacher-a", nil); delPub.Code != http.StatusConflict {
+			t.Fatalf("expected 409 deleting published lesson, got %d %s", delPub.Code, delPub.Body.String())
+		}
+
+		// Defense-in-depth immutability checks: DB trigger blocks UPDATE & DELETE even as migrator,
+		// and tutorgrid_app has zero UPDATE/DELETE table privileges on lesson_versions.
+		if _, err := migratorConn.Exec(ctx, "UPDATE public.lesson_versions SET change_summary = 'tampered' WHERE id = $1", pub1Resp.Version.ID); err == nil {
+			t.Fatal("expected immutability trigger to reject UPDATE on lesson_versions")
+		}
+		if _, err := migratorConn.Exec(ctx, "DELETE FROM public.lesson_versions WHERE id = $1", pub1Resp.Version.ID); err == nil {
+			t.Fatal("expected immutability trigger to reject DELETE on lesson_versions")
+		}
+		var appCanUpdate, appCanDelete bool
+		_ = migratorConn.QueryRow(ctx, "SELECT has_table_privilege('tutorgrid_app', 'public.lesson_versions', 'UPDATE'), has_table_privilege('tutorgrid_app', 'public.lesson_versions', 'DELETE')").Scan(&appCanUpdate, &appCanDelete)
+		if appCanUpdate || appCanDelete {
+			t.Fatalf("tutorgrid_app must NOT have UPDATE/DELETE on lesson_versions (got update=%v delete=%v)", appCanUpdate, appCanDelete)
+		}
+
+		// Author edits draft AFTER publishing v1 (secret unpublished changes)
+		editAfterPub := doJSON(http.MethodPut, "/api/v1/lessons/"+createdDoc.Lesson.ID.String()+"/draft", "teacher-a", map[string]any{
+			"expected_draft_revision": createdDoc.Lesson.DraftRevision,
+			"title":                   "UNPUBLISHED SECRET DRAFT EDIT",
+			"description":             "Draft WIP",
+			"subject":                 "Mathematics",
+			"grade_band":              "Grades 9-12",
+			"density_mode":            "high_school",
+			"instructional_meta":      createdDoc.Lesson.InstructionalMeta,
+			"sections":                createdDoc.Sections,
+			"blocks":                  createdDoc.Blocks,
+		})
+		if editAfterPub.Code != http.StatusOK {
+			t.Fatalf("expected 200 draft edit after v1, got %d %s", editAfterPub.Code, editAfterPub.Body.String())
+		}
+		_ = json.Unmarshal(editAfterPub.Body.Bytes(), &createdDoc)
+
+		// Peer teacher-2 viewing and duplicating sees ONLY immutable v1, NEVER unpublished draft edit!
+		peerGet := doJSON(http.MethodGet, "/api/v1/lessons/"+createdDoc.Lesson.ID.String(), "teacher-2", nil)
+		if peerGet.Code != http.StatusOK {
+			t.Fatalf("expected peer teacher 200 on published lesson, got %d %s", peerGet.Code, peerGet.Body.String())
+		}
+		var peerDoc model.LessonDocument
+		_ = json.Unmarshal(peerGet.Body.Bytes(), &peerDoc)
+		if peerDoc.CanEdit || peerDoc.Lesson.Title != "Quadratic & STEM Foundations v1" {
+			t.Fatalf("peer teacher must read immutable v1 read-only; got canEdit=%v title=%q", peerDoc.CanEdit, peerDoc.Lesson.Title)
+		}
+
+		peerDup := doJSON(http.MethodPost, "/api/v1/lessons/"+createdDoc.Lesson.ID.String()+"/duplicate", "teacher-2", nil)
+		if peerDup.Code != http.StatusCreated {
+			t.Fatalf("expected peer teacher 201 duplicate published lesson, got %d %s", peerDup.Code, peerDup.Body.String())
+		}
+		var peerDupDoc model.LessonDocument
+		_ = json.Unmarshal(peerDup.Body.Bytes(), &peerDupDoc)
+		if peerDupDoc.Lesson.Title != "Quadratic & STEM Foundations v1 (Copy)" {
+			t.Fatalf("peer duplicate leaked unpublished draft title: got %q", peerDupDoc.Lesson.Title)
+		}
+
+		// Peer teacher cannot publish or restore versions (403)
+		if r := doJSON(http.MethodPost, "/api/v1/lessons/"+createdDoc.Lesson.ID.String()+"/publish", "teacher-2", nil); r.Code != http.StatusForbidden {
+			t.Fatalf("expected peer teacher 403 on publish, got %d", r.Code)
+		}
+		if r := doJSON(http.MethodPost, "/api/v1/lessons/"+createdDoc.Lesson.ID.String()+"/versions/1/restore", "teacher-2", map[string]any{"expected_draft_revision": createdDoc.Lesson.DraftRevision}); r.Code != http.StatusForbidden {
+			t.Fatalf("expected peer teacher 403 on restore, got %d", r.Code)
+		}
+
+		// Cross-tenant RLS on versions
+		if r := doJSON(http.MethodGet, "/api/v1/lessons/"+createdDoc.Lesson.ID.String()+"/versions", "admin-b", nil); r.Code != http.StatusNotFound {
+			t.Fatalf("expected Tenant B 404 on Tenant A versions, got %d", r.Code)
+		}
+
+		// Publish v2, inspect v1 (graceful deleted-resource availability=false), then Restore v1 into draft
+		pub2 := doJSON(http.MethodPost, "/api/v1/lessons/"+createdDoc.Lesson.ID.String()+"/publish", "teacher-a", map[string]any{
+			"expected_draft_revision": createdDoc.Lesson.DraftRevision,
+			"change_summary":          "Second revision",
+		})
+		if pub2.Code != http.StatusCreated {
+			t.Fatalf("expected 201 publish v2, got %d %s", pub2.Code, pub2.Body.String())
+		}
+
+		v1DetailRec := doJSON(http.MethodGet, "/api/v1/lessons/"+createdDoc.Lesson.ID.String()+"/versions/1", "teacher-a", nil)
+		if v1DetailRec.Code != http.StatusOK {
+			t.Fatalf("expected 200 get v1 detail, got %d %s", v1DetailRec.Code, v1DetailRec.Body.String())
+		}
+		var v1Detail model.LessonVersionDetail
+		_ = json.Unmarshal(v1DetailRec.Body.Bytes(), &v1Detail)
+		if v1Detail.Snapshot.Title != "Quadratic & STEM Foundations v1" || v1Detail.ResourceAvailability[resourceA.String()].Available {
+			t.Fatalf("unexpected v1 snapshot or deleted-resource availability: title=%q avail=%+v", v1Detail.Snapshot.Title, v1Detail.ResourceAvailability)
+		}
+
+		restoreRec := doJSON(http.MethodPost, "/api/v1/lessons/"+createdDoc.Lesson.ID.String()+"/versions/1/restore", "teacher-a", map[string]any{
+			"expected_draft_revision": createdDoc.Lesson.DraftRevision,
+		})
+		if restoreRec.Code != http.StatusOK {
+			t.Fatalf("expected 200 restore v1 into draft, got %d %s", restoreRec.Code, restoreRec.Body.String())
+		}
+		var restoredDoc model.LessonDocument
+		_ = json.Unmarshal(restoreRec.Body.Bytes(), &restoredDoc)
+		if restoredDoc.Lesson.Title != "Quadratic & STEM Foundations v1" || restoredDoc.Lesson.DraftRevision != createdDoc.Lesson.DraftRevision+1 {
+			t.Fatalf("expected restored title & bumped draft_revision, got title=%q rev=%d", restoredDoc.Lesson.Title, restoredDoc.Lesson.DraftRevision)
+		}
+
+		// Confirm both immutable versions (v2, v1) remain intact
+		listVersRec := doJSON(http.MethodGet, "/api/v1/lessons/"+createdDoc.Lesson.ID.String()+"/versions", "teacher-a", nil)
+		var listVers struct {
+			Versions []model.LessonVersionSummary `json:"versions"`
+		}
+		_ = json.Unmarshal(listVersRec.Body.Bytes(), &listVers)
+		if len(listVers.Versions) != 2 || listVers.Versions[0].VersionNumber != 2 || listVers.Versions[1].VersionNumber != 1 {
+			t.Fatalf("expected 2 immutable versions [v2, v1], got %+v", listVers.Versions)
 		}
 	})
 }

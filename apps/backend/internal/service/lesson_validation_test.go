@@ -131,3 +131,42 @@ func TestValidateMetadataAndCurriculumMappings(t *testing.T) {
 		t.Fatalf("expected ErrInvalidLessonInput for blank title, got: %v", err)
 	}
 }
+
+func TestValidateSTEMAndPedagogicalBlocks(t *testing.T) {
+	// Math equation valid & invalid mode
+	if _, err := ValidateMathEquationPayload(json.RawMessage(`{"latex":"\\frac{-b \\pm \\sqrt{b^2-4ac}}{2a}","display_mode":"block","caption":"Quadratic formula"}`)); err != nil {
+		t.Fatalf("expected valid math_equation, got: %v", err)
+	}
+	if _, err := ValidateMathEquationPayload(json.RawMessage(`{"latex":"x^2","display_mode":"floating"}`)); !errors.Is(err, ErrInvalidBlockPayload) {
+		t.Fatalf("expected ErrInvalidBlockPayload for invalid display_mode, got: %v", err)
+	}
+
+	// Code snippet allowlist
+	if _, err := ValidateCodeSnippetPayload(json.RawMessage(`{"language":"python","code":"print('hi')","filename":"main.py","show_line_numbers":true}`)); err != nil {
+		t.Fatalf("expected valid code_snippet, got: %v", err)
+	}
+	if _, err := ValidateCodeSnippetPayload(json.RawMessage(`{"language":"vbscript-evil","code":"x"}`)); !errors.Is(err, ErrInvalidBlockPayload) {
+		t.Fatalf("expected ErrInvalidBlockPayload for disallowed language, got: %v", err)
+	}
+
+	// Table bounds
+	if _, err := ValidateTablePayload(json.RawMessage(`{"headers":["Word","Rime"],"rows":[["cat","-at"],["fan","-an"]]}`)); err != nil {
+		t.Fatalf("expected valid table, got: %v", err)
+	}
+	if _, err := ValidateTablePayload(json.RawMessage(`{"headers":[],"rows":[]}`)); !errors.Is(err, ErrInvalidBlockPayload) {
+		t.Fatalf("expected ErrInvalidBlockPayload for 0-column table, got: %v", err)
+	}
+
+	// Worked example
+	if _, err := ValidateWorkedExamplePayload(json.RawMessage(`{"prompt":"Solve 2x + 3 = 11","steps":[{"label":"Subtract 3","explanation":"Isolate 2x","latex":"2x = 8"}],"final_answer":"x = 4"}`)); err != nil {
+		t.Fatalf("expected valid worked_example, got: %v", err)
+	}
+
+	// Teacher note validates Tiptap body against XSS
+	if _, err := ValidateTeacherNotePayload(json.RawMessage(`{"note_type":"answer_key","body":{"type":"doc","content":[{"type":"paragraph","content":[{"type":"text","text":"Answer is 4"}]}]}}`)); err != nil {
+		t.Fatalf("expected valid teacher_note, got: %v", err)
+	}
+	if _, err := ValidateTeacherNotePayload(json.RawMessage(`{"note_type":"prep","body":{"type":"doc","content":[{"type":"paragraph","content":[{"type":"text","text":"bad","marks":[{"type":"link","attrs":{"href":"javascript:alert(1)"}}]}]}]}}`)); !errors.Is(err, ErrInvalidBlockPayload) {
+		t.Fatalf("expected ErrInvalidBlockPayload for XSS inside teacher_note, got: %v", err)
+	}
+}

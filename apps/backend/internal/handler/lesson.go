@@ -264,3 +264,162 @@ func (h *LessonHandler) Delete(c echo.Context) error {
 
 	return c.JSON(http.StatusOK, map[string]string{"status": "deleted"})
 }
+
+func (h *LessonHandler) Publish(c echo.Context) error {
+	tc, ok := middleware.GetTenantContext(c)
+	if !ok {
+		return errs.NewForbiddenError("Tenant context required", false)
+	}
+
+	lessonID, err := uuid.Parse(c.Param("id"))
+	if err != nil {
+		return errs.NewBadRequestError("Invalid lesson ID", false, nil, nil, nil)
+	}
+
+	var req model.PublishLessonInput
+	if c.Request().ContentLength != 0 {
+		if err := c.Bind(&req); err != nil {
+			return errs.NewBadRequestError("Invalid request body", false, nil, nil, nil)
+		}
+	}
+
+	lesson, version, err := h.lessonSvc.PublishLesson(c.Request().Context(), tc, lessonID, req)
+	if err != nil {
+		switch {
+		case errors.Is(err, repository.ErrLessonNotFound):
+			return errs.NewNotFoundError("Lesson not found", false, nil)
+		case errors.Is(err, service.ErrLessonForbidden):
+			return errs.NewForbiddenError(err.Error(), false)
+		case errors.Is(err, repository.ErrDraftRevisionConflict):
+			code := "DRAFT_REVISION_CONFLICT"
+			return errs.NewConflictError(
+				"This lesson was modified elsewhere. Save or reload before publishing.",
+				false,
+				&code,
+			)
+		case errors.Is(err, service.ErrLessonEmptyOutline),
+			errors.Is(err, service.ErrInvalidLessonInput):
+			return errs.NewBadRequestError(err.Error(), false, nil, nil, nil)
+		default:
+			if h.server != nil && h.server.Logger != nil {
+				h.server.Logger.Error().Err(err).Msg("failed to publish lesson version")
+			}
+			return errs.NewInternalServerError()
+		}
+	}
+
+	return c.JSON(http.StatusCreated, map[string]any{
+		"lesson":  lesson,
+		"version": version,
+	})
+}
+
+func (h *LessonHandler) ListVersions(c echo.Context) error {
+	tc, ok := middleware.GetTenantContext(c)
+	if !ok {
+		return errs.NewForbiddenError("Tenant context required", false)
+	}
+
+	lessonID, err := uuid.Parse(c.Param("id"))
+	if err != nil {
+		return errs.NewBadRequestError("Invalid lesson ID", false, nil, nil, nil)
+	}
+
+	versions, err := h.lessonSvc.ListVersions(c.Request().Context(), tc, lessonID)
+	if err != nil {
+		if errors.Is(err, repository.ErrLessonNotFound) {
+			return errs.NewNotFoundError("Lesson not found", false, nil)
+		}
+		if h.server != nil && h.server.Logger != nil {
+			h.server.Logger.Error().Err(err).Msg("failed to list lesson versions")
+		}
+		return errs.NewInternalServerError()
+	}
+
+	return c.JSON(http.StatusOK, map[string]any{"versions": versions})
+}
+
+func (h *LessonHandler) GetVersion(c echo.Context) error {
+	tc, ok := middleware.GetTenantContext(c)
+	if !ok {
+		return errs.NewForbiddenError("Tenant context required", false)
+	}
+
+	lessonID, err := uuid.Parse(c.Param("id"))
+	if err != nil {
+		return errs.NewBadRequestError("Invalid lesson ID", false, nil, nil, nil)
+	}
+
+	versionNumber, err := strconv.Atoi(c.Param("versionNumber"))
+	if err != nil || versionNumber < 1 {
+		return errs.NewBadRequestError("Invalid version number", false, nil, nil, nil)
+	}
+
+	detail, err := h.lessonSvc.GetVersion(c.Request().Context(), tc, lessonID, versionNumber)
+	if err != nil {
+		if errors.Is(err, repository.ErrLessonNotFound) || errors.Is(err, repository.ErrLessonVersionNotFound) {
+			return errs.NewNotFoundError("Lesson version not found", false, nil)
+		}
+		if h.server != nil && h.server.Logger != nil {
+			h.server.Logger.Error().Err(err).Msg("failed to load lesson version")
+		}
+		return errs.NewInternalServerError()
+	}
+
+	return c.JSON(http.StatusOK, detail)
+}
+
+func (h *LessonHandler) RestoreVersion(c echo.Context) error {
+	tc, ok := middleware.GetTenantContext(c)
+	if !ok {
+		return errs.NewForbiddenError("Tenant context required", false)
+	}
+
+	lessonID, err := uuid.Parse(c.Param("id"))
+	if err != nil {
+		return errs.NewBadRequestError("Invalid lesson ID", false, nil, nil, nil)
+	}
+
+	versionNumber, err := strconv.Atoi(c.Param("versionNumber"))
+	if err != nil || versionNumber < 1 {
+		return errs.NewBadRequestError("Invalid version number", false, nil, nil, nil)
+	}
+
+	var req model.RestoreLessonVersionInput
+	if err := c.Bind(&req); err != nil {
+		return errs.NewBadRequestError("Invalid request body", false, nil, nil, nil)
+	}
+
+	doc, err := h.lessonSvc.RestoreVersionToDraft(
+		c.Request().Context(),
+		tc,
+		lessonID,
+		versionNumber,
+		req.ExpectedDraftRevision,
+	)
+	if err != nil {
+		switch {
+		case errors.Is(err, repository.ErrLessonNotFound),
+			errors.Is(err, repository.ErrLessonVersionNotFound):
+			return errs.NewNotFoundError("Lesson version not found", false, nil)
+		case errors.Is(err, service.ErrLessonForbidden):
+			return errs.NewForbiddenError(err.Error(), false)
+		case errors.Is(err, repository.ErrDraftRevisionConflict):
+			code := "DRAFT_REVISION_CONFLICT"
+			return errs.NewConflictError(
+				"This lesson was modified elsewhere. Reload before restoring a version.",
+				false,
+				&code,
+			)
+		case errors.Is(err, service.ErrInvalidLessonInput):
+			return errs.NewBadRequestError(err.Error(), false, nil, nil, nil)
+		default:
+			if h.server != nil && h.server.Logger != nil {
+				h.server.Logger.Error().Err(err).Msg("failed to restore lesson version")
+			}
+			return errs.NewInternalServerError()
+		}
+	}
+
+	return c.JSON(http.StatusOK, doc)
+}

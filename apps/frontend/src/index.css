@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "tw-animate-css";
+@import "katex/dist/katex.min.css";
 
 @theme inline {
   --font-sans: var(--font-sans-family);
@@ -206,4 +207,17 @@
 .tutorgrid-prose .ProseMirror hr {
   border-color: rgba(243, 240, 232, 0.14);
   margin: 0.9rem 0;
+}
+
+/* KaTeX dark-theme presentation (OD-06) */
+.tutorgrid-katex .katex {
+  color: #F3F0E8;
+  font-size: 1.08em;
+}
+
+.tutorgrid-katex .katex-display {
+  margin: 0.45rem 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 0.25rem 0;
 }

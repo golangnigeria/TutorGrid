@@ -347,6 +347,11 @@ export function LessonsLibraryView({ me }: LessonsLibraryViewProps) {
                       <span className="rounded-full border border-[#F3F0E8]/14 bg-[#222B24] px-2 py-0.5 capitalize text-[#E3E1D8]">
                         {l.status}
                       </span>
+                      {l.latest_published_version_number > 0 && (
+                        <span className="rounded-full border border-[#8FAF94]/35 bg-[#8FAF94]/14 px-2 py-0.5 text-[10px] font-semibold text-[#8FAF94]">
+                          v{l.latest_published_version_number}
+                        </span>
+                      )}
                       {l.subject && (
                         <span className="rounded-full border border-[#8FAF94]/30 bg-[#8FAF94]/10 px-2 py-0.5 text-[#8FAF94]">
                           {l.subject}

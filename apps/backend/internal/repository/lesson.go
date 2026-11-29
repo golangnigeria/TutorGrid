@@ -17,8 +17,17 @@ import (
 
 var (
 	ErrLessonNotFound        = errors.New("lesson: not found")
+	ErrLessonVersionNotFound = errors.New("lesson: version not found")
 	ErrDraftRevisionConflict = errors.New("lesson: draft revision conflict")
 )
+
+const lessonSelectColumns = `
+	id, tenant_id, created_by_user_id, updated_by_user_id,
+	title, description, subject, grade_band, age_range, topic, subtopics,
+	estimated_duration_minutes, density_mode, instructional_meta, status,
+	draft_revision, latest_published_version_number, latest_published_version_id,
+	created_at, updated_at
+`
 
 type LessonRepository struct {
 	pool *pgxpool.Pool
@@ -52,6 +61,7 @@ func scanLesson(row pgx.Row) (model.Lesson, error) {
 		&statusStr,
 		&l.DraftRevision,
 		&l.LatestPublishedVersionNumber,
+		&l.LatestPublishedVersionID,
 		&l.CreatedAt,
 		&l.UpdatedAt,
 	)
@@ -107,11 +117,7 @@ func (r *LessonRepository) CreateLesson(
 				@title, @description, @subject, @grade_band, @age_range, @topic, @subtopics,
 				@estimated_duration_minutes, @density_mode, @instructional_meta, 'draft'
 			)
-			RETURNING id, tenant_id, created_by_user_id, updated_by_user_id,
-			          title, description, subject, grade_band, age_range, topic, subtopics,
-			          estimated_duration_minutes, density_mode, instructional_meta, status,
-			          draft_revision, latest_published_version_number, created_at, updated_at
-		`, pgx.StrictNamedArgs{
+			RETURNING `+lessonSelectColumns, pgx.StrictNamedArgs{
 			"id":                         lesson.ID,
 			"tenant_id":                  tc.TenantID,
 			"created_by_user_id":         tc.UserID,
@@ -238,10 +244,7 @@ func (r *LessonRepository) ListLessons(
 	items := make([]model.Lesson, 0)
 	err := database.RunInTenantTx(ctx, r.pool, tc.TenantID, func(ctx context.Context, tx pgx.Tx) error {
 		rows, err := tx.Query(ctx, `
-			SELECT id, tenant_id, created_by_user_id, updated_by_user_id,
-			       title, description, subject, grade_band, age_range, topic, subtopics,
-			       estimated_duration_minutes, density_mode, instructional_meta, status,
-			       draft_revision, latest_published_version_number, created_at, updated_at
+			SELECT `+lessonSelectColumns+`
 			FROM public.lessons
 			WHERE (
 				@is_admin
@@ -300,10 +303,7 @@ func (r *LessonRepository) GetLesson(
 	err := database.RunInTenantTx(ctx, r.pool, tenantID, func(ctx context.Context, tx pgx.Tx) error {
 		var err error
 		l, err = scanLesson(tx.QueryRow(ctx, `
-			SELECT id, tenant_id, created_by_user_id, updated_by_user_id,
-			       title, description, subject, grade_band, age_range, topic, subtopics,
-			       estimated_duration_minutes, density_mode, instructional_meta, status,
-			       draft_revision, latest_published_version_number, created_at, updated_at
+			SELECT `+lessonSelectColumns+`
 			FROM public.lessons
 			WHERE id = @id
 		`, pgx.StrictNamedArgs{
@@ -334,10 +334,7 @@ func (r *LessonRepository) GetLessonWithDraft(
 	err := database.RunInTenantTx(ctx, r.pool, tenantID, func(ctx context.Context, tx pgx.Tx) error {
 		var err error
 		l, err = scanLesson(tx.QueryRow(ctx, `
-			SELECT id, tenant_id, created_by_user_id, updated_by_user_id,
-			       title, description, subject, grade_band, age_range, topic, subtopics,
-			       estimated_duration_minutes, density_mode, instructional_meta, status,
-			       draft_revision, latest_published_version_number, created_at, updated_at
+			SELECT `+lessonSelectColumns+`
 			FROM public.lessons
 			WHERE id = @id
 		`, pgx.StrictNamedArgs{
@@ -486,11 +483,7 @@ func (r *LessonRepository) SaveDraft(
 			    draft_revision = draft_revision + 1,
 			    updated_at = NOW()
 			WHERE id = @id AND draft_revision = @expected_revision
-			RETURNING id, tenant_id, created_by_user_id, updated_by_user_id,
-			          title, description, subject, grade_band, age_range, topic, subtopics,
-			          estimated_duration_minutes, density_mode, instructional_meta, status,
-			          draft_revision, latest_published_version_number, created_at, updated_at
-		`, pgx.StrictNamedArgs{
+			RETURNING `+lessonSelectColumns, pgx.StrictNamedArgs{
 			"id":                         lessonID,
 			"expected_revision":          expectedRevision,
 			"updated_by_user_id":         tc.UserID,
@@ -522,7 +515,6 @@ func (r *LessonRepository) SaveDraft(
 		}
 
 		// Sync sections while preserving stable UUIDs and honoring the 2-level depth trigger:
-		// 1. Delete removed sections (cascade removes their blocks).
 		keepSectionIDs := make([]uuid.UUID, 0, len(sections))
 		for _, s := range sections {
 			keepSectionIDs = append(keepSectionIDs, s.ID)
@@ -547,8 +539,6 @@ func (r *LessonRepository) SaveDraft(
 			}
 		}
 
-		// 2. Temporarily detach existing parent_section_id on remaining rows so arbitrary
-		// root <-> child re-parenting never trips the max-depth trigger mid-update.
 		if _, err := tx.Exec(ctx, `
 			UPDATE public.lesson_sections
 			SET parent_section_id = NULL
@@ -559,7 +549,6 @@ func (r *LessonRepository) SaveDraft(
 			return err
 		}
 
-		// 3. Upsert root sections first, then child subsections.
 		for pass := 0; pass < 2; pass++ {
 			wantChild := pass == 1
 			for _, s := range sections {
@@ -603,7 +592,6 @@ func (r *LessonRepository) SaveDraft(
 			}
 		}
 
-		// 4. Delete removed blocks and upsert kept/new blocks preserving stable IDs.
 		keepBlockIDs := make([]uuid.UUID, 0, len(blocks))
 		for _, b := range blocks {
 			keepBlockIDs = append(keepBlockIDs, b.ID)
@@ -672,6 +660,260 @@ func (r *LessonRepository) SaveDraft(
 	return updated, outSections, outBlocks, nil
 }
 
+// PublishVersion atomically inserts a new immutable lesson_versions row and updates
+// lessons.latest_published_version_number and latest_published_version_id under FOR UPDATE locking.
+func (r *LessonRepository) PublishVersion(
+	ctx context.Context,
+	tc model.TenantContext,
+	lessonID uuid.UUID,
+	expectedDraftRevision int,
+	changeSummary string,
+	snapshot model.LessonSnapshot,
+) (model.Lesson, model.LessonVersionSummary, error) {
+	snapshotBytes, err := json.Marshal(snapshot)
+	if err != nil {
+		return model.Lesson{}, model.LessonVersionSummary{}, fmt.Errorf("repository: marshal lesson snapshot: %w", err)
+	}
+
+	var updatedLesson model.Lesson
+	var version model.LessonVersionSummary
+
+	err = database.RunInTenantTx(ctx, r.pool, tc.TenantID, func(ctx context.Context, tx pgx.Tx) error {
+		current, err := scanLesson(tx.QueryRow(ctx, `
+			SELECT `+lessonSelectColumns+`
+			FROM public.lessons
+			WHERE id = @id
+			FOR UPDATE
+		`, pgx.StrictNamedArgs{
+			"id": lessonID,
+		}))
+		if err != nil {
+			if errors.Is(err, pgx.ErrNoRows) {
+				return ErrLessonNotFound
+			}
+			return err
+		}
+		if expectedDraftRevision > 0 && current.DraftRevision != expectedDraftRevision {
+			return ErrDraftRevisionConflict
+		}
+
+		nextVersion := current.LatestPublishedVersionNumber + 1
+		versionID := uuid.New()
+
+		if err := tx.QueryRow(ctx, `
+			INSERT INTO public.lesson_versions (
+				id, tenant_id, lesson_id, version_number, published_by_user_id,
+				change_summary, snapshot_schema_version, snapshot
+			)
+			VALUES (
+				@id, @tenant_id, @lesson_id, @version_number, @published_by_user_id,
+				@change_summary, 1, @snapshot
+			)
+			RETURNING id, tenant_id, lesson_id, version_number, published_by_user_id,
+			          change_summary, snapshot_schema_version, created_at
+		`, pgx.StrictNamedArgs{
+			"id":                   versionID,
+			"tenant_id":            tc.TenantID,
+			"lesson_id":            lessonID,
+			"version_number":       nextVersion,
+			"published_by_user_id": tc.UserID,
+			"change_summary":       changeSummary,
+			"snapshot":             snapshotBytes,
+		}).Scan(
+			&version.ID,
+			&version.TenantID,
+			&version.LessonID,
+			&version.VersionNumber,
+			&version.PublishedByUserID,
+			&version.ChangeSummary,
+			&version.SnapshotSchemaVersion,
+			&version.CreatedAt,
+		); err != nil {
+			return err
+		}
+
+		nextStatus := model.LessonStatusPublished
+		if current.Status == model.LessonStatusArchived {
+			nextStatus = model.LessonStatusArchived
+		}
+
+		updatedLesson, err = scanLesson(tx.QueryRow(ctx, `
+			UPDATE public.lessons
+			SET status = @status,
+			    latest_published_version_number = @version_number,
+			    latest_published_version_id = @version_id,
+			    updated_by_user_id = @updated_by_user_id,
+			    updated_at = NOW()
+			WHERE id = @id
+			RETURNING `+lessonSelectColumns, pgx.StrictNamedArgs{
+			"id":                 lessonID,
+			"status":             string(nextStatus),
+			"version_number":     nextVersion,
+			"version_id":         version.ID,
+			"updated_by_user_id": tc.UserID,
+		}))
+		return err
+	})
+	if err != nil {
+		return model.Lesson{}, model.LessonVersionSummary{}, err
+	}
+	return updatedLesson, version, nil
+}
+
+func (r *LessonRepository) ListVersions(
+	ctx context.Context,
+	tenantID, lessonID uuid.UUID,
+) ([]model.LessonVersionSummary, error) {
+	items := make([]model.LessonVersionSummary, 0)
+	err := database.RunInTenantTx(ctx, r.pool, tenantID, func(ctx context.Context, tx pgx.Tx) error {
+		rows, err := tx.Query(ctx, `
+			SELECT id, tenant_id, lesson_id, version_number, published_by_user_id,
+			       change_summary, snapshot_schema_version, created_at
+			FROM public.lesson_versions
+			WHERE lesson_id = @lesson_id
+			ORDER BY version_number DESC
+		`, pgx.StrictNamedArgs{
+			"lesson_id": lessonID,
+		})
+		if err != nil {
+			return err
+		}
+		defer rows.Close()
+
+		for rows.Next() {
+			var v model.LessonVersionSummary
+			if err := rows.Scan(
+				&v.ID,
+				&v.TenantID,
+				&v.LessonID,
+				&v.VersionNumber,
+				&v.PublishedByUserID,
+				&v.ChangeSummary,
+				&v.SnapshotSchemaVersion,
+				&v.CreatedAt,
+			); err != nil {
+				return err
+			}
+			items = append(items, v)
+		}
+		return rows.Err()
+	})
+	if err != nil {
+		return nil, fmt.Errorf("repository: list lesson versions: %w", err)
+	}
+	return items, nil
+}
+
+func (r *LessonRepository) GetVersionByNumber(
+	ctx context.Context,
+	tenantID, lessonID uuid.UUID,
+	versionNumber int,
+) (model.LessonVersionSummary, model.LessonSnapshot, error) {
+	var v model.LessonVersionSummary
+	var snap model.LessonSnapshot
+
+	err := database.RunInTenantTx(ctx, r.pool, tenantID, func(ctx context.Context, tx pgx.Tx) error {
+		var raw []byte
+		err := tx.QueryRow(ctx, `
+			SELECT id, tenant_id, lesson_id, version_number, published_by_user_id,
+			       change_summary, snapshot_schema_version, snapshot, created_at
+			FROM public.lesson_versions
+			WHERE lesson_id = @lesson_id AND version_number = @version_number
+		`, pgx.StrictNamedArgs{
+			"lesson_id":      lessonID,
+			"version_number": versionNumber,
+		}).Scan(
+			&v.ID,
+			&v.TenantID,
+			&v.LessonID,
+			&v.VersionNumber,
+			&v.PublishedByUserID,
+			&v.ChangeSummary,
+			&v.SnapshotSchemaVersion,
+			&raw,
+			&v.CreatedAt,
+		)
+		if err != nil {
+			if errors.Is(err, pgx.ErrNoRows) {
+				return ErrLessonVersionNotFound
+			}
+			return err
+		}
+		if err := json.Unmarshal(raw, &snap); err != nil {
+			return fmt.Errorf("unmarshal version snapshot: %w", err)
+		}
+		snap.InstructionalMeta = snap.InstructionalMeta.Normalized()
+		if snap.Subtopics == nil {
+			snap.Subtopics = []string{}
+		}
+		if snap.Sections == nil {
+			snap.Sections = []model.LessonSection{}
+		}
+		if snap.Blocks == nil {
+			snap.Blocks = []model.LessonBlock{}
+		}
+		return nil
+	})
+	if err != nil {
+		return model.LessonVersionSummary{}, model.LessonSnapshot{}, err
+	}
+	return v, snap, nil
+}
+
+func (r *LessonRepository) GetVersionByID(
+	ctx context.Context,
+	tenantID, versionID uuid.UUID,
+) (model.LessonVersionSummary, model.LessonSnapshot, error) {
+	var v model.LessonVersionSummary
+	var snap model.LessonSnapshot
+
+	err := database.RunInTenantTx(ctx, r.pool, tenantID, func(ctx context.Context, tx pgx.Tx) error {
+		var raw []byte
+		err := tx.QueryRow(ctx, `
+			SELECT id, tenant_id, lesson_id, version_number, published_by_user_id,
+			       change_summary, snapshot_schema_version, snapshot, created_at
+			FROM public.lesson_versions
+			WHERE id = @id
+		`, pgx.StrictNamedArgs{
+			"id": versionID,
+		}).Scan(
+			&v.ID,
+			&v.TenantID,
+			&v.LessonID,
+			&v.VersionNumber,
+			&v.PublishedByUserID,
+			&v.ChangeSummary,
+			&v.SnapshotSchemaVersion,
+			&raw,
+			&v.CreatedAt,
+		)
+		if err != nil {
+			if errors.Is(err, pgx.ErrNoRows) {
+				return ErrLessonVersionNotFound
+			}
+			return err
+		}
+		if err := json.Unmarshal(raw, &snap); err != nil {
+			return fmt.Errorf("unmarshal version snapshot: %w", err)
+		}
+		snap.InstructionalMeta = snap.InstructionalMeta.Normalized()
+		if snap.Subtopics == nil {
+			snap.Subtopics = []string{}
+		}
+		if snap.Sections == nil {
+			snap.Sections = []model.LessonSection{}
+		}
+		if snap.Blocks == nil {
+			snap.Blocks = []model.LessonBlock{}
+		}
+		return nil
+	})
+	if err != nil {
+		return model.LessonVersionSummary{}, model.LessonSnapshot{}, err
+	}
+	return v, snap, nil
+}
+
 // DuplicateLesson deep-copies a lesson, all 2-level sections, and all typed blocks
 // with fresh UUIDs into a new draft owned by tc.UserID.
 func (r *LessonRepository) DuplicateLesson(
@@ -709,11 +951,7 @@ func (r *LessonRepository) DuplicateLesson(
 				@title, @description, @subject, @grade_band, @age_range, @topic, @subtopics,
 				@estimated_duration_minutes, @density_mode, @instructional_meta, 'draft'
 			)
-			RETURNING id, tenant_id, created_by_user_id, updated_by_user_id,
-			          title, description, subject, grade_band, age_range, topic, subtopics,
-			          estimated_duration_minutes, density_mode, instructional_meta, status,
-			          draft_revision, latest_published_version_number, created_at, updated_at
-		`, pgx.StrictNamedArgs{
+			RETURNING `+lessonSelectColumns, pgx.StrictNamedArgs{
 			"id":                         newLessonID,
 			"tenant_id":                  tc.TenantID,
 			"created_by_user_id":         tc.UserID,
@@ -738,7 +976,6 @@ func (r *LessonRepository) DuplicateLesson(
 			sectionIDMap[s.ID] = uuid.New()
 		}
 
-		// Insert root sections before child subsections.
 		for pass := 0; pass < 2; pass++ {
 			wantChild := pass == 1
 			for _, s := range srcSections {
@@ -832,11 +1069,7 @@ func (r *LessonRepository) SetLessonStatus(
 			    updated_by_user_id = @updated_by_user_id,
 			    updated_at = NOW()
 			WHERE id = @id
-			RETURNING id, tenant_id, created_by_user_id, updated_by_user_id,
-			          title, description, subject, grade_band, age_range, topic, subtopics,
-			          estimated_duration_minutes, density_mode, instructional_meta, status,
-			          draft_revision, latest_published_version_number, created_at, updated_at
-		`, pgx.StrictNamedArgs{
+			RETURNING `+lessonSelectColumns, pgx.StrictNamedArgs{
 			"id":                 lessonID,
 			"status":             string(status),
 			"updated_by_user_id": tc.UserID,

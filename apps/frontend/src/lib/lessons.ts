@@ -13,7 +13,16 @@ export type StageTag =
   | "assessment"
   | "conclusion";
 
-export type BlockType = "rich_text" | "resource_attachment";
+export type BlockType =
+  | "rich_text"
+  | "resource_attachment"
+  | "math_equation"
+  | "code_snippet"
+  | "table"
+  | "worked_example"
+  | "teacher_note";
+
+export type TeacherNoteType = "prep" | "pacing" | "differentiation" | "answer_key";
 
 export interface CurriculumMapping {
   framework: string;
@@ -49,6 +58,7 @@ export interface Lesson {
   status: LessonStatus;
   draft_revision: number;
   latest_published_version_number: number;
+  latest_published_version_id?: string | null;
   created_at: string;
   updated_at: string;
 }
@@ -80,6 +90,51 @@ export interface ResourceAttachmentPayload {
   size_bytes: number;
 }
 
+export interface MathEquationPayload {
+  latex: string;
+  display_mode: "block" | "inline";
+  caption: string;
+}
+
+export interface CodeSnippetPayload {
+  language: string;
+  code: string;
+  filename: string;
+  show_line_numbers: boolean;
+}
+
+export interface TablePayload {
+  headers: string[];
+  rows: string[][];
+  caption: string;
+}
+
+export interface WorkedExampleStep {
+  label: string;
+  explanation: string;
+  latex: string;
+}
+
+export interface WorkedExamplePayload {
+  prompt: string;
+  steps: WorkedExampleStep[];
+  final_answer: string;
+}
+
+export interface TeacherNotePayload {
+  note_type: TeacherNoteType;
+  body: TiptapJSONDoc;
+}
+
+export type LessonBlockPayload =
+  | TiptapJSONDoc
+  | ResourceAttachmentPayload
+  | MathEquationPayload
+  | CodeSnippetPayload
+  | TablePayload
+  | WorkedExamplePayload
+  | TeacherNotePayload;
+
 export interface LessonBlock {
   id: string;
   tenant_id?: string;
@@ -88,7 +143,7 @@ export interface LessonBlock {
   block_type: BlockType;
   schema_version: number;
   position: number;
-  payload: TiptapJSONDoc | ResourceAttachmentPayload;
+  payload: LessonBlockPayload;
   created_at?: string;
   updated_at?: string;
 }
@@ -100,6 +155,38 @@ export interface ResourceRefInfo {
   size_bytes: number;
   malware_scan_status: MalwareScanStatus;
   available: boolean;
+}
+
+export interface LessonSnapshot {
+  title: string;
+  description: string;
+  subject: string;
+  grade_band: string;
+  age_range: string;
+  topic: string;
+  subtopics: string[];
+  estimated_duration_minutes?: number | null;
+  density_mode: DensityMode;
+  instructional_meta: InstructionalMeta;
+  sections: LessonSection[];
+  blocks: LessonBlock[];
+}
+
+export interface LessonVersionSummary {
+  id: string;
+  tenant_id: string;
+  lesson_id: string;
+  version_number: number;
+  published_by_user_id: string;
+  change_summary: string;
+  snapshot_schema_version: number;
+  created_at: string;
+}
+
+export interface LessonVersionDetail {
+  version: LessonVersionSummary;
+  snapshot: LessonSnapshot;
+  resource_availability: Record<string, ResourceRefInfo>;
 }
 
 export interface LessonListItem {
@@ -154,7 +241,7 @@ export interface SaveLessonDraftInput {
     block_type: BlockType;
     schema_version: number;
     position: number;
-    payload: TiptapJSONDoc | ResourceAttachmentPayload;
+    payload: LessonBlockPayload;
   }>;
 }
 
@@ -179,6 +266,35 @@ export const STAGE_TAG_OPTIONS: Array<{ value: StageTag; label: string }> = [
   { value: "conclusion", label: "Conclusion" },
 ];
 
+export const CODE_LANGUAGE_OPTIONS: Array<{ value: string; label: string }> = [
+  { value: "python", label: "Python" },
+  { value: "javascript", label: "JavaScript" },
+  { value: "typescript", label: "TypeScript" },
+  { value: "go", label: "Go" },
+  { value: "java", label: "Java" },
+  { value: "c", label: "C" },
+  { value: "cpp", label: "C++" },
+  { value: "csharp", label: "C#" },
+  { value: "sql", label: "SQL" },
+  { value: "html", label: "HTML" },
+  { value: "css", label: "CSS" },
+  { value: "json", label: "JSON" },
+  { value: "bash", label: "Bash / Shell" },
+  { value: "rust", label: "Rust" },
+  { value: "ruby", label: "Ruby" },
+  { value: "r", label: "R" },
+  { value: "matlab", label: "MATLAB" },
+  { value: "pseudocode", label: "Pseudocode" },
+  { value: "plaintext", label: "Plain Text" },
+];
+
+export const TEACHER_NOTE_TYPE_OPTIONS: Array<{ value: TeacherNoteType; label: string }> = [
+  { value: "prep", label: "Preparation" },
+  { value: "pacing", label: "Pacing Cue" },
+  { value: "differentiation", label: "Differentiation" },
+  { value: "answer_key", label: "Answer Key" },
+];
+
 export function stageTagLabel(tag?: StageTag | null): string {
   if (!tag) return "";
   return STAGE_TAG_OPTIONS.find((opt) => opt.value === tag)?.label ?? tag;
@@ -189,10 +305,72 @@ export function densityModeLabel(mode: DensityMode): string {
   return found ? `${found.label} (${found.subtitle})` : mode;
 }
 
+export function blockTypeLabel(blockType: BlockType): string {
+  switch (blockType) {
+    case "rich_text":
+      return "Rich Text";
+    case "resource_attachment":
+      return "Reference Attachment";
+    case "math_equation":
+      return "Math Equation (KaTeX)";
+    case "code_snippet":
+      return "Code Snippet";
+    case "table":
+      return "Structured Table";
+    case "worked_example":
+      return "Worked Example";
+    case "teacher_note":
+      return "Teacher Only Note";
+  }
+}
+
 export function emptyRichTextDoc(): TiptapJSONDoc {
   return {
     type: "doc",
     content: [{ type: "paragraph" }],
+  };
+}
+
+export function defaultMathEquationPayload(): MathEquationPayload {
+  return {
+    latex: "",
+    display_mode: "block",
+    caption: "",
+  };
+}
+
+export function defaultCodeSnippetPayload(): CodeSnippetPayload {
+  return {
+    language: "python",
+    code: "",
+    filename: "",
+    show_line_numbers: true,
+  };
+}
+
+export function defaultTablePayload(): TablePayload {
+  return {
+    headers: ["Column 1", "Column 2"],
+    rows: [
+      ["", ""],
+      ["", ""],
+    ],
+    caption: "",
+  };
+}
+
+export function defaultWorkedExamplePayload(): WorkedExamplePayload {
+  return {
+    prompt: "",
+    steps: [{ label: "Step 1", explanation: "", latex: "" }],
+    final_answer: "",
+  };
+}
+
+export function defaultTeacherNotePayload(): TeacherNotePayload {
+  return {
+    note_type: "prep",
+    body: emptyRichTextDoc(),
   };
 }
 
@@ -286,6 +464,50 @@ export function saveLessonDraft(
     {
       method: "PUT",
       body: JSON.stringify(input),
+    },
+  );
+}
+
+export function publishLesson(
+  lessonId: string,
+  input: { expected_draft_revision: number; change_summary: string },
+): Promise<{ lesson: Lesson; version: LessonVersionSummary }> {
+  return requestLessonJSON<{ lesson: Lesson; version: LessonVersionSummary }>(
+    `/api/v1/lessons/${encodeURIComponent(lessonId)}/publish`,
+    {
+      method: "POST",
+      body: JSON.stringify(input),
+    },
+  );
+}
+
+export function listLessonVersions(
+  lessonId: string,
+): Promise<{ versions: LessonVersionSummary[] }> {
+  return requestLessonJSON<{ versions: LessonVersionSummary[] }>(
+    `/api/v1/lessons/${encodeURIComponent(lessonId)}/versions`,
+  );
+}
+
+export function getLessonVersion(
+  lessonId: string,
+  versionNumber: number,
+): Promise<LessonVersionDetail> {
+  return requestLessonJSON<LessonVersionDetail>(
+    `/api/v1/lessons/${encodeURIComponent(lessonId)}/versions/${versionNumber}`,
+  );
+}
+
+export function restoreLessonVersion(
+  lessonId: string,
+  versionNumber: number,
+  expectedDraftRevision: number,
+): Promise<LessonDocument> {
+  return requestLessonJSON<LessonDocument>(
+    `/api/v1/lessons/${encodeURIComponent(lessonId)}/versions/${versionNumber}/restore`,
+    {
+      method: "POST",
+      body: JSON.stringify({ expected_draft_revision: expectedDraftRevision }),
     },
   );
 }

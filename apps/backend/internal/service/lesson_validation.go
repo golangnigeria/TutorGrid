@@ -33,7 +33,45 @@ const (
 	MaxCaptionLen          = 500
 	MaxDurationMinutes     = 1440
 	MaxSectionMinutes      = 600
+	MaxLatexBytes          = 8 * 1024
+	MaxCodeSnippetBytes    = 32 * 1024
+	MaxTableColumns        = 12
+	MaxTableRows           = 50
+	MaxTableCellLen        = 1000
+	MaxWorkedExampleSteps  = 20
+	MaxWorkedExampleText   = 2000
+	MaxStepLatexBytes      = 2 * 1024
+	MaxChangeSummaryLen    = 500
 )
+
+var allowedCodeLanguages = map[string]bool{
+	"plaintext":  true,
+	"python":     true,
+	"javascript": true,
+	"typescript": true,
+	"go":         true,
+	"java":       true,
+	"c":          true,
+	"cpp":        true,
+	"csharp":     true,
+	"sql":        true,
+	"html":       true,
+	"css":        true,
+	"json":       true,
+	"bash":       true,
+	"rust":       true,
+	"ruby":       true,
+	"r":          true,
+	"matlab":     true,
+	"pseudocode": true,
+}
+
+var allowedTeacherNoteTypes = map[string]bool{
+	"prep":            true,
+	"pacing":          true,
+	"differentiation": true,
+	"answer_key":      true,
+}
 
 var (
 	ErrInvalidLessonInput      = errors.New("lesson: invalid input")
@@ -359,6 +397,16 @@ func ValidateDraftSectionsAndBlocks(
 					attachedIDs = append(attachedIDs, parsed.ResourceID)
 				}
 			}
+		case model.BlockTypeMathEquation:
+			cleanPayload, err = ValidateMathEquationPayload(b.Payload)
+		case model.BlockTypeCodeSnippet:
+			cleanPayload, err = ValidateCodeSnippetPayload(b.Payload)
+		case model.BlockTypeTable:
+			cleanPayload, err = ValidateTablePayload(b.Payload)
+		case model.BlockTypeWorkedExample:
+			cleanPayload, err = ValidateWorkedExamplePayload(b.Payload)
+		case model.BlockTypeTeacherNote:
+			cleanPayload, err = ValidateTeacherNotePayload(b.Payload)
 		default:
 			err = fmt.Errorf("%w: unsupported block_type %q", ErrInvalidBlockPayload, b.BlockType)
 		}
@@ -531,4 +579,186 @@ func ValidateResourceAttachmentPayload(raw json.RawMessage) (model.ResourceAttac
 		return model.ResourceAttachmentPayload{}, nil, fmt.Errorf("%w: marshal resource_attachment: %v", ErrInvalidBlockPayload, err)
 	}
 	return p, json.RawMessage(encoded), nil
+}
+
+func ValidateMathEquationPayload(raw json.RawMessage) (json.RawMessage, error) {
+	var p model.MathEquationPayload
+	if err := json.Unmarshal(raw, &p); err != nil {
+		return nil, fmt.Errorf("%w: malformed math_equation JSON: %v", ErrInvalidBlockPayload, err)
+	}
+	p.Latex = strings.TrimSpace(p.Latex)
+	if len(p.Latex) > MaxLatexBytes {
+		return nil, fmt.Errorf("%w: math_equation latex exceeds %d bytes", ErrInvalidBlockPayload, MaxLatexBytes)
+	}
+	mode := strings.ToLower(strings.TrimSpace(p.DisplayMode))
+	if mode == "" {
+		mode = "block"
+	}
+	if mode != "block" && mode != "inline" {
+		return nil, fmt.Errorf("%w: math_equation display_mode must be \"block\" or \"inline\"", ErrInvalidBlockPayload)
+	}
+	p.DisplayMode = mode
+	p.Caption = strings.TrimSpace(p.Caption)
+	if utf8.RuneCountInString(p.Caption) > MaxCaptionLen {
+		return nil, fmt.Errorf("%w: math_equation caption exceeds %d characters", ErrInvalidBlockPayload, MaxCaptionLen)
+	}
+	encoded, err := json.Marshal(p)
+	if err != nil {
+		return nil, fmt.Errorf("%w: marshal math_equation: %v", ErrInvalidBlockPayload, err)
+	}
+	return json.RawMessage(encoded), nil
+}
+
+func ValidateCodeSnippetPayload(raw json.RawMessage) (json.RawMessage, error) {
+	var p model.CodeSnippetPayload
+	if err := json.Unmarshal(raw, &p); err != nil {
+		return nil, fmt.Errorf("%w: malformed code_snippet JSON: %v", ErrInvalidBlockPayload, err)
+	}
+	lang := strings.ToLower(strings.TrimSpace(p.Language))
+	if lang == "" {
+		lang = "plaintext"
+	}
+	if !allowedCodeLanguages[lang] {
+		return nil, fmt.Errorf("%w: unsupported code_snippet language %q", ErrInvalidBlockPayload, lang)
+	}
+	p.Language = lang
+	if len(p.Code) > MaxCodeSnippetBytes {
+		return nil, fmt.Errorf("%w: code_snippet exceeds %d bytes", ErrInvalidBlockPayload, MaxCodeSnippetBytes)
+	}
+	p.Filename = strings.TrimSpace(p.Filename)
+	if utf8.RuneCountInString(p.Filename) > MaxShortMetaLen {
+		return nil, fmt.Errorf("%w: code_snippet filename exceeds %d characters", ErrInvalidBlockPayload, MaxShortMetaLen)
+	}
+	encoded, err := json.Marshal(p)
+	if err != nil {
+		return nil, fmt.Errorf("%w: marshal code_snippet: %v", ErrInvalidBlockPayload, err)
+	}
+	return json.RawMessage(encoded), nil
+}
+
+func ValidateTablePayload(raw json.RawMessage) (json.RawMessage, error) {
+	var p model.TablePayload
+	if err := json.Unmarshal(raw, &p); err != nil {
+		return nil, fmt.Errorf("%w: malformed table JSON: %v", ErrInvalidBlockPayload, err)
+	}
+	if len(p.Headers) < 1 || len(p.Headers) > MaxTableColumns {
+		return nil, fmt.Errorf("%w: table must have between 1 and %d columns", ErrInvalidBlockPayload, MaxTableColumns)
+	}
+	if len(p.Rows) > MaxTableRows {
+		return nil, fmt.Errorf("%w: table cannot exceed %d rows", ErrInvalidBlockPayload, MaxTableRows)
+	}
+	headers := make([]string, len(p.Headers))
+	for i, h := range p.Headers {
+		trimmed := strings.TrimSpace(h)
+		if utf8.RuneCountInString(trimmed) > MaxTableCellLen {
+			return nil, fmt.Errorf("%w: table header exceeds %d characters", ErrInvalidBlockPayload, MaxTableCellLen)
+		}
+		headers[i] = trimmed
+	}
+	rows := make([][]string, len(p.Rows))
+	for rIdx, row := range p.Rows {
+		normRow := make([]string, len(headers))
+		for cIdx := 0; cIdx < len(headers); cIdx++ {
+			if cIdx < len(row) {
+				cell := strings.TrimSpace(row[cIdx])
+				if utf8.RuneCountInString(cell) > MaxTableCellLen {
+					return nil, fmt.Errorf("%w: table cell exceeds %d characters", ErrInvalidBlockPayload, MaxTableCellLen)
+				}
+				normRow[cIdx] = cell
+			}
+		}
+		rows[rIdx] = normRow
+	}
+	p.Headers = headers
+	p.Rows = rows
+	p.Caption = strings.TrimSpace(p.Caption)
+	if utf8.RuneCountInString(p.Caption) > MaxCaptionLen {
+		return nil, fmt.Errorf("%w: table caption exceeds %d characters", ErrInvalidBlockPayload, MaxCaptionLen)
+	}
+	encoded, err := json.Marshal(p)
+	if err != nil {
+		return nil, fmt.Errorf("%w: marshal table: %v", ErrInvalidBlockPayload, err)
+	}
+	return json.RawMessage(encoded), nil
+}
+
+func ValidateWorkedExamplePayload(raw json.RawMessage) (json.RawMessage, error) {
+	var p model.WorkedExamplePayload
+	if err := json.Unmarshal(raw, &p); err != nil {
+		return nil, fmt.Errorf("%w: malformed worked_example JSON: %v", ErrInvalidBlockPayload, err)
+	}
+	p.Prompt = strings.TrimSpace(p.Prompt)
+	if utf8.RuneCountInString(p.Prompt) > MaxWorkedExampleText {
+		return nil, fmt.Errorf("%w: worked_example prompt exceeds %d characters", ErrInvalidBlockPayload, MaxWorkedExampleText)
+	}
+	if len(p.Steps) > MaxWorkedExampleSteps {
+		return nil, fmt.Errorf("%w: worked_example cannot exceed %d steps", ErrInvalidBlockPayload, MaxWorkedExampleSteps)
+	}
+	steps := make([]model.WorkedExampleStep, len(p.Steps))
+	for i, st := range p.Steps {
+		label := strings.TrimSpace(st.Label)
+		expl := strings.TrimSpace(st.Explanation)
+		latex := strings.TrimSpace(st.Latex)
+		if utf8.RuneCountInString(label) > MaxSectionTitleLen {
+			return nil, fmt.Errorf("%w: worked_example step label exceeds %d characters", ErrInvalidBlockPayload, MaxSectionTitleLen)
+		}
+		if utf8.RuneCountInString(expl) > MaxWorkedExampleText {
+			return nil, fmt.Errorf("%w: worked_example step explanation exceeds %d characters", ErrInvalidBlockPayload, MaxWorkedExampleText)
+		}
+		if len(latex) > MaxStepLatexBytes {
+			return nil, fmt.Errorf("%w: worked_example step latex exceeds %d bytes", ErrInvalidBlockPayload, MaxStepLatexBytes)
+		}
+		steps[i] = model.WorkedExampleStep{
+			Label:       label,
+			Explanation: expl,
+			Latex:       latex,
+		}
+	}
+	p.Steps = steps
+	p.FinalAnswer = strings.TrimSpace(p.FinalAnswer)
+	if utf8.RuneCountInString(p.FinalAnswer) > MaxWorkedExampleText {
+		return nil, fmt.Errorf("%w: worked_example final_answer exceeds %d characters", ErrInvalidBlockPayload, MaxWorkedExampleText)
+	}
+	encoded, err := json.Marshal(p)
+	if err != nil {
+		return nil, fmt.Errorf("%w: marshal worked_example: %v", ErrInvalidBlockPayload, err)
+	}
+	return json.RawMessage(encoded), nil
+}
+
+func ValidateTeacherNotePayload(raw json.RawMessage) (json.RawMessage, error) {
+	var p model.TeacherNotePayload
+	if err := json.Unmarshal(raw, &p); err != nil {
+		return nil, fmt.Errorf("%w: malformed teacher_note JSON: %v", ErrInvalidBlockPayload, err)
+	}
+	nt := strings.ToLower(strings.TrimSpace(p.NoteType))
+	if nt == "" {
+		nt = "prep"
+	}
+	if !allowedTeacherNoteTypes[nt] {
+		return nil, fmt.Errorf("%w: unsupported teacher_note note_type %q", ErrInvalidBlockPayload, nt)
+	}
+	p.NoteType = nt
+	bodyRaw := p.Body
+	if len(bodyRaw) == 0 {
+		bodyRaw = DefaultEmptyRichTextPayload()
+	}
+	cleanBody, err := ValidateRichTextPayload(bodyRaw)
+	if err != nil {
+		return nil, err
+	}
+	p.Body = cleanBody
+	encoded, err := json.Marshal(p)
+	if err != nil {
+		return nil, fmt.Errorf("%w: marshal teacher_note: %v", ErrInvalidBlockPayload, err)
+	}
+	return json.RawMessage(encoded), nil
+}
+
+func ValidateChangeSummary(summary string) (string, error) {
+	trimmed := strings.TrimSpace(summary)
+	if utf8.RuneCountInString(trimmed) > MaxChangeSummaryLen {
+		return "", fmt.Errorf("%w: change_summary exceeds %d characters", ErrInvalidLessonInput, MaxChangeSummaryLen)
+	}
+	return trimmed, nil
 }
