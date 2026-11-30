@@ -138,7 +138,8 @@ func (h *LessonHandler) SaveDraft(c echo.Context) error {
 		case errors.Is(err, service.ErrInvalidLessonInput),
 			errors.Is(err, service.ErrLessonOutlineDepth),
 			errors.Is(err, service.ErrInvalidBlockPayload),
-			errors.Is(err, service.ErrAttachedResourceInvalid):
+			errors.Is(err, service.ErrAttachedResourceInvalid),
+			errors.Is(err, service.ErrLinkedBoardInvalid):
 			return errs.NewBadRequestError(err.Error(), false, nil, nil, nil)
 		default:
 			if h.server != nil && h.server.Logger != nil {

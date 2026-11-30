@@ -16,6 +16,7 @@ type Services struct {
 	Resource        *ResourceService
 	Lesson          *LessonService
 	ReusableLibrary *ReusableLibraryService
+	Whiteboard      *WhiteboardService
 	Job             *job.JobService
 }
 
@@ -45,7 +46,9 @@ func NewServices(s *server.Server, repos *repository.Repositories) (*Services, e
 	}
 
 	lessonService := NewLessonService(repos.Lesson, repos.Resource, s.Logger)
+	lessonService.SetWhiteboardRepository(repos.Whiteboard)
 	reusableService := NewReusableLibraryService(repos.ReusableLibrary, repos.Lesson, repos.Resource, s.Logger)
+	whiteboardService := NewWhiteboardService(repos.Whiteboard, repos.Lesson, s.Logger)
 
 	return &Services{
 		Job:             s.Job,
@@ -54,5 +57,6 @@ func NewServices(s *server.Server, repos *repository.Repositories) (*Services, e
 		Resource:        resourceService,
 		Lesson:          lessonService,
 		ReusableLibrary: reusableService,
+		Whiteboard:      whiteboardService,
 	}, nil
 }

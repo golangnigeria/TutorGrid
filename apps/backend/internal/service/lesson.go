@@ -22,9 +22,10 @@ var (
 )
 
 type LessonService struct {
-	repo         *repository.LessonRepository
-	resourceRepo *repository.ResourceRepository
-	logger       *zerolog.Logger
+	repo           *repository.LessonRepository
+	resourceRepo   *repository.ResourceRepository
+	whiteboardRepo *repository.WhiteboardRepository
+	logger         *zerolog.Logger
 }
 
 func NewLessonService(
@@ -37,6 +38,10 @@ func NewLessonService(
 		resourceRepo: resourceRepo,
 		logger:       logger,
 	}
+}
+
+func (s *LessonService) SetWhiteboardRepository(repo *repository.WhiteboardRepository) {
+	s.whiteboardRepo = repo
 }
 
 func isWorkspaceAdmin(role model.Role) bool {
@@ -250,6 +255,63 @@ func (s *LessonService) SaveDraft(
 				return model.LessonDocument{}, fmt.Errorf("lesson: hydrate attachment payload: %w", err)
 			}
 			normBlocks[i].Payload = json.RawMessage(hydrated)
+		}
+	}
+
+	// Verify tenant ownership and hydrate title/page_count for whiteboard_ref blocks.
+	if s.whiteboardRepo != nil {
+		existingBoardRefs := make(map[uuid.UUID]model.WhiteboardRefPayload)
+		for _, eb := range existingBlocks {
+			if eb.BlockType == model.BlockTypeWhiteboardRef {
+				var p model.WhiteboardRefPayload
+				if json.Unmarshal(eb.Payload, &p) == nil && p.BoardID != uuid.Nil {
+					existingBoardRefs[p.BoardID] = p
+				}
+			}
+		}
+		boardIDSet := make(map[uuid.UUID]struct{})
+		boardIDs := make([]uuid.UUID, 0)
+		for _, blk := range normBlocks {
+			if blk.BlockType != model.BlockTypeWhiteboardRef {
+				continue
+			}
+			var p model.WhiteboardRefPayload
+			if err := json.Unmarshal(blk.Payload, &p); err != nil {
+				return model.LessonDocument{}, ErrInvalidBlockPayload
+			}
+			if _, seen := boardIDSet[p.BoardID]; !seen {
+				boardIDSet[p.BoardID] = struct{}{}
+				boardIDs = append(boardIDs, p.BoardID)
+			}
+		}
+		if len(boardIDs) > 0 {
+			boardsMap, err := s.whiteboardRepo.GetBoardsSummaryByIDs(ctx, tc.TenantID, boardIDs)
+			if err != nil {
+				return model.LessonDocument{}, err
+			}
+			for i, blk := range normBlocks {
+				if blk.BlockType != model.BlockTypeWhiteboardRef {
+					continue
+				}
+				var p model.WhiteboardRefPayload
+				if err := json.Unmarshal(blk.Payload, &p); err != nil {
+					return model.LessonDocument{}, ErrInvalidBlockPayload
+				}
+				if b, ok := boardsMap[p.BoardID]; ok {
+					p.Title = b.Title
+					p.PageCount = b.PageCount
+				} else if prev, existed := existingBoardRefs[p.BoardID]; existed {
+					p.Title = prev.Title
+					p.PageCount = prev.PageCount
+				} else {
+					return model.LessonDocument{}, fmt.Errorf("%w: %s", ErrLinkedBoardInvalid, p.BoardID)
+				}
+				hydrated, err := json.Marshal(p)
+				if err != nil {
+					return model.LessonDocument{}, fmt.Errorf("lesson: hydrate whiteboard_ref payload: %w", err)
+				}
+				normBlocks[i].Payload = json.RawMessage(hydrated)
+			}
 		}
 	}
 

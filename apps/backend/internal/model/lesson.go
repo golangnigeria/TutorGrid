@@ -79,6 +79,7 @@ const (
 	BlockTypeTable              BlockType = "table"
 	BlockTypeWorkedExample      BlockType = "worked_example"
 	BlockTypeTeacherNote        BlockType = "teacher_note"
+	BlockTypeWhiteboardRef      BlockType = "whiteboard_ref"
 )
 
 func (b BlockType) Valid() bool {
@@ -89,7 +90,8 @@ func (b BlockType) Valid() bool {
 		BlockTypeCodeSnippet,
 		BlockTypeTable,
 		BlockTypeWorkedExample,
-		BlockTypeTeacherNote:
+		BlockTypeTeacherNote,
+		BlockTypeWhiteboardRef:
 		return true
 	default:
 		return false
@@ -233,6 +235,15 @@ type WorkedExamplePayload struct {
 type TeacherNotePayload struct {
 	NoteType string          `json:"note_type"` // "prep" | "pacing" | "differentiation" | "answer_key"
 	Body     json.RawMessage `json:"body"`      // Tiptap ProseMirror JSON
+}
+
+// WhiteboardRefPayload links a prepared educational Whiteboard document into a Lesson Studio section.
+type WhiteboardRefPayload struct {
+	BoardID         uuid.UUID `json:"board_id"`
+	Title           string    `json:"title"`
+	PageCount       int       `json:"page_count"`
+	Caption         string    `json:"caption"`
+	PresentationCue string    `json:"presentation_cue"`
 }
 
 // ResourceRefInfo conveys live availability and scan status of an attached Backblaze B2 resource.

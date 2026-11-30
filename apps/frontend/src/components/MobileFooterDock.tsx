@@ -8,6 +8,7 @@ import {
   Layers,
   LayoutDashboard,
   MoreHorizontal,
+  PenTool,
   Settings,
 } from "lucide-react";
 import type { Role } from "@/lib/auth";
@@ -60,6 +61,13 @@ export function MobileFooterDock({ isAuthenticated, activeRole }: MobileFooterDo
 
   const moreItems: MoreMenuItem[] = canAccessStudio
     ? [
+        {
+          key: "boards",
+          label: "Whiteboards",
+          description: "Multi-page visual teaching canvases",
+          to: "/boards",
+          icon: PenTool,
+        },
         {
           key: "resources",
           label: "Resources",

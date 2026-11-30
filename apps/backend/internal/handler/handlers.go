@@ -12,6 +12,7 @@ type Handlers struct {
 	Resource        *ResourceHandler
 	Lesson          *LessonHandler
 	ReusableLibrary *ReusableLibraryHandler
+	Whiteboard      *WhiteboardHandler
 }
 
 func NewHandlers(s *server.Server, services *service.Services) *Handlers {
@@ -22,5 +23,6 @@ func NewHandlers(s *server.Server, services *service.Services) *Handlers {
 		Resource:        NewResourceHandler(s, services.Resource),
 		Lesson:          NewLessonHandler(s, services.Lesson),
 		ReusableLibrary: NewReusableLibraryHandler(s, services.ReusableLibrary),
+		Whiteboard:      NewWhiteboardHandler(s, services.Whiteboard),
 	}
 }

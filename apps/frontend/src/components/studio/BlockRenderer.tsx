@@ -8,6 +8,7 @@ import type {
   TablePayload,
   TeacherNotePayload,
   TiptapJSONDoc,
+  WhiteboardRefPayload,
   WorkedExamplePayload,
 } from "@/lib/lessons";
 import { RichTextBlockEditor } from "@/components/studio/RichTextBlockEditor";
@@ -17,25 +18,30 @@ import { CodeSnippetBlockEditor } from "@/components/studio/blocks/CodeSnippetBl
 import { TableBlockEditor } from "@/components/studio/blocks/TableBlockEditor";
 import { WorkedExampleBlockEditor } from "@/components/studio/blocks/WorkedExampleBlockEditor";
 import { TeacherNoteBlockEditor } from "@/components/studio/blocks/TeacherNoteBlockEditor";
+import { WhiteboardRefBlockCard } from "@/components/studio/blocks/WhiteboardRefBlockCard";
 
 interface BlockRendererProps {
   block: LessonBlock;
+  lessonId?: string;
   editable: boolean;
   audience?: "teacher" | "learner";
   resourceAvailability: Record<string, ResourceRefInfo>;
   onChangePayload?: (next: LessonBlockPayload) => void;
   onReplaceAttachment?: () => void;
+  onReplaceWhiteboard?: () => void;
 }
 
 const noop = () => {};
 
 export function BlockRenderer({
   block,
+  lessonId,
   editable,
   audience = "teacher",
   resourceAvailability,
   onChangePayload = noop,
   onReplaceAttachment = noop,
+  onReplaceWhiteboard,
 }: BlockRendererProps) {
   if (audience === "learner" && block.block_type === "teacher_note") {
     return null;
@@ -101,6 +107,17 @@ export function BlockRenderer({
           payload={block.payload as TeacherNotePayload}
           editable={editable}
           onChange={(next) => onChangePayload(next)}
+        />
+      );
+    case "whiteboard_ref":
+      return (
+        <WhiteboardRefBlockCard
+          payload={block.payload as WhiteboardRefPayload}
+          lessonId={lessonId}
+          editable={editable}
+          audience={audience}
+          onChange={(next) => onChangePayload(next)}
+          onReplaceBoard={onReplaceWhiteboard}
         />
       );
     default:

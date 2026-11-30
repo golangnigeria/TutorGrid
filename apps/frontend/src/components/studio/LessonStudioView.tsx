@@ -21,6 +21,7 @@ import {
   Loader2,
   MoreHorizontal,
   Paperclip,
+  PenTool,
   Redo2,
   RefreshCw,
   Save,
@@ -68,10 +69,13 @@ import {
   type ReusableBlockPayload,
   type ReusableSectionPayload,
   type StageTag,
+  type WhiteboardRefPayload,
 } from "@/lib/lessons";
+import type { WhiteboardBoard } from "@/lib/whiteboards";
 import { OutlineSidebar } from "@/components/studio/OutlineSidebar";
 import { BlockRenderer } from "@/components/studio/BlockRenderer";
 import { ResourcePickerModal } from "@/components/studio/ResourcePickerModal";
+import { WhiteboardPickerModal } from "@/components/studio/WhiteboardPickerModal";
 import { LessonMetadataInspector } from "@/components/studio/LessonMetadataInspector";
 import { PublishVersionDialog } from "@/components/studio/PublishVersionDialog";
 import { VersionHistoryDrawer } from "@/components/studio/VersionHistoryDrawer";
@@ -163,6 +167,12 @@ export function LessonStudioView({ me }: LessonStudioViewProps) {
   >({ open: false });
 
   const [pickerState, setPickerState] = useState<
+    | { open: false }
+    | { open: true; mode: "add"; sectionId: string }
+    | { open: true; mode: "replace"; blockId: string }
+  >({ open: false });
+
+  const [boardPickerState, setBoardPickerState] = useState<
     | { open: false }
     | { open: true; mode: "add"; sectionId: string }
     | { open: true; mode: "replace"; blockId: string }
@@ -584,7 +594,10 @@ export function LessonStudioView({ me }: LessonStudioViewProps) {
     }));
   };
 
-  const handleAddBlock = (sectionId: string, blockType: Exclude<BlockType, "resource_attachment">) => {
+  const handleAddBlock = (
+    sectionId: string,
+    blockType: Exclude<BlockType, "resource_attachment" | "whiteboard_ref">,
+  ) => {
     let payload: LessonBlockPayload;
     switch (blockType) {
       case "math_equation":
@@ -625,6 +638,56 @@ export function LessonStudioView({ me }: LessonStudioViewProps) {
         ],
       };
     });
+  };
+
+  const handleSelectWhiteboardFromPicker = (board: WhiteboardBoard) => {
+    if (!boardPickerState.open) return;
+    const refPayload: WhiteboardRefPayload = {
+      board_id: board.id,
+      title: board.title,
+      page_count: board.page_count,
+      caption: "",
+      presentation_cue: "",
+    };
+
+    if (boardPickerState.mode === "add") {
+      const targetSectionId = boardPickerState.sectionId;
+      mutateDraft((prev) => {
+        const count = prev.blocks.filter((b) => b.section_id === targetSectionId).length;
+        return {
+          ...prev,
+          blocks: [
+            ...prev.blocks,
+            {
+              id: generateStudioId(),
+              section_id: targetSectionId,
+              block_type: "whiteboard_ref",
+              schema_version: 1,
+              position: count,
+              payload: refPayload,
+            },
+          ],
+        };
+      });
+    } else {
+      const targetBlockId = boardPickerState.blockId;
+      mutateDraft((prev) => ({
+        ...prev,
+        blocks: prev.blocks.map((b) => {
+          if (b.id !== targetBlockId) return b;
+          const prevRef = b.payload as WhiteboardRefPayload;
+          return {
+            ...b,
+            payload: {
+              ...refPayload,
+              caption: prevRef.caption ?? "",
+              presentation_cue: prevRef.presentation_cue ?? "",
+            },
+          };
+        }),
+      }));
+    }
+    setBoardPickerState({ open: false });
   };
 
   const handleSelectResourceFromPicker = (resource: ResourceItem) => {
@@ -1497,11 +1560,15 @@ export function LessonStudioView({ me }: LessonStudioViewProps) {
 
                     <BlockRenderer
                       block={block}
+                      lessonId={doc.lesson.id}
                       editable={doc.can_edit}
                       resourceAvailability={doc.resource_availability}
                       onChangePayload={(next) => handleUpdateBlockPayload(block.id, next)}
                       onReplaceAttachment={() =>
                         setPickerState({ open: true, mode: "replace", blockId: block.id })
+                      }
+                      onReplaceWhiteboard={() =>
+                        setBoardPickerState({ open: true, mode: "replace", blockId: block.id })
                       }
                     />
                   </div>
@@ -1575,6 +1642,16 @@ export function LessonStudioView({ me }: LessonStudioViewProps) {
                     </button>
                     <button
                       type="button"
+                      onClick={() =>
+                        setBoardPickerState({ open: true, mode: "add", sectionId: activeSection.id })
+                      }
+                      className="inline-flex min-h-8 cursor-pointer items-center gap-1.5 rounded-xl border border-[#8FAF94]/35 bg-[#8FAF94]/12 px-3 py-1.5 text-xs font-medium text-[#8FAF94] hover:bg-[#8FAF94]/22"
+                    >
+                      <PenTool className="h-3.5 w-3.5" aria-hidden="true" />
+                      Whiteboard
+                    </button>
+                    <button
+                      type="button"
                       onClick={() => setLibraryOpen(true)}
                       className="inline-flex min-h-8 cursor-pointer items-center gap-1.5 rounded-xl border border-[#F3F0E8]/16 bg-[#222B24] px-3 py-1.5 text-xs font-medium text-[#E3E1D8] hover:border-[#8FAF94]/45 hover:text-[#8FAF94]"
                     >
@@ -1609,6 +1686,16 @@ export function LessonStudioView({ me }: LessonStudioViewProps) {
         open={pickerState.open}
         onClose={() => setPickerState({ open: false })}
         onSelect={handleSelectResourceFromPicker}
+      />
+
+      <WhiteboardPickerModal
+        open={boardPickerState.open}
+        lessonId={doc.lesson.id}
+        lessonTitle={doc.lesson.title}
+        lessonSubject={doc.lesson.subject}
+        lessonGradeBand={doc.lesson.grade_band}
+        onClose={() => setBoardPickerState({ open: false })}
+        onSelect={handleSelectWhiteboardFromPicker}
       />
 
       <PublishVersionDialog

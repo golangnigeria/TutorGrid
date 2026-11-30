@@ -7,6 +7,7 @@ type Repositories struct {
 	Resource        *ResourceRepository
 	Lesson          *LessonRepository
 	ReusableLibrary *ReusableLibraryRepository
+	Whiteboard      *WhiteboardRepository
 }
 
 func NewRepositories(s *server.Server) *Repositories {
@@ -15,5 +16,6 @@ func NewRepositories(s *server.Server) *Repositories {
 		Resource:        NewResourceRepository(s.DB.Pool),
 		Lesson:          NewLessonRepository(s.DB.Pool),
 		ReusableLibrary: NewReusableLibraryRepository(s.DB.Pool),
+		Whiteboard:      NewWhiteboardRepository(s.DB.Pool),
 	}
 }

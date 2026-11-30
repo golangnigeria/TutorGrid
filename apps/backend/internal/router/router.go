@@ -128,5 +128,23 @@ func NewRouter(s *server.Server, h *handler.Handlers, services *service.Services
 	reusable.PATCH("/:id", h.ReusableLibrary.Update)
 	reusable.DELETE("/:id", h.ReusableLibrary.Delete)
 
+	// tenant-scoped Educational Whiteboard routes (Phase 3 / Slice 5a: prepared boards & immutable versions)
+	whiteboards := authed.Group("/whiteboards",
+		middlewares.Auth.RequireTenant,
+		middlewares.Auth.RequirePermission(model.PermissionLessonAuthor),
+	)
+	whiteboards.GET("", h.Whiteboard.List)
+	whiteboards.POST("", h.Whiteboard.Create)
+	whiteboards.GET("/:id", h.Whiteboard.Get)
+	whiteboards.PUT("/:id/draft", h.Whiteboard.SaveDraft)
+	whiteboards.POST("/:id/publish", h.Whiteboard.Publish)
+	whiteboards.GET("/:id/versions", h.Whiteboard.ListVersions)
+	whiteboards.GET("/:id/versions/:versionNumber", h.Whiteboard.GetVersion)
+	whiteboards.POST("/:id/versions/:versionNumber/restore", h.Whiteboard.RestoreVersion)
+	whiteboards.POST("/:id/duplicate", h.Whiteboard.Duplicate)
+	whiteboards.POST("/:id/archive", h.Whiteboard.Archive)
+	whiteboards.POST("/:id/unarchive", h.Whiteboard.Unarchive)
+	whiteboards.DELETE("/:id", h.Whiteboard.Delete)
+
 	return router
 }

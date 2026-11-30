@@ -407,6 +407,8 @@ func ValidateDraftSectionsAndBlocks(
 			cleanPayload, err = ValidateWorkedExamplePayload(b.Payload)
 		case model.BlockTypeTeacherNote:
 			cleanPayload, err = ValidateTeacherNotePayload(b.Payload)
+		case model.BlockTypeWhiteboardRef:
+			_, cleanPayload, err = ValidateWhiteboardRefPayload(b.Payload)
 		default:
 			err = fmt.Errorf("%w: unsupported block_type %q", ErrInvalidBlockPayload, b.BlockType)
 		}
@@ -753,6 +755,36 @@ func ValidateTeacherNotePayload(raw json.RawMessage) (json.RawMessage, error) {
 		return nil, fmt.Errorf("%w: marshal teacher_note: %v", ErrInvalidBlockPayload, err)
 	}
 	return json.RawMessage(encoded), nil
+}
+
+func ValidateWhiteboardRefPayload(raw json.RawMessage) (model.WhiteboardRefPayload, json.RawMessage, error) {
+	var p model.WhiteboardRefPayload
+	if err := json.Unmarshal(raw, &p); err != nil {
+		return model.WhiteboardRefPayload{}, nil, fmt.Errorf("%w: malformed whiteboard_ref JSON: %v", ErrInvalidBlockPayload, err)
+	}
+	if p.BoardID == uuid.Nil {
+		return model.WhiteboardRefPayload{}, nil, fmt.Errorf("%w: board_id is required", ErrInvalidBlockPayload)
+	}
+	p.Title = strings.TrimSpace(p.Title)
+	if utf8.RuneCountInString(p.Title) > MaxLessonTitleLen {
+		return model.WhiteboardRefPayload{}, nil, fmt.Errorf("%w: whiteboard_ref title exceeds %d characters", ErrInvalidBlockPayload, MaxLessonTitleLen)
+	}
+	if p.PageCount < 0 || p.PageCount > MaxWhiteboardPages {
+		p.PageCount = 0
+	}
+	p.Caption = strings.TrimSpace(p.Caption)
+	p.PresentationCue = strings.TrimSpace(p.PresentationCue)
+	if utf8.RuneCountInString(p.Caption) > MaxCaptionLen {
+		return model.WhiteboardRefPayload{}, nil, fmt.Errorf("%w: whiteboard_ref caption exceeds %d characters", ErrInvalidBlockPayload, MaxCaptionLen)
+	}
+	if utf8.RuneCountInString(p.PresentationCue) > MaxCaptionLen {
+		return model.WhiteboardRefPayload{}, nil, fmt.Errorf("%w: whiteboard_ref presentation_cue exceeds %d characters", ErrInvalidBlockPayload, MaxCaptionLen)
+	}
+	encoded, err := json.Marshal(p)
+	if err != nil {
+		return model.WhiteboardRefPayload{}, nil, fmt.Errorf("%w: marshal whiteboard_ref: %v", ErrInvalidBlockPayload, err)
+	}
+	return p, json.RawMessage(encoded), nil
 }
 
 func ValidateChangeSummary(summary string) (string, error) {

@@ -1,0 +1,456 @@
+import { generateKeyBetween, sortByOrderKey } from "./fractionalIndex";
+
+export type WhiteboardStatus = "draft" | "published" | "archived";
+export type WhiteboardDensityMode =
+  | "early_learners"
+  | "primary"
+  | "middle"
+  | "high_school";
+
+export type WhiteboardTheme = "dark_slate" | "light_paper" | "chalkboard";
+export type WhiteboardGrid =
+  | "none"
+  | "dot"
+  | "square"
+  | "ruled"
+  | "coordinate";
+export type WhiteboardTemplate =
+  | "blank"
+  | "math_grid"
+  | "dot_grid"
+  | "ruled_lines"
+  | "coordinate_plane"
+  | "storyboard_4";
+
+export type WhiteboardStyleMode = "clean" | "sketch";
+
+export type WhiteboardObjectType =
+  | "stroke"
+  | "shape"
+  | "line_arrow"
+  | "text"
+  | "math_equation"
+  | "number_line"
+  | "coordinate_plane"
+  | "geometry_tool"
+  | "diagram_node"
+  | "chart"
+  | "resource_object"
+  | "activity_object"
+  | "assessment_ref";
+
+export type ShapeKind =
+  | "rectangle"
+  | "rounded_rect"
+  | "ellipse"
+  | "triangle"
+  | "diamond"
+  | "star"
+  | "speech_bubble";
+
+export type LineArrowKind = "line" | "arrow" | "double_arrow";
+export type StrokeToolKind = "pen" | "highlighter";
+export type TextFontFamily = "Inter" | "Fredoka" | "JetBrains Mono";
+export type TextFontWeight = "normal" | "medium" | "semibold" | "bold";
+export type TextFontStyle = "normal" | "italic";
+export type TextAlign = "left" | "center" | "right";
+
+export interface WhiteboardPageBackground {
+  theme: WhiteboardTheme;
+  grid: WhiteboardGrid;
+  grid_size: number;
+  template: WhiteboardTemplate;
+}
+
+export interface WhiteboardGroup {
+  id: string;
+  name: string;
+  object_ids: string[];
+  locked: boolean;
+}
+
+export interface WhiteboardObjectPermissions {
+  learner_can_move: boolean;
+  learner_can_edit: boolean;
+  learner_can_delete: boolean;
+  teacher_only: boolean;
+}
+
+export interface StrokePayload {
+  tool: StrokeToolKind;
+  color: string;
+  size: number;
+  opacity: number;
+  smoothing: number;
+  thinning: number;
+  streamline: number;
+  points: number[][];
+}
+
+export interface ShapePayload {
+  shape_kind: ShapeKind;
+  fill: string;
+  stroke: string;
+  stroke_width: number;
+  corner_radius: number;
+  dash?: number[];
+  rough_seed?: number;
+  label?: string;
+  label_color?: string;
+  label_font_size?: number;
+}
+
+export interface LineArrowPayload {
+  kind: LineArrowKind;
+  points: number[];
+  stroke: string;
+  stroke_width: number;
+  dash?: number[];
+  rough_seed?: number;
+  label?: string;
+}
+
+export interface TextPayload {
+  text: string;
+  font_family: TextFontFamily;
+  font_size: number;
+  font_weight: TextFontWeight;
+  font_style: TextFontStyle;
+  text_align: TextAlign;
+  color: string;
+  background_color?: string;
+  padding: number;
+}
+
+export type WhiteboardObjectPayload =
+  | StrokePayload
+  | ShapePayload
+  | LineArrowPayload
+  | TextPayload
+  | Record<string, unknown>;
+
+export interface WhiteboardObject<
+  P extends WhiteboardObjectPayload = WhiteboardObjectPayload,
+> {
+  id: string;
+  type: WhiteboardObjectType;
+  order_key: string;
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  rotation: number;
+  opacity: number;
+  locked: boolean;
+  group_id?: string | null;
+  style_mode: WhiteboardStyleMode;
+  permissions: WhiteboardObjectPermissions;
+  field_clocks?: Record<string, string>;
+  payload: P;
+}
+
+export interface WhiteboardPage {
+  id: string;
+  name: string;
+  order_key: string;
+  width: number;
+  height: number;
+  background: WhiteboardPageBackground;
+  groups: WhiteboardGroup[];
+  objects: WhiteboardObject[];
+}
+
+export interface WhiteboardDocument {
+  schema_version: number;
+  pages: WhiteboardPage[];
+}
+
+export const DEFAULT_PAGE_WIDTH = 1600;
+export const DEFAULT_PAGE_HEIGHT = 1000;
+
+export interface WhiteboardSurfacePalette {
+  id: WhiteboardTheme;
+  label: string;
+  canvasFill: string;
+  borderColor: string;
+  gridColor: string;
+  axisColor: string;
+  defaultInk: string;
+  defaultShapeStroke: string;
+  defaultShapeFill: string;
+}
+
+/**
+ * Isolated per-page canvas surface themes rendered strictly inside TutorGrid's dark studio chrome.
+ */
+export const WHITEBOARD_SURFACE_THEMES: Record<
+  WhiteboardTheme,
+  WhiteboardSurfacePalette
+> = {
+  dark_slate: {
+    id: "dark_slate",
+    label: "Dark Slate",
+    canvasFill: "#141A16",
+    borderColor: "rgba(243, 240, 232, 0.14)",
+    gridColor: "rgba(166, 176, 168, 0.18)",
+    axisColor: "rgba(214, 194, 159, 0.55)",
+    defaultInk: "#F3F0E8",
+    defaultShapeStroke: "#8FAF94",
+    defaultShapeFill: "rgba(143, 175, 148, 0.14)",
+  },
+  light_paper: {
+    id: "light_paper",
+    label: "Warm Paper",
+    canvasFill: "#F6F3EC",
+    borderColor: "rgba(16, 20, 17, 0.16)",
+    gridColor: "rgba(35, 51, 41, 0.14)",
+    axisColor: "rgba(28, 43, 34, 0.55)",
+    defaultInk: "#17201B",
+    defaultShapeStroke: "#2F5B42",
+    defaultShapeFill: "rgba(143, 175, 148, 0.22)",
+  },
+  chalkboard: {
+    id: "chalkboard",
+    label: "Chalkboard",
+    canvasFill: "#1B2D24",
+    borderColor: "rgba(214, 194, 159, 0.22)",
+    gridColor: "rgba(243, 240, 232, 0.14)",
+    axisColor: "rgba(214, 194, 159, 0.62)",
+    defaultInk: "#F7F4EA",
+    defaultShapeStroke: "#D6C29F",
+    defaultShapeFill: "rgba(214, 194, 159, 0.14)",
+  },
+};
+
+export const WHITEBOARD_COLOR_SWATCHES: readonly {
+  name: string;
+  hex: string;
+}[] = [
+  { name: "Parchment", hex: "#F3F0E8" },
+  { name: "Pine Ink", hex: "#17201B" },
+  { name: "Sage", hex: "#8FAF94" },
+  { name: "Warm Sand", hex: "#D6C29F" },
+  { name: "Terracotta", hex: "#D47A6A" },
+  { name: "Sky Chalk", hex: "#7AAED6" },
+  { name: "Amber", hex: "#E2B55A" },
+  { name: "Plum", hex: "#B28EC7" },
+];
+
+export const WHITEBOARD_PAGE_TEMPLATES: readonly {
+  id: WhiteboardTemplate;
+  label: string;
+  grid: WhiteboardGrid;
+  description: string;
+}[] = [
+  {
+    id: "blank",
+    label: "Blank Canvas",
+    grid: "none",
+    description: "Clean open canvas for freeform teaching",
+  },
+  {
+    id: "math_grid",
+    label: "Math Graph Grid",
+    grid: "square",
+    description: "Crisp square grid for arithmetic and geometry",
+  },
+  {
+    id: "dot_grid",
+    label: "Dot Grid",
+    grid: "dot",
+    description: "Subtle dot matrix for diagrams and sketching",
+  },
+  {
+    id: "ruled_lines",
+    label: "Ruled Writing Lines",
+    grid: "ruled",
+    description: "Horizontal writing lines for ELA and handwriting",
+  },
+  {
+    id: "coordinate_plane",
+    label: "Coordinate Plane",
+    grid: "coordinate",
+    description: "Centered x/y axes with quadrant grid",
+  },
+  {
+    id: "storyboard_4",
+    label: "4-Panel Storyboard",
+    grid: "none",
+    description: "Four structured visual panels for sequencing",
+  },
+];
+
+export function createUuid(): string {
+  if (
+    typeof crypto !== "undefined" &&
+    typeof crypto.randomUUID === "function"
+  ) {
+    return crypto.randomUUID();
+  }
+  // RFC4122 v4 fallback for environments without crypto.randomUUID
+  return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (c) => {
+    const r = (Math.random() * 16) | 0;
+    const v = c === "x" ? r : (r & 0x3) | 0x8;
+    return v.toString(16);
+  });
+}
+
+export function defaultObjectPermissions(): WhiteboardObjectPermissions {
+  return {
+    learner_can_move: false,
+    learner_can_edit: false,
+    learner_can_delete: false,
+    teacher_only: false,
+  };
+}
+
+export function gridForTemplate(template: WhiteboardTemplate): WhiteboardGrid {
+  const found = WHITEBOARD_PAGE_TEMPLATES.find((t) => t.id === template);
+  return found ? found.grid : "none";
+}
+
+export function createWhiteboardPage(opts?: {
+  name?: string;
+  orderKey?: string;
+  theme?: WhiteboardTheme;
+  template?: WhiteboardTemplate;
+  grid?: WhiteboardGrid;
+}): WhiteboardPage {
+  const theme = opts?.theme ?? "dark_slate";
+  const template = opts?.template ?? "blank";
+  const grid = opts?.grid ?? gridForTemplate(template);
+  const palette = WHITEBOARD_SURFACE_THEMES[theme];
+
+  const objects: WhiteboardObject[] = [];
+  if (template === "storyboard_4") {
+    const padX = 90;
+    const padY = 90;
+    const gap = 48;
+    const panelW = (DEFAULT_PAGE_WIDTH - padX * 2 - gap) / 2;
+    const panelH = (DEFAULT_PAGE_HEIGHT - padY * 2 - gap) / 2;
+    let key: string | null = null;
+    for (let idx = 0; idx < 4; idx++) {
+      const col = idx % 2;
+      const row = Math.floor(idx / 2);
+      key = generateKeyBetween(key, null);
+      objects.push({
+        id: createUuid(),
+        type: "shape",
+        order_key: key,
+        x: padX + col * (panelW + gap),
+        y: padY + row * (panelH + gap),
+        width: panelW,
+        height: panelH,
+        rotation: 0,
+        opacity: 1,
+        locked: false,
+        style_mode: "clean",
+        permissions: defaultObjectPermissions(),
+        payload: {
+          shape_kind: "rounded_rect",
+          fill: "transparent",
+          stroke: palette.defaultShapeStroke,
+          stroke_width: 2,
+          corner_radius: 16,
+          rough_seed: 100 + idx,
+          label: `Panel ${idx + 1}`,
+          label_color: palette.defaultInk,
+          label_font_size: 18,
+        } satisfies ShapePayload,
+      });
+    }
+  }
+
+  return {
+    id: createUuid(),
+    name: opts?.name ?? "Page 1",
+    order_key: opts?.orderKey ?? "a0",
+    width: DEFAULT_PAGE_WIDTH,
+    height: DEFAULT_PAGE_HEIGHT,
+    background: {
+      theme,
+      grid,
+      grid_size: 32,
+      template,
+    },
+    groups: [],
+    objects,
+  };
+}
+
+export function createDefaultWhiteboardDocument(
+  theme: WhiteboardTheme = "dark_slate",
+  template: WhiteboardTemplate = "blank",
+): WhiteboardDocument {
+  return {
+    schema_version: 1,
+    pages: [createWhiteboardPage({ name: "Page 1", orderKey: "a0", theme, template })],
+  };
+}
+
+export function getNextObjectOrderKey(page: WhiteboardPage): string {
+  const sorted = sortByOrderKey(page.objects);
+  const last = sorted.length > 0 ? sorted[sorted.length - 1].order_key : null;
+  return generateKeyBetween(last, null);
+}
+
+export function clonePageWithFreshIDs(
+  source: WhiteboardPage,
+  name: string,
+  orderKey: string,
+): WhiteboardPage {
+  const groupIdMap = new Map<string, string>();
+  for (const g of source.groups) {
+    groupIdMap.set(g.id, createUuid());
+  }
+  const objIdMap = new Map<string, string>();
+  for (const o of source.objects) {
+    objIdMap.set(o.id, createUuid());
+  }
+
+  return {
+    ...source,
+    id: createUuid(),
+    name,
+    order_key: orderKey,
+    background: { ...source.background },
+    groups: source.groups.map((g) => ({
+      ...g,
+      id: groupIdMap.get(g.id) ?? createUuid(),
+      object_ids: g.object_ids
+        .map((id) => objIdMap.get(id))
+        .filter((id): id is string => Boolean(id)),
+    })),
+    objects: source.objects.map((o) => ({
+      ...o,
+      id: objIdMap.get(o.id) ?? createUuid(),
+      group_id: o.group_id ? (groupIdMap.get(o.group_id) ?? null) : null,
+      permissions: { ...o.permissions },
+      payload: structuredClone(o.payload),
+    })),
+  };
+}
+
+export function cloneObjectsWithOffset(
+  page: WhiteboardPage,
+  sourceObjects: readonly WhiteboardObject[],
+  dx = 28,
+  dy = 28,
+): WhiteboardObject[] {
+  let cursor =
+    sortByOrderKey(page.objects).at(-1)?.order_key ?? null;
+  return sourceObjects.map((o) => {
+    cursor = generateKeyBetween(cursor, null);
+    return {
+      ...o,
+      id: createUuid(),
+      order_key: cursor,
+      x: o.x + dx,
+      y: o.y + dy,
+      locked: false,
+      group_id: null,
+      permissions: { ...o.permissions },
+      payload: structuredClone(o.payload),
+    };
+  });
+}

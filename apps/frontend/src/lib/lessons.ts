@@ -20,7 +20,8 @@ export type BlockType =
   | "code_snippet"
   | "table"
   | "worked_example"
-  | "teacher_note";
+  | "teacher_note"
+  | "whiteboard_ref";
 
 export type TeacherNoteType = "prep" | "pacing" | "differentiation" | "answer_key";
 
@@ -126,6 +127,14 @@ export interface TeacherNotePayload {
   body: TiptapJSONDoc;
 }
 
+export interface WhiteboardRefPayload {
+  board_id: string;
+  title: string;
+  page_count: number;
+  caption: string;
+  presentation_cue: string;
+}
+
 export type LessonBlockPayload =
   | TiptapJSONDoc
   | ResourceAttachmentPayload
@@ -133,7 +142,8 @@ export type LessonBlockPayload =
   | CodeSnippetPayload
   | TablePayload
   | WorkedExamplePayload
-  | TeacherNotePayload;
+  | TeacherNotePayload
+  | WhiteboardRefPayload;
 
 export interface LessonBlock {
   id: string;
@@ -321,6 +331,8 @@ export function blockTypeLabel(blockType: BlockType): string {
       return "Worked Example";
     case "teacher_note":
       return "Teacher Only Note";
+    case "whiteboard_ref":
+      return "Educational Whiteboard";
   }
 }
 

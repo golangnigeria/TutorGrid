@@ -40,14 +40,6 @@ function firstNameOf(displayName: string): string {
 
 const UPCOMING_ENGINES = [
   {
-    key: "whiteboard",
-    title: "Whiteboard Engine",
-    phase: "Phase 3",
-    icon: PenTool,
-    description:
-      "Multi-page collaborative teaching canvas with prepared vs. live session copy isolation.",
-  },
-  {
     key: "classroom",
     title: "Live Classroom",
     phase: "Phase 4",
@@ -61,7 +53,7 @@ const UPCOMING_ENGINES = [
     phase: "Phase 5",
     icon: Gamepad2,
     description:
-      "Declarative, sandboxed educational games and interactive practice embedded directly in lessons.",
+      "Declarative, sandboxed educational games and interactive practice embedded directly in lessons and boards.",
   },
 ];
 
@@ -92,6 +84,16 @@ export function AuthenticatedHomeView({ me }: AuthenticatedHomeViewProps) {
           description:
             "Author structured Pre-K–12 lessons with 2-level outlines, STEM blocks, immutable versions, and multi-mode previews.",
           cta: "Open Lessons",
+        },
+        {
+          key: "whiteboards",
+          title: "Whiteboard Engine",
+          to: "/boards",
+          icon: PenTool,
+          accent: "sage" as const,
+          description:
+            "Design multi-page educational canvases with smooth freehand ink, RoughJS sketch shapes, grids, templates, and immutable versions.",
+          cta: "Open Whiteboards",
         },
         {
           key: "resources",
