@@ -30,7 +30,7 @@
 
 ### 2.2 Whiteboard Engine
 - **Hybrid Canvas & Pages:** Multi-page structure with expandable/infinite-like canvas per page, pan, zoom, fit-to-screen, backgrounds, grids, templates, page CRUD/reorder/save/restore.
-- **TutorGrid-Owned Document Model:** Renderer-independent schema (`whiteboard-core`) with adapter boundaries (`whiteboard-konva`, `whiteboard-tldraw` long-term; initial MVP renderer remains **Open**).
+- **TutorGrid-Owned Document Model (`ADR 0008`):** Renderer-independent schema (`whiteboard-core`) with clear 100% MIT adapter boundaries: **Konva + `react-konva` v19** (`whiteboard-konva`) as sole core Whiteboard renderer (guarded by conformance tests & benchmarks), **PixiJS v8** for animated Activity/Game runtime scenes, and **Fabric.js v6** reserved as a future specialist SVG/Image Asset Studio.
 - **Tools & Educational Objects:** Freehand pen/pencil/highlighter, eraser, shapes/lines/arrows/polygons, text, math notation, select/move/resize/rotate, layers/groups/locking/alignment, subject-specific manipulatives (math, science, language, mind maps, flowcharts), media/PDF/slide projection.
 - **Collaboration & Undo:** Configurable teacher-only, learner view-only, learner draw/annotate, selected-object manipulation, individual learner workspaces, shared workspace; CRDT principles + server-authoritative permissions/ordering + snapshots/incremental ops; individual undo by default + teacher global undo controls.
 - **First-Class Activity Integration:** Insert, position, resize, launch, monitor, pause/resume, end, and review activities directly on the canvas without coupling the Game Engine to a whiteboard renderer.
