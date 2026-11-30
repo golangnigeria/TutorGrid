@@ -11,6 +11,7 @@ import (
 	"regexp"
 	"strings"
 	"time"
+	"unicode/utf8"
 
 	"github.com/google/uuid"
 	"github.com/rs/zerolog"
@@ -21,10 +22,11 @@ import (
 )
 
 var (
-	ErrInvalidName  = errors.New("tenancy: workspace name must be between 2 and 100 characters")
-	ErrInvalidSlug  = errors.New("tenancy: workspace slug must be 3-48 lowercase letters, numbers, or hyphens")
-	ErrInvalidEmail = errors.New("tenancy: valid email address is required")
-	ErrInvalidRole  = errors.New("tenancy: role must be org_admin, teacher, or learner")
+	ErrInvalidName        = errors.New("tenancy: workspace name must be between 2 and 100 characters")
+	ErrInvalidDisplayName = errors.New("tenancy: display name must be between 2 and 100 characters")
+	ErrInvalidSlug        = errors.New("tenancy: workspace slug must be 3-48 lowercase letters, numbers, or hyphens")
+	ErrInvalidEmail       = errors.New("tenancy: valid email address is required")
+	ErrInvalidRole        = errors.New("tenancy: role must be org_admin, teacher, or learner")
 )
 
 var slugRegex = regexp.MustCompile(`^[a-z0-9][a-z0-9-]{1,46}[a-z0-9]$`)
@@ -92,7 +94,7 @@ func (s *TenancyService) SetActiveTenant(ctx context.Context, userID, tenantID u
 
 func (s *TenancyService) CreateTenantWithAdmin(ctx context.Context, userID uuid.UUID, name, slug string) (model.Membership, error) {
 	trimmedName := strings.TrimSpace(name)
-	if len(trimmedName) < 2 || len(trimmedName) > 100 {
+	if n := utf8.RuneCountInString(trimmedName); n < 2 || n > 100 {
 		return model.Membership{}, ErrInvalidName
 	}
 	normalizedSlug := strings.ToLower(strings.TrimSpace(slug))
@@ -100,6 +102,22 @@ func (s *TenancyService) CreateTenantWithAdmin(ctx context.Context, userID uuid.
 		return model.Membership{}, ErrInvalidSlug
 	}
 	return s.repo.CreateTenantWithAdmin(ctx, userID, trimmedName, normalizedSlug)
+}
+
+func (s *TenancyService) UpdateUserDisplayName(ctx context.Context, userID uuid.UUID, displayName string) (model.User, error) {
+	trimmed := strings.TrimSpace(displayName)
+	if n := utf8.RuneCountInString(trimmed); n < 2 || n > 100 {
+		return model.User{}, ErrInvalidDisplayName
+	}
+	return s.repo.UpdateUserDisplayName(ctx, userID, trimmed)
+}
+
+func (s *TenancyService) UpdateCurrentTenantName(ctx context.Context, tc model.TenantContext, name string) (model.Membership, error) {
+	trimmed := strings.TrimSpace(name)
+	if n := utf8.RuneCountInString(trimmed); n < 2 || n > 100 {
+		return model.Membership{}, ErrInvalidName
+	}
+	return s.repo.UpdateCurrentTenantName(ctx, tc, trimmed)
 }
 
 // CreateInvitation persists the invitation + transactional email outbox row atomically,

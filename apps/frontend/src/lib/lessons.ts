@@ -539,3 +539,237 @@ export function deleteLesson(lessonId: string): Promise<{ status: string }> {
     { method: "DELETE" },
   );
 }
+
+// --- Slice 4c: Curated Templates & Reusable Library ---
+
+export type ReusableItemType = "lesson_template" | "section" | "block";
+export type ReusableScope = "personal" | "workspace";
+
+export interface ReusableSectionPayload {
+  sections: LessonSection[];
+  blocks: LessonBlock[];
+}
+
+export interface ReusableBlockPayload {
+  block_type: BlockType;
+  schema_version: number;
+  payload: LessonBlockPayload;
+}
+
+export interface ReusableLibraryItem {
+  id: string;
+  tenant_id: string;
+  created_by_user_id: string;
+  item_type: ReusableItemType;
+  scope: ReusableScope;
+  title: string;
+  description: string;
+  subject: string;
+  grade_band: string;
+  tags: string[];
+  schema_version: number;
+  payload: LessonSnapshot | ReusableSectionPayload | ReusableBlockPayload;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface ReusableLibraryListItem {
+  item: ReusableLibraryItem;
+  can_manage: boolean;
+}
+
+export interface CuratedStarterTemplate {
+  slug: string;
+  title: string;
+  description: string;
+  subject: string;
+  grade_band: string;
+  density_mode: DensityMode;
+  estimated_duration_minutes: number;
+  section_count: number;
+  tags: string[];
+}
+
+export interface CreateLessonFromTemplateInput {
+  curated_slug?: string;
+  reusable_item_id?: string;
+  title?: string;
+}
+
+export interface CreateReusableItemInput {
+  item_type: ReusableItemType;
+  scope: ReusableScope;
+  title: string;
+  description?: string;
+  subject?: string;
+  grade_band?: string;
+  tags?: string[];
+  payload: LessonSnapshot | ReusableSectionPayload | ReusableBlockPayload;
+}
+
+export interface UpdateReusableItemInput {
+  scope?: ReusableScope;
+  title?: string;
+  description?: string;
+  subject?: string;
+  grade_band?: string;
+  tags?: string[];
+}
+
+export function listCuratedTemplates(): Promise<{ templates: CuratedStarterTemplate[] }> {
+  return requestLessonJSON<{ templates: CuratedStarterTemplate[] }>(
+    "/api/v1/reusable-library/curated-templates",
+  );
+}
+
+export function createLessonFromTemplate(
+  input: CreateLessonFromTemplateInput,
+): Promise<LessonDocument> {
+  return requestLessonJSON<LessonDocument>("/api/v1/lessons/from-template", {
+    method: "POST",
+    body: JSON.stringify(input),
+  });
+}
+
+export function listReusableItems(params?: {
+  item_type?: ReusableItemType | "";
+  scope?: ReusableScope | "";
+  search?: string;
+  limit?: number;
+  offset?: number;
+}): Promise<{ items: ReusableLibraryListItem[] }> {
+  const qs = new URLSearchParams();
+  if (params?.item_type) qs.set("item_type", params.item_type);
+  if (params?.scope) qs.set("scope", params.scope);
+  if (params?.search?.trim()) qs.set("search", params.search.trim());
+  if (params?.limit) qs.set("limit", String(params.limit));
+  if (params?.offset) qs.set("offset", String(params.offset));
+  const suffix = qs.toString() ? `?${qs.toString()}` : "";
+  return requestLessonJSON<{ items: ReusableLibraryListItem[] }>(
+    `/api/v1/reusable-library${suffix}`,
+  );
+}
+
+export function createReusableItem(
+  input: CreateReusableItemInput,
+): Promise<ReusableLibraryListItem> {
+  return requestLessonJSON<ReusableLibraryListItem>("/api/v1/reusable-library", {
+    method: "POST",
+    body: JSON.stringify(input),
+  });
+}
+
+export function updateReusableItem(
+  itemId: string,
+  input: UpdateReusableItemInput,
+): Promise<ReusableLibraryListItem> {
+  return requestLessonJSON<ReusableLibraryListItem>(
+    `/api/v1/reusable-library/${encodeURIComponent(itemId)}`,
+    {
+      method: "PATCH",
+      body: JSON.stringify(input),
+    },
+  );
+}
+
+export function deleteReusableItem(itemId: string): Promise<{ status: string }> {
+  return requestLessonJSON<{ status: string }>(
+    `/api/v1/reusable-library/${encodeURIComponent(itemId)}`,
+    { method: "DELETE" },
+  );
+}
+
+/**
+ * Deep-copies a saved reusable section payload with fresh studio UUIDs so
+ * inserting into a lesson never mutates the library item or collides with existing IDs.
+ */
+export function cloneReusableSectionForInsert(
+  payload: ReusableSectionPayload,
+  nextRootPosition: number,
+): { sections: LessonSection[]; blocks: LessonBlock[]; firstRootId: string | null } {
+  const cloned = JSON.parse(JSON.stringify(payload)) as ReusableSectionPayload;
+  const idMap = new Map<string, string>();
+
+  for (const sec of cloned.sections) {
+    idMap.set(sec.id, generateStudioId());
+  }
+
+  let rootOffset = 0;
+  const roots = cloned.sections
+    .filter((s) => !s.parent_section_id)
+    .sort((a, b) => a.position - b.position);
+  const children = cloned.sections
+    .filter((s) => Boolean(s.parent_section_id))
+    .sort((a, b) => a.position - b.position);
+
+  const newSections: LessonSection[] = [];
+  for (const r of roots) {
+    newSections.push({
+      id: idMap.get(r.id)!,
+      parent_section_id: null,
+      title: r.title,
+      stage_tag: r.stage_tag ?? null,
+      estimated_minutes: r.estimated_minutes ?? null,
+      position: nextRootPosition + rootOffset,
+    });
+    rootOffset += 1;
+  }
+
+  const childCounters = new Map<string, number>();
+  for (const ch of children) {
+    const mappedParent = ch.parent_section_id ? idMap.get(ch.parent_section_id) ?? null : null;
+    if (!mappedParent) continue;
+    const pos = childCounters.get(mappedParent) ?? 0;
+    childCounters.set(mappedParent, pos + 1);
+    newSections.push({
+      id: idMap.get(ch.id)!,
+      parent_section_id: mappedParent,
+      title: ch.title,
+      stage_tag: ch.stage_tag ?? null,
+      estimated_minutes: ch.estimated_minutes ?? null,
+      position: pos,
+    });
+  }
+
+  const blockCounters = new Map<string, number>();
+  const newBlocks: LessonBlock[] = [];
+  for (const blk of [...cloned.blocks].sort((a, b) => a.position - b.position)) {
+    const mappedSec = idMap.get(blk.section_id);
+    if (!mappedSec) continue;
+    const pos = blockCounters.get(mappedSec) ?? 0;
+    blockCounters.set(mappedSec, pos + 1);
+    newBlocks.push({
+      id: generateStudioId(),
+      section_id: mappedSec,
+      block_type: blk.block_type,
+      schema_version: blk.schema_version || 1,
+      position: pos,
+      payload: blk.payload,
+    });
+  }
+
+  return {
+    sections: newSections,
+    blocks: newBlocks,
+    firstRootId: newSections[0]?.id ?? null,
+  };
+}
+
+/**
+ * Deep-copies a saved reusable block payload with a brand-new UUID for the target section.
+ */
+export function cloneReusableBlockForInsert(
+  payload: ReusableBlockPayload,
+  sectionId: string,
+  nextPosition: number,
+): LessonBlock {
+  const cloned = JSON.parse(JSON.stringify(payload)) as ReusableBlockPayload;
+  return {
+    id: generateStudioId(),
+    section_id: sectionId,
+    block_type: cloned.block_type,
+    schema_version: cloned.schema_version || 1,
+    position: nextPosition,
+    payload: cloned.payload,
+  };
+}

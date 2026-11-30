@@ -52,6 +52,54 @@ func (h *TenancyHandler) Me(c echo.Context) error {
 	})
 }
 
+func (h *TenancyHandler) UpdateMe(c echo.Context) error {
+	user, ok := middleware.GetVerifiedUser(c)
+	if !ok {
+		return errs.NewUnauthorizedError("Unauthorized", false)
+	}
+
+	var req struct {
+		DisplayName string `json:"display_name"`
+	}
+	if err := c.Bind(&req); err != nil {
+		return errs.NewBadRequestError("Invalid request body", false, nil, nil, nil)
+	}
+
+	updated, err := h.tenancySvc.UpdateUserDisplayName(c.Request().Context(), user.ID, req.DisplayName)
+	if err != nil {
+		if errors.Is(err, service.ErrInvalidDisplayName) {
+			return errs.NewBadRequestError(err.Error(), false, nil, nil, nil)
+		}
+		return errs.NewInternalServerError()
+	}
+
+	return c.JSON(http.StatusOK, map[string]any{"user": updated})
+}
+
+func (h *TenancyHandler) UpdateCurrentTenant(c echo.Context) error {
+	tc, ok := middleware.GetTenantContext(c)
+	if !ok {
+		return errs.NewForbiddenError("Tenant context required", false)
+	}
+
+	var req struct {
+		Name string `json:"name"`
+	}
+	if err := c.Bind(&req); err != nil {
+		return errs.NewBadRequestError("Invalid request body", false, nil, nil, nil)
+	}
+
+	membership, err := h.tenancySvc.UpdateCurrentTenantName(c.Request().Context(), tc, req.Name)
+	if err != nil {
+		if errors.Is(err, service.ErrInvalidName) {
+			return errs.NewBadRequestError(err.Error(), false, nil, nil, nil)
+		}
+		return errs.NewInternalServerError()
+	}
+
+	return c.JSON(http.StatusOK, map[string]any{"membership": membership})
+}
+
 func (h *TenancyHandler) Logout(c echo.Context) error {
 	if token, ok := c.Get("session_token").(string); ok && token != "" && h.authSvc != nil {
 		_ = h.authSvc.RevokeSession(c.Request().Context(), token)

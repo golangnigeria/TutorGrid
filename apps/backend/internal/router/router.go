@@ -63,6 +63,7 @@ func NewRouter(s *server.Server, h *handler.Handlers, services *service.Services
 	authed := v1.Group("", middlewares.Auth.RequireAuth)
 
 	authed.GET("/me", h.Tenancy.Me)
+	authed.PATCH("/me", h.Tenancy.UpdateMe)
 	authed.GET("/me/invitations", h.Tenancy.ListMyPendingInvitations)
 	authed.POST("/me/invitations/:id/accept", h.Tenancy.AcceptMyInvitation)
 	authed.POST("/auth/logout", h.Tenancy.Logout)
@@ -72,6 +73,8 @@ func NewRouter(s *server.Server, h *handler.Handlers, services *service.Services
 
 	// tenant-scoped RLS + RBAC routes
 	tenantScoped := authed.Group("/tenants/current", middlewares.Auth.RequireTenant)
+	tenantScoped.PATCH("", h.Tenancy.UpdateCurrentTenant,
+		middlewares.Auth.RequirePermission(model.PermissionTenantManageSettings))
 	tenantScoped.GET("/members", h.Tenancy.ListCurrentMembers,
 		middlewares.Auth.RequirePermission(model.PermissionTenantReadMembers))
 	tenantScoped.GET("/invitations", h.Tenancy.ListCurrentInvitations,
@@ -94,13 +97,14 @@ func NewRouter(s *server.Server, h *handler.Handlers, services *service.Services
 	resources.DELETE("/:id", h.Resource.Delete,
 		middlewares.Auth.RequirePermission(model.PermissionResourceWrite))
 
-	// tenant-scoped Lesson Studio routes (Slices 4a & 4b: teacher & admin authoring; learners receive 403)
+	// tenant-scoped Lesson Studio routes (Slices 4a–4c: teacher & admin authoring; learners receive 403)
 	lessons := authed.Group("/lessons",
 		middlewares.Auth.RequireTenant,
 		middlewares.Auth.RequirePermission(model.PermissionLessonAuthor),
 	)
 	lessons.GET("", h.Lesson.List)
 	lessons.POST("", h.Lesson.Create)
+	lessons.POST("/from-template", h.ReusableLibrary.CreateLessonFromTemplate)
 	lessons.GET("/:id", h.Lesson.Get)
 	lessons.PUT("/:id/draft", h.Lesson.SaveDraft)
 	lessons.POST("/:id/publish", h.Lesson.Publish)
@@ -111,6 +115,18 @@ func NewRouter(s *server.Server, h *handler.Handlers, services *service.Services
 	lessons.POST("/:id/archive", h.Lesson.Archive)
 	lessons.POST("/:id/unarchive", h.Lesson.Unarchive)
 	lessons.DELETE("/:id", h.Lesson.Delete)
+
+	// tenant-scoped Reusable Library routes (curated templates, personal & workspace templates/sections/blocks)
+	reusable := authed.Group("/reusable-library",
+		middlewares.Auth.RequireTenant,
+		middlewares.Auth.RequirePermission(model.PermissionLessonAuthor),
+	)
+	reusable.GET("/curated-templates", h.ReusableLibrary.ListCuratedTemplates)
+	reusable.GET("", h.ReusableLibrary.List)
+	reusable.POST("", h.ReusableLibrary.Create)
+	reusable.GET("/:id", h.ReusableLibrary.Get)
+	reusable.PATCH("/:id", h.ReusableLibrary.Update)
+	reusable.DELETE("/:id", h.ReusableLibrary.Delete)
 
 	return router
 }

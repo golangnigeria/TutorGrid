@@ -21,6 +21,7 @@ import { TeacherNoteBlockEditor } from "@/components/studio/blocks/TeacherNoteBl
 interface BlockRendererProps {
   block: LessonBlock;
   editable: boolean;
+  audience?: "teacher" | "learner";
   resourceAvailability: Record<string, ResourceRefInfo>;
   onChangePayload?: (next: LessonBlockPayload) => void;
   onReplaceAttachment?: () => void;
@@ -31,10 +32,15 @@ const noop = () => {};
 export function BlockRenderer({
   block,
   editable,
+  audience = "teacher",
   resourceAvailability,
   onChangePayload = noop,
   onReplaceAttachment = noop,
 }: BlockRendererProps) {
+  if (audience === "learner" && block.block_type === "teacher_note") {
+    return null;
+  }
+
   switch (block.block_type) {
     case "rich_text":
       return (
@@ -51,6 +57,7 @@ export function BlockRenderer({
           payload={payload}
           availability={resourceAvailability[payload.resource_id]}
           editable={editable}
+          audience={audience}
           onChange={(next) => onChangePayload(next)}
           onReplaceFile={onReplaceAttachment}
         />

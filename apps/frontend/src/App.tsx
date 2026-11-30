@@ -14,9 +14,11 @@ import { Navigation7 } from "@/components/ui/navigation-7";
 import { AuthenticatedHeader } from "@/components/AuthenticatedHeader";
 import { MobileFooterDock } from "@/components/MobileFooterDock";
 import { Hero34 } from "@/components/ui/hero-34";
+import { AuthenticatedHomeView } from "@/components/AuthenticatedHomeView";
 import { TutorGridLockup } from "@/components/TutorGridLogo";
 import { OnboardingView } from "@/components/OnboardingView";
 import { WorkspaceView } from "@/components/WorkspaceView";
+import { SettingsView } from "@/components/SettingsView";
 import { ResourcesView } from "@/components/ResourcesView";
 import { LessonsLibraryView } from "@/components/LessonsLibraryView";
 import { LessonStudioView } from "@/components/studio/LessonStudioView";
@@ -367,6 +369,37 @@ function DashboardPage({ session, onRefreshMe }: DashboardPageProps) {
   return <WorkspaceView me={session.me} onRefreshMe={onRefreshMe} />;
 }
 
+function SettingsPage({ session, onRefreshMe }: DashboardPageProps) {
+  if (session.status === "loading") {
+    return (
+      <div
+        role="status"
+        className="mx-auto my-12 flex max-w-md items-center justify-center gap-3 rounded-2xl border border-[#F3F0E8]/14 bg-[#181F1A]/82 px-6 py-8 text-sm text-[#A6B0A8] backdrop-blur-md"
+      >
+        <span className="h-2 w-2 animate-pulse rounded-full bg-[#8FAF94]" />
+        Loading settings...
+      </div>
+    );
+  }
+  if (session.status === "error") {
+    return (
+      <div
+        role="alert"
+        className="mx-auto my-12 max-w-md rounded-2xl border border-[#D97373]/40 bg-[#181F1A]/88 p-4 text-sm text-[#F4C2C2] backdrop-blur-md"
+      >
+        {session.message}
+      </div>
+    );
+  }
+  if (session.status === "unauthenticated") {
+    return <Navigate to="/sign-in?next=/settings" replace />;
+  }
+  if (session.me.memberships.length === 0) {
+    return <Navigate to="/dashboard" replace />;
+  }
+  return <SettingsView me={session.me} onRefreshMe={onRefreshMe} />;
+}
+
 function ResourcesPage({ session }: { session: SessionState }) {
   if (session.status === "loading") {
     return (
@@ -461,18 +494,22 @@ function LessonStudioPage({ session }: { session: SessionState }) {
   return <LessonStudioView me={session.me} />;
 }
 
-function HomeRoute({ isAuthenticated }: { isAuthenticated: boolean }) {
+function HomeRoute({ session }: { session: SessionState }) {
   const [searchParams] = useSearchParams();
   const legacyInvite = searchParams.get("invite");
   if (legacyInvite) {
     return <Navigate to={`/invite?token=${encodeURIComponent(legacyInvite)}`} replace />;
   }
-  return <Hero34 isAuthenticated={isAuthenticated} />;
+  if (session.status === "authenticated") {
+    return <AuthenticatedHomeView me={session.me} />;
+  }
+  return <Hero34 />;
 }
 
 function App() {
   const [session, setSession] = useState<SessionState>({ status: "loading" });
   const location = useLocation();
+  const mainRef = useRef<HTMLElement | null>(null);
 
   const loadSession = useCallback(async () => {
     setSession({ status: "loading" });
@@ -501,8 +538,10 @@ function App() {
       const el = document.getElementById(location.hash.slice(1));
       if (el) {
         el.scrollIntoView({ behavior: "smooth", block: "start" });
+        return;
       }
     }
+    mainRef.current?.scrollTo({ top: 0 });
   }, [location.pathname, location.hash]);
 
   const handleSignedOut = useCallback(() => {
@@ -516,12 +555,15 @@ function App() {
 
   const isStudioRoute =
     location.pathname.startsWith("/lessons/") && location.pathname.length > "/lessons/".length;
+  const showBottomDock = session.status === "authenticated" && !isStudioRoute;
 
   return (
     <MotionConfig reducedMotion="user">
       <Toaster
         theme="dark"
-        position="top-center"
+        position="bottom-right"
+        offset={{ bottom: showBottomDock ? 84 : 20, right: 20 }}
+        mobileOffset={{ bottom: showBottomDock ? 80 : 16, right: 16 }}
         toastOptions={{
           style: {
             background: "#181F1A",
@@ -531,7 +573,7 @@ function App() {
         }}
       />
 
-      <div className="relative flex min-h-screen flex-col overflow-x-hidden bg-[#101411] text-[#F3F0E8]">
+      <div className="relative flex h-dvh flex-col overflow-hidden bg-[#101411] text-[#F3F0E8]">
         {/* Full-bleed visible dusk landscape backdrop with light pine-charcoal tint */}
         <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-0">
           <img
@@ -542,42 +584,58 @@ function App() {
           <div className="absolute inset-0 bg-[#101411]/38" />
         </div>
 
-        {session.status === "authenticated" ? (
-          <AuthenticatedHeader me={session.me} onRefreshMe={loadSession} />
-        ) : (
-          <Navigation7 />
-        )}
+        {/* Dedicated non-overlapping top chrome band (hidden inside full-viewport /lessons/:id Studio) */}
+        {!isStudioRoute &&
+          (session.status === "authenticated" ? (
+            <AuthenticatedHeader me={session.me} onRefreshMe={loadSession} />
+          ) : (
+            <Navigation7 />
+          ))}
 
+        {/* Scrollable main content viewport strictly between top and bottom chrome bands */}
         <main
-          className={`relative z-10 mx-auto w-full flex-1 px-4 pt-24 sm:px-6 ${
-            isStudioRoute ? "max-w-[1440px] pb-10" : "max-w-5xl pb-28"
-          }`}
+          ref={mainRef}
+          className={
+            isStudioRoute
+              ? "relative z-10 flex min-h-0 flex-1 flex-col overflow-hidden"
+              : "relative z-10 min-h-0 flex-1 overflow-y-auto"
+          }
         >
-          <Routes>
-            <Route
-              path="/"
-              element={<HomeRoute isAuthenticated={session.status === "authenticated"} />}
-            />
-            <Route path="/sign-in" element={<SignInPage session={session} />} />
-            <Route path="/sign-out" element={<SignOutPage onSignedOut={handleSignedOut} />} />
-            <Route
-              path="/invite"
-              element={<InviteAcceptPage session={session} onRefreshMe={loadSession} />}
-            />
-            <Route
-              path="/dashboard"
-              element={<DashboardPage session={session} onRefreshMe={loadSession} />}
-            />
-            <Route path="/lessons" element={<LessonsPage session={session} />} />
-            <Route path="/lessons/:id" element={<LessonStudioPage session={session} />} />
-            <Route path="/resources" element={<ResourcesPage session={session} />} />
-            <Route path="*" element={<Navigate to="/" replace />} />
-          </Routes>
+          <div
+            className={
+              isStudioRoute
+                ? "flex min-h-0 flex-1 flex-col"
+                : "mx-auto flex min-h-full w-full max-w-5xl flex-col px-4 py-6 sm:px-6"
+            }
+          >
+            <Routes>
+              <Route path="/" element={<HomeRoute session={session} />} />
+              <Route path="/sign-in" element={<SignInPage session={session} />} />
+              <Route path="/sign-out" element={<SignOutPage onSignedOut={handleSignedOut} />} />
+              <Route
+                path="/invite"
+                element={<InviteAcceptPage session={session} onRefreshMe={loadSession} />}
+              />
+              <Route
+                path="/dashboard"
+                element={<DashboardPage session={session} onRefreshMe={loadSession} />}
+              />
+              <Route path="/lessons" element={<LessonsPage session={session} />} />
+              <Route path="/lessons/:id" element={<LessonStudioPage session={session} />} />
+              <Route path="/resources" element={<ResourcesPage session={session} />} />
+              <Route
+                path="/settings"
+                element={<SettingsPage session={session} onRefreshMe={loadSession} />}
+              />
+              <Route path="*" element={<Navigate to="/" replace />} />
+            </Routes>
+          </div>
         </main>
 
-        {!isStudioRoute && (
+        {/* Dedicated non-overlapping bottom nav band (shown only when authenticated outside /lessons/:id Studio) */}
+        {showBottomDock && (
           <MobileFooterDock
-            isAuthenticated={session.status === "authenticated"}
+            isAuthenticated
             activeRole={activeRole}
           />
         )}

@@ -1,5 +1,6 @@
 import { type FormEvent, useState } from "react";
 import { Lock, Send, X } from "lucide-react";
+import { OverlayPortal } from "@/components/ui/OverlayPortal";
 
 interface PublishVersionDialogProps {
   open: boolean;
@@ -29,11 +30,12 @@ export function PublishVersionDialog({
   };
 
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="publish-lesson-title"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#101411]/78 p-4 backdrop-blur-sm"
+    <OverlayPortal>
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="publish-lesson-title"
+        className="fixed inset-0 z-50 flex items-center justify-center bg-[#101411]/78 p-4 backdrop-blur-sm"
     >
       <form
         onSubmit={(e) => void handleSubmit(e)}
@@ -109,6 +111,7 @@ export function PublishVersionDialog({
           </button>
         </div>
       </form>
-    </div>
+      </div>
+    </OverlayPortal>
   );
 }

@@ -42,7 +42,10 @@ func (r *TenancyRepository) UpsertUserBySubject(ctx context.Context, externalSub
 		INSERT INTO users (external_subject, display_name, email)
 		VALUES (@external_subject, @display_name, LOWER(TRIM(@email)))
 		ON CONFLICT (external_subject) DO UPDATE
-			SET display_name = EXCLUDED.display_name,
+			SET display_name = CASE
+					WHEN TRIM(users.display_name) = '' THEN EXCLUDED.display_name
+					ELSE users.display_name
+				END,
 			    email = EXCLUDED.email,
 			    updated_at = NOW()
 		RETURNING id, external_subject, display_name, email
@@ -55,6 +58,56 @@ func (r *TenancyRepository) UpsertUserBySubject(ctx context.Context, externalSub
 		return model.User{}, fmt.Errorf("repository: upsert user: %w", err)
 	}
 	return u, nil
+}
+
+func (r *TenancyRepository) UpdateUserDisplayName(ctx context.Context, userID uuid.UUID, displayName string) (model.User, error) {
+	var u model.User
+	err := r.pool.QueryRow(ctx, `
+		UPDATE users
+		SET display_name = @display_name,
+		    updated_at = NOW()
+		WHERE id = @user_id
+		RETURNING id, external_subject, display_name, email
+	`, pgx.StrictNamedArgs{
+		"user_id":      userID,
+		"display_name": displayName,
+	}).Scan(&u.ID, &u.ExternalSubject, &u.DisplayName, &u.Email)
+	if err != nil {
+		return model.User{}, fmt.Errorf("repository: update user display name: %w", err)
+	}
+	return u, nil
+}
+
+func (r *TenancyRepository) UpdateCurrentTenantName(ctx context.Context, tc model.TenantContext, name string) (model.Membership, error) {
+	var m model.Membership
+	err := database.RunInTenantTx(ctx, r.pool, tc.TenantID, func(ctx context.Context, tx pgx.Tx) error {
+		var tenantID uuid.UUID
+		var updatedName, slug string
+		err := tx.QueryRow(ctx, `
+			UPDATE tenants
+			SET name = @name,
+			    updated_at = NOW()
+			WHERE id = @tenant_id
+			RETURNING id, name, slug
+		`, pgx.StrictNamedArgs{
+			"tenant_id": tc.TenantID,
+			"name":      name,
+		}).Scan(&tenantID, &updatedName, &slug)
+		if err != nil {
+			return err
+		}
+		m = model.Membership{
+			TenantID:   tenantID,
+			TenantName: updatedName,
+			TenantSlug: slug,
+			Role:       tc.Role,
+		}
+		return nil
+	})
+	if err != nil {
+		return model.Membership{}, fmt.Errorf("repository: update tenant name: %w", err)
+	}
+	return m, nil
 }
 
 func (r *TenancyRepository) ListUserMemberships(ctx context.Context, userID uuid.UUID) ([]model.Membership, error) {

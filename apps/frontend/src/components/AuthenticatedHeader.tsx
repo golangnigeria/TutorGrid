@@ -5,6 +5,7 @@ import {
   Check,
   ChevronDown,
   LogOut,
+  Settings,
   ShieldCheck,
 } from "lucide-react";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
@@ -78,12 +79,14 @@ export function AuthenticatedHeader({
   };
 
   return (
-    <header className="pointer-events-none fixed inset-x-0 top-0 z-40 w-full pt-4">
-      <div className="mx-auto flex max-w-5xl flex-col gap-2 px-4 sm:px-6">
+    <header className="relative z-30 w-full shrink-0 bg-transparent">
+      <div className="mx-auto flex max-w-5xl flex-col gap-2 px-4 py-3 sm:px-6">
         <div className="flex items-center justify-between gap-3">
           {/* Left Floating Pill: Workspace Switcher + Role Context */}
-          <div className="pointer-events-auto flex h-12 items-center gap-2 rounded-full border border-[#F3F0E8]/14 bg-[#181F1A]/86 pr-2.5 pl-2 backdrop-blur-md">
-            <TutorGridMark className="h-7 w-7 shrink-0" />
+          <div className="flex h-11 items-center gap-2 rounded-full border border-[#F3F0E8]/14 bg-[#181F1A]/86 pr-2.5 pl-2 backdrop-blur-md">
+            <Link to="/" aria-label="TutorGrid Circle Home" className="shrink-0">
+              <TutorGridMark className="h-7 w-7" />
+            </Link>
 
             {me.memberships.length > 0 ? (
               <DropdownMenu>
@@ -148,7 +151,7 @@ export function AuthenticatedHeader({
           </div>
 
           {/* Right Floating Pill: Account Identity & Sign Out */}
-          <div className="pointer-events-auto flex h-12 items-center rounded-full border border-[#F3F0E8]/14 bg-[#181F1A]/86 p-1.5 backdrop-blur-md">
+          <div className="flex h-11 items-center rounded-full border border-[#F3F0E8]/14 bg-[#181F1A]/86 p-1.5 backdrop-blur-md">
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button
@@ -181,6 +184,15 @@ export function AuthenticatedHeader({
                 <DropdownMenuSeparator className="my-1 bg-[#F3F0E8]/10" />
                 <DropdownMenuItem asChild>
                   <Link
+                    to="/settings"
+                    className="flex cursor-pointer items-center gap-2 rounded-lg px-2.5 py-2 text-sm text-[#F3F0E8] focus:bg-[#222B24]"
+                  >
+                    <Settings className="h-4 w-4 text-[#8FAF94]" />
+                    Settings
+                  </Link>
+                </DropdownMenuItem>
+                <DropdownMenuItem asChild>
+                  <Link
                     to="/sign-out"
                     className="flex cursor-pointer items-center gap-2 rounded-lg px-2.5 py-2 text-sm text-[#D97373] focus:bg-[#D97373]/12 focus:text-[#D97373]"
                   >
@@ -196,7 +208,7 @@ export function AuthenticatedHeader({
         {switchError && (
           <div
             role="alert"
-            className="pointer-events-auto self-start rounded-full border border-[#D97373]/40 bg-[#181F1A]/92 px-3.5 py-1.5 text-xs text-[#F4C2C2] backdrop-blur-md"
+            className="self-start rounded-full border border-[#D97373]/40 bg-[#181F1A]/92 px-3.5 py-1.5 text-xs text-[#F4C2C2] backdrop-blur-md"
           >
             {switchError}
           </div>

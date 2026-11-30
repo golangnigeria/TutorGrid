@@ -7,14 +7,19 @@ import {
   ArrowDown,
   ArrowLeft,
   ArrowUp,
+  Bookmark,
+  BookmarkPlus,
+  Building2,
   CheckCircle2,
   Code2,
   Copy,
+  Eye,
   EyeOff,
   FilePlus2,
   History,
   ListChecks,
   Loader2,
+  MoreHorizontal,
   Paperclip,
   Redo2,
   RefreshCw,
@@ -33,6 +38,8 @@ import {
   STAGE_TAG_OPTIONS,
   archiveLesson,
   blockTypeLabel,
+  cloneReusableBlockForInsert,
+  cloneReusableSectionForInsert,
   defaultCodeSnippetPayload,
   defaultMathEquationPayload,
   defaultTablePayload,
@@ -54,7 +61,12 @@ import {
   type LessonBlockPayload,
   type LessonDocument,
   type LessonSection,
+  type LessonSnapshot,
+  type LessonVersionDetail,
   type ResourceAttachmentPayload,
+  type ResourceRefInfo,
+  type ReusableBlockPayload,
+  type ReusableSectionPayload,
   type StageTag,
 } from "@/lib/lessons";
 import { OutlineSidebar } from "@/components/studio/OutlineSidebar";
@@ -63,6 +75,20 @@ import { ResourcePickerModal } from "@/components/studio/ResourcePickerModal";
 import { LessonMetadataInspector } from "@/components/studio/LessonMetadataInspector";
 import { PublishVersionDialog } from "@/components/studio/PublishVersionDialog";
 import { VersionHistoryDrawer } from "@/components/studio/VersionHistoryDrawer";
+import { ReusableLibraryDrawer } from "@/components/studio/ReusableLibraryDrawer";
+import {
+  SaveToLibraryModal,
+  type SaveToLibraryTarget,
+} from "@/components/studio/SaveToLibraryModal";
+import { LessonPreviewModal } from "@/components/studio/LessonPreviewModal";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 
 interface LessonStudioViewProps {
   me: MeResponse;
@@ -122,6 +148,19 @@ export function LessonStudioView({ me }: LessonStudioViewProps) {
   const [publishOpen, setPublishOpen] = useState(false);
   const [publishing, setPublishing] = useState(false);
   const [historyOpen, setHistoryOpen] = useState(false);
+  const [libraryOpen, setLibraryOpen] = useState(false);
+  const [libraryRefreshToken, setLibraryRefreshToken] = useState(0);
+  const [saveLibraryTarget, setSaveLibraryTarget] = useState<SaveToLibraryTarget | null>(null);
+  const [previewState, setPreviewState] = useState<
+    | { open: false }
+    | {
+        open: true;
+        snapshot: LessonSnapshot;
+        resourceAvailability: Record<string, ResourceRefInfo>;
+        badgeLabel: string;
+        initialSectionId: string | null;
+      }
+  >({ open: false });
 
   const [pickerState, setPickerState] = useState<
     | { open: false }
@@ -365,41 +404,47 @@ export function LessonStudioView({ me }: LessonStudioViewProps) {
 
   if (isLearner) {
     return (
-      <section className="mx-auto max-w-xl rounded-2xl border border-[#D6C29F]/30 bg-[#181F1A]/84 p-6 backdrop-blur-md">
-        <h1 className="font-display text-xl font-semibold text-[#F3F0E8]">
-          Teacher &amp; Admin Studio Only
-        </h1>
-        <p className="mt-2 text-sm text-[#A6B0A8]">
-          Lesson Studio authoring is restricted to teachers and organization admins.
-        </p>
-      </section>
+      <div className="flex flex-1 items-center justify-center p-4">
+        <section className="w-full max-w-xl rounded-2xl border border-[#D6C29F]/30 bg-[#181F1A]/84 p-6 backdrop-blur-md">
+          <h1 className="font-display text-xl font-semibold text-[#F3F0E8]">
+            Teacher &amp; Admin Studio Only
+          </h1>
+          <p className="mt-2 text-sm text-[#A6B0A8]">
+            Lesson Studio authoring is restricted to teachers and organization admins.
+          </p>
+        </section>
+      </div>
     );
   }
 
   if (loadState === "loading") {
     return (
-      <div
-        role="status"
-        className="mx-auto my-12 flex max-w-md items-center justify-center gap-3 rounded-2xl border border-[#F3F0E8]/14 bg-[#181F1A]/82 px-6 py-8 text-sm text-[#A6B0A8] backdrop-blur-md"
-      >
-        <span className="h-2 w-2 animate-pulse rounded-full bg-[#8FAF94]" />
-        Opening Lesson Studio...
+      <div className="flex flex-1 items-center justify-center p-4">
+        <div
+          role="status"
+          className="flex w-full max-w-md items-center justify-center gap-3 rounded-2xl border border-[#F3F0E8]/14 bg-[#181F1A]/82 px-6 py-8 text-sm text-[#A6B0A8] backdrop-blur-md"
+        >
+          <span className="h-2 w-2 animate-pulse rounded-full bg-[#8FAF94]" />
+          Opening Lesson Studio...
+        </div>
       </div>
     );
   }
 
   if (loadState === "error" || !doc) {
     return (
-      <div className="mx-auto my-12 max-w-md rounded-2xl border border-[#D97373]/40 bg-[#181F1A]/88 p-6 text-center backdrop-blur-md">
-        <p role="alert" className="text-sm text-[#F4C2C2]">
-          {loadError ?? "Lesson could not be loaded."}
-        </p>
-        <Link
-          to="/lessons"
-          className="mt-4 inline-flex min-h-9 items-center justify-center rounded-xl bg-[#8FAF94] px-4 py-1.5 text-xs font-semibold text-[#101411]"
-        >
-          Back to Lessons
-        </Link>
+      <div className="flex flex-1 items-center justify-center p-4">
+        <div className="w-full max-w-md rounded-2xl border border-[#D97373]/40 bg-[#181F1A]/88 p-6 text-center backdrop-blur-md">
+          <p role="alert" className="text-sm text-[#F4C2C2]">
+            {loadError ?? "Lesson could not be loaded."}
+          </p>
+          <Link
+            to="/lessons"
+            className="mt-4 inline-flex min-h-9 items-center justify-center rounded-xl bg-[#8FAF94] px-4 py-1.5 text-xs font-semibold text-[#101411]"
+          >
+            Back to Lessons
+          </Link>
+        </div>
       </div>
     );
   }
@@ -802,241 +847,494 @@ export function LessonStudioView({ me }: LessonStudioViewProps) {
     }
   };
 
-  return (
-    <div className="space-y-4">
-      {/* Top Studio Toolbar */}
-      <header className="flex flex-col gap-3 rounded-2xl border border-[#F3F0E8]/14 bg-[#181F1A]/88 p-3.5 backdrop-blur-md lg:flex-row lg:items-center lg:justify-between">
-        <div className="flex min-w-0 flex-1 items-center gap-3">
-          <Link
-            to="/lessons"
-            aria-label="Back to Lessons"
-            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#F3F0E8]/14 bg-[#101411]/70 text-[#A6B0A8] transition-colors hover:border-[#8FAF94]/45 hover:text-[#F3F0E8]"
-          >
-            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-          </Link>
+  const buildCurrentLessonSnapshot = (): LessonSnapshot => ({
+    title: doc.lesson.title,
+    description: doc.lesson.description,
+    subject: doc.lesson.subject,
+    grade_band: doc.lesson.grade_band,
+    age_range: doc.lesson.age_range,
+    topic: doc.lesson.topic,
+    subtopics: [...doc.lesson.subtopics],
+    estimated_duration_minutes: doc.lesson.estimated_duration_minutes ?? null,
+    density_mode: doc.lesson.density_mode,
+    instructional_meta: JSON.parse(JSON.stringify(doc.lesson.instructional_meta)),
+    sections: JSON.parse(JSON.stringify(doc.sections)),
+    blocks: JSON.parse(JSON.stringify(doc.blocks)),
+  });
 
-          <div className="min-w-0 flex-1">
-            <input
-              type="text"
-              aria-label="Lesson title"
-              disabled={!doc.can_edit}
-              value={doc.lesson.title}
-              onChange={(e) =>
-                mutateDraft((prev) => ({
-                  ...prev,
-                  lesson: { ...prev.lesson, title: e.target.value },
-                }))
-              }
-              className="w-full truncate bg-transparent font-display text-lg font-semibold text-[#F3F0E8] focus-visible:outline-none disabled:opacity-90"
-            />
-            <div className="flex flex-wrap items-center gap-2 text-[11px] text-[#A6B0A8]">
-              <span className="capitalize">{doc.lesson.status}</span>
-              {doc.lesson.latest_published_version_number > 0 && (
-                <span className="rounded-full border border-[#8FAF94]/35 bg-[#8FAF94]/14 px-2 py-0.5 text-[10px] font-semibold text-[#8FAF94]">
-                  v{doc.lesson.latest_published_version_number}
+  const handleOpenDraftPreview = () => {
+    setPreviewState({
+      open: true,
+      snapshot: buildCurrentLessonSnapshot(),
+      resourceAvailability: doc.resource_availability,
+      badgeLabel: doc.can_edit
+        ? `Live Draft · Rev ${doc.lesson.draft_revision}`
+        : doc.lesson.latest_published_version_number > 0
+          ? `Published Snapshot · v${doc.lesson.latest_published_version_number}`
+          : "Read-Only Preview",
+      initialSectionId: activeSection?.id ?? null,
+    });
+  };
+
+  const handleOpenSnapshotPreview = (detail: LessonVersionDetail) => {
+    setPreviewState({
+      open: true,
+      snapshot: detail.snapshot,
+      resourceAvailability: detail.resource_availability,
+      badgeLabel: `Immutable Snapshot · v${detail.version.version_number}`,
+      initialSectionId: null,
+    });
+  };
+
+  const handleSaveLessonAsTemplate = () => {
+    setSaveLibraryTarget({
+      itemType: "lesson_template",
+      defaultTitle: doc.lesson.title,
+      defaultDescription: doc.lesson.description,
+      defaultSubject: doc.lesson.subject,
+      defaultGradeBand: doc.lesson.grade_band,
+      payload: buildCurrentLessonSnapshot(),
+    });
+  };
+
+  const handleSaveActiveSectionToLibrary = () => {
+    if (!activeSection) return;
+    const isRoot = !activeSection.parent_section_id;
+    const rootNormalized: LessonSection = {
+      ...JSON.parse(JSON.stringify(activeSection)),
+      parent_section_id: null,
+      position: 0,
+    };
+    const childSubsections: LessonSection[] = isRoot
+      ? doc.sections
+          .filter((s) => s.parent_section_id === activeSection.id)
+          .sort((a, b) => a.position - b.position)
+          .map((s, idx) => ({
+            ...JSON.parse(JSON.stringify(s)),
+            parent_section_id: activeSection.id,
+            position: idx,
+          }))
+      : [];
+    const includedIds = new Set<string>([
+      rootNormalized.id,
+      ...childSubsections.map((s) => s.id),
+    ]);
+    const includedBlocks: LessonBlock[] = doc.blocks
+      .filter((b) => includedIds.has(b.section_id))
+      .sort((a, b) => a.position - b.position)
+      .map((b) => JSON.parse(JSON.stringify(b)) as LessonBlock);
+
+    const payload: ReusableSectionPayload = {
+      sections: [rootNormalized, ...childSubsections],
+      blocks: includedBlocks,
+    };
+    setSaveLibraryTarget({
+      itemType: "section",
+      defaultTitle: activeSection.title,
+      defaultDescription: `Saved from "${doc.lesson.title}"`,
+      defaultSubject: doc.lesson.subject,
+      defaultGradeBand: doc.lesson.grade_band,
+      payload,
+    });
+  };
+
+  const handleSaveBlockToLibrary = (block: LessonBlock) => {
+    const payload: ReusableBlockPayload = {
+      block_type: block.block_type,
+      schema_version: block.schema_version || 1,
+      payload: JSON.parse(JSON.stringify(block.payload)),
+    };
+    setSaveLibraryTarget({
+      itemType: "block",
+      defaultTitle: `${blockTypeLabel(block.block_type)} — ${activeSection?.title ?? doc.lesson.title}`,
+      defaultDescription: `Saved from "${doc.lesson.title}"`,
+      defaultSubject: doc.lesson.subject,
+      defaultGradeBand: doc.lesson.grade_band,
+      payload,
+    });
+  };
+
+  const handleInsertSectionFromLibrary = (payload: ReusableSectionPayload, title: string) => {
+    let insertedRootId: string | null = null;
+    mutateDraft((prev) => {
+      const rootCount = prev.sections.filter((s) => !s.parent_section_id).length;
+      const cloned = cloneReusableSectionForInsert(payload, rootCount);
+      insertedRootId = cloned.firstRootId;
+      return {
+        ...prev,
+        sections: [...prev.sections, ...cloned.sections],
+        blocks: [...prev.blocks, ...cloned.blocks],
+      };
+    });
+    if (insertedRootId) {
+      setActiveSectionId(insertedRootId);
+    }
+    setLibraryOpen(false);
+    toast.success(`Inserted copy of section "${title}"`);
+  };
+
+  const handleInsertBlockFromLibrary = (payload: ReusableBlockPayload, title: string) => {
+    if (!activeSection) return;
+    const secId = activeSection.id;
+    mutateDraft((prev) => {
+      const count = prev.blocks.filter((b) => b.section_id === secId).length;
+      const copy = cloneReusableBlockForInsert(payload, secId, count);
+      return {
+        ...prev,
+        blocks: [...prev.blocks, copy],
+      };
+    });
+    setLibraryOpen(false);
+    toast.success(`Inserted copy of "${title}"`);
+  };
+
+  return (
+    <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
+      {/* Compact 2-Row Frosted Studio Micro-Bar inside a transparent outer top slot */}
+      <header className="w-full shrink-0 bg-transparent px-4 pt-3 sm:px-6">
+        <div className="mx-auto w-full max-w-[1440px] rounded-2xl border border-[#F3F0E8]/12 bg-[#181F1A]/86 backdrop-blur-md">
+          {/* Row 1: Back · Title · Status Chip | Preview · Publish · More Menu */}
+          <div className="flex h-11 items-center justify-between gap-2 px-2.5 sm:px-3.5">
+            <div className="flex min-w-0 flex-1 items-center gap-2">
+              <Link
+                to="/lessons"
+                aria-label="Back to Lessons"
+                title="Back to Lessons"
+                className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-[#F3F0E8]/12 bg-[#101411]/70 text-[#A6B0A8] transition-colors hover:border-[#8FAF94]/45 hover:text-[#F3F0E8]"
+              >
+                <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+              </Link>
+
+              <input
+                type="text"
+                aria-label="Lesson title"
+                disabled={!doc.can_edit}
+                value={doc.lesson.title}
+                onChange={(e) =>
+                  mutateDraft((prev) => ({
+                    ...prev,
+                    lesson: { ...prev.lesson, title: e.target.value },
+                  }))
+                }
+                className="min-w-0 flex-1 truncate bg-transparent font-display text-sm font-semibold text-[#F3F0E8] focus-visible:outline-none disabled:opacity-90 sm:text-[15px]"
+              />
+
+              {doc.lesson.latest_published_version_number > 0 ? (
+                <button
+                  type="button"
+                  onClick={() => setHistoryOpen(true)}
+                  title="Open published version history"
+                  className="hidden shrink-0 cursor-pointer items-center gap-1 rounded-full border border-[#8FAF94]/35 bg-[#8FAF94]/12 px-2 py-0.5 text-[10px] font-semibold text-[#8FAF94] transition-colors hover:bg-[#8FAF94]/22 sm:inline-flex"
+                >
+                  <span className="capitalize">{doc.lesson.status}</span>
+                  <span>·</span>
+                  <span>v{doc.lesson.latest_published_version_number}</span>
+                </button>
+              ) : (
+                <span className="hidden shrink-0 rounded-full border border-[#F3F0E8]/14 bg-[#222B24] px-2 py-0.5 text-[10px] font-medium capitalize text-[#C7CFC8] sm:inline-flex">
+                  {doc.lesson.status}
                 </span>
               )}
-              <span>·</span>
-              <span>Rev {doc.lesson.draft_revision}</span>
-              <span>·</span>
-              <span>{densityModeLabel(doc.lesson.density_mode)}</span>
-              {doc.lesson.subject && (
+            </div>
+
+            <div className="flex shrink-0 items-center gap-1.5">
+              <button
+                type="button"
+                onClick={handleOpenDraftPreview}
+                className="inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-lg border border-[#F3F0E8]/16 bg-[#222B24]/90 px-2.5 text-[11px] font-medium text-[#F3F0E8] transition-colors hover:border-[#8FAF94]/45 hover:text-[#8FAF94]"
+              >
+                <Eye className="h-3.5 w-3.5 text-[#8FAF94]" aria-hidden="true" />
+                <span>Preview</span>
+              </button>
+
+              {doc.can_edit && (
+                <button
+                  type="button"
+                  onClick={() => setPublishOpen(true)}
+                  className="inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-lg bg-[#8FAF94] px-2.5 text-[11px] font-semibold text-[#101411] transition-colors hover:bg-[#A3C2A8]"
+                >
+                  <Send className="h-3 w-3" aria-hidden="true" />
+                  <span>Publish</span>
+                </button>
+              )}
+
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <button
+                    type="button"
+                    aria-label="More lesson actions"
+                    title="More actions & lesson details"
+                    className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg border border-[#F3F0E8]/14 bg-[#101411]/70 text-[#A6B0A8] transition-colors hover:border-[#F3F0E8]/28 hover:text-[#F3F0E8]"
+                  >
+                    <MoreHorizontal className="h-4 w-4" aria-hidden="true" />
+                  </button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent
+                  align="end"
+                  className="w-64 rounded-xl border border-[#F3F0E8]/14 bg-[#1A221C]/96 p-1.5 text-[#F3F0E8] shadow-none backdrop-blur-md"
+                >
+                  <DropdownMenuLabel className="space-y-1 px-2.5 py-2">
+                    {activeMembership && (
+                      <div className="flex items-center gap-1.5 text-[11px] font-medium text-[#E3E1D8]">
+                        <Building2 className="h-3 w-3 shrink-0 text-[#8FAF94]" aria-hidden="true" />
+                        <span className="truncate">{activeMembership.tenant_name}</span>
+                      </div>
+                    )}
+                    <div className="flex flex-wrap items-center gap-1.5 text-[10px] font-normal text-[#A6B0A8]">
+                      <span className="capitalize">{doc.lesson.status}</span>
+                      {doc.lesson.latest_published_version_number > 0 && (
+                        <>
+                          <span>·</span>
+                          <span className="text-[#8FAF94]">
+                            v{doc.lesson.latest_published_version_number}
+                          </span>
+                        </>
+                      )}
+                      <span>·</span>
+                      <span>Rev {doc.lesson.draft_revision}</span>
+                    </div>
+                    <p className="truncate text-[10px] font-normal text-[#7E8A80]">
+                      {[doc.lesson.subject, densityModeLabel(doc.lesson.density_mode)]
+                        .filter(Boolean)
+                        .join(" · ")}
+                    </p>
+                  </DropdownMenuLabel>
+
+                  <DropdownMenuSeparator className="my-1 bg-[#F3F0E8]/10" />
+
+                  {doc.can_edit && (
+                    <DropdownMenuItem
+                      disabled={saveState.status === "saving"}
+                      onSelect={() => void performSave()}
+                      className="flex cursor-pointer items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 text-xs text-[#F3F0E8] focus:bg-[#222B24]"
+                    >
+                      <span className="inline-flex items-center gap-2">
+                        <Save className="h-3.5 w-3.5 text-[#8FAF94]" aria-hidden="true" />
+                        Save Draft Now
+                      </span>
+                      <span className="text-[10px] text-[#7E8A80]">Ctrl+S</span>
+                    </DropdownMenuItem>
+                  )}
+
+                  <DropdownMenuItem
+                    onSelect={handleSaveLessonAsTemplate}
+                    className="flex cursor-pointer items-center gap-2 rounded-lg px-2.5 py-1.5 text-xs text-[#F3F0E8] focus:bg-[#222B24]"
+                  >
+                    <BookmarkPlus className="h-3.5 w-3.5 text-[#D6C29F]" aria-hidden="true" />
+                    Save as Template
+                  </DropdownMenuItem>
+
+                  <DropdownMenuItem
+                    onSelect={() => void handleDuplicateCurrentLesson()}
+                    className="flex cursor-pointer items-center gap-2 rounded-lg px-2.5 py-1.5 text-xs text-[#F3F0E8] focus:bg-[#222B24]"
+                  >
+                    <Copy className="h-3.5 w-3.5 text-[#A6B0A8]" aria-hidden="true" />
+                    Duplicate Lesson
+                  </DropdownMenuItem>
+
+                  {doc.can_edit && (
+                    <>
+                      <DropdownMenuSeparator className="my-1 bg-[#F3F0E8]/10" />
+                      <DropdownMenuItem
+                        onSelect={() => void handleToggleArchive()}
+                        className="flex cursor-pointer items-center gap-2 rounded-lg px-2.5 py-1.5 text-xs text-[#D6C29F] focus:bg-[#D6C29F]/12 focus:text-[#D6C29F]"
+                      >
+                        {doc.lesson.status === "archived" ? (
+                          <>
+                            <ArchiveRestore className="h-3.5 w-3.5" aria-hidden="true" />
+                            Restore from Archive
+                          </>
+                        ) : (
+                          <>
+                            <Archive className="h-3.5 w-3.5" aria-hidden="true" />
+                            Archive Lesson
+                          </>
+                        )}
+                      </DropdownMenuItem>
+                    </>
+                  )}
+                </DropdownMenuContent>
+              </DropdownMenu>
+            </div>
+          </div>
+
+          {/* Row 2: Slim Utility Sub-Strip (Undo/Redo · Save Status | Library · Versions · Inspector) */}
+          <div className="flex min-h-8 flex-wrap items-center justify-between gap-2 border-t border-[#F3F0E8]/8 px-2.5 py-1 sm:px-3.5">
+            <div className="flex items-center gap-1.5">
+              {doc.can_edit && (
                 <>
-                  <span>·</span>
-                  <span className="text-[#D6C29F]">{doc.lesson.subject}</span>
+                  <div className="flex items-center gap-0.5">
+                    <button
+                      type="button"
+                      title="Undo (Ctrl+Z)"
+                      aria-label="Undo"
+                      disabled={undoStack.length === 0}
+                      onClick={handleUndo}
+                      className="inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-md text-[#C7CFC8] transition-colors hover:bg-[#222B24] hover:text-[#F3F0E8] disabled:cursor-not-allowed disabled:opacity-30"
+                    >
+                      <Undo2 className="h-3.5 w-3.5" aria-hidden="true" />
+                    </button>
+                    <button
+                      type="button"
+                      title="Redo (Ctrl+Shift+Z)"
+                      aria-label="Redo"
+                      disabled={redoStack.length === 0}
+                      onClick={handleRedo}
+                      className="inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-md text-[#C7CFC8] transition-colors hover:bg-[#222B24] hover:text-[#F3F0E8] disabled:cursor-not-allowed disabled:opacity-30"
+                    >
+                      <Redo2 className="h-3.5 w-3.5" aria-hidden="true" />
+                    </button>
+                  </div>
+
+                  <span aria-hidden="true" className="h-3.5 w-px bg-[#F3F0E8]/12" />
+
+                  <button
+                    type="button"
+                    title="Save draft (Ctrl+S)"
+                    disabled={saveState.status === "saving"}
+                    onClick={() => void performSave()}
+                    className="inline-flex h-6 cursor-pointer items-center gap-1 rounded-md px-2 text-[11px] font-medium text-[#C7CFC8] transition-colors hover:bg-[#222B24] hover:text-[#8FAF94] disabled:opacity-50"
+                  >
+                    <Save className="h-3 w-3 text-[#8FAF94]" aria-hidden="true" />
+                    <span>Save</span>
+                  </button>
                 </>
               )}
+
+              {/* Quiet Inline Save State Indicator */}
+              <div role="status" className="text-[11px]">
+                {saveState.status === "saving" && (
+                  <span className="inline-flex items-center gap-1 text-[#A6B0A8]">
+                    <Loader2 className="h-3 w-3 animate-spin text-[#8FAF94]" aria-hidden="true" />
+                    Saving...
+                  </span>
+                )}
+                {saveState.status === "dirty" && (
+                  <span className="inline-flex items-center gap-1 text-[#D6C29F]">
+                    <span className="h-1.5 w-1.5 rounded-full bg-[#D6C29F]" />
+                    Unsaved
+                  </span>
+                )}
+                {saveState.status === "saved" && (
+                  <span className="inline-flex items-center gap-1 text-[#8FAF94]">
+                    <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
+                    Saved {saveState.at}
+                  </span>
+                )}
+                {saveState.status === "conflict" && (
+                  <button
+                    type="button"
+                    onClick={() => void loadDocument()}
+                    className="inline-flex cursor-pointer items-center gap-1 rounded-md bg-[#D97373]/18 px-2 py-0.5 text-[#F4C2C2] hover:bg-[#D97373]/28"
+                  >
+                    <RefreshCw className="h-3 w-3" aria-hidden="true" />
+                    Conflict — Reload
+                  </button>
+                )}
+                {saveState.status === "error" && (
+                  <button
+                    type="button"
+                    onClick={() => void performSave()}
+                    className="inline-flex cursor-pointer items-center gap-1 rounded-md bg-[#D97373]/18 px-2 py-0.5 text-[#F4C2C2] hover:bg-[#D97373]/28"
+                  >
+                    <AlertCircle className="h-3 w-3" aria-hidden="true" />
+                    Retry save
+                  </button>
+                )}
+              </div>
+            </div>
+
+            <div className="flex items-center gap-1">
+              <button
+                type="button"
+                onClick={() => setLibraryOpen(true)}
+                className="inline-flex h-6 cursor-pointer items-center gap-1 rounded-md px-2 text-[11px] font-medium text-[#C7CFC8] transition-colors hover:bg-[#222B24] hover:text-[#F3F0E8]"
+              >
+                <Bookmark className="h-3 w-3 text-[#D6C29F]" aria-hidden="true" />
+                <span>Library</span>
+              </button>
+
+              {doc.lesson.latest_published_version_number > 0 && (
+                <button
+                  type="button"
+                  onClick={() => setHistoryOpen(true)}
+                  className="inline-flex h-6 cursor-pointer items-center gap-1 rounded-md px-2 text-[11px] font-medium text-[#C7CFC8] transition-colors hover:bg-[#222B24] hover:text-[#F3F0E8]"
+                >
+                  <History className="h-3 w-3 text-[#D6C29F]" aria-hidden="true" />
+                  <span>Versions ({doc.lesson.latest_published_version_number})</span>
+                </button>
+              )}
+
+              <button
+                type="button"
+                aria-pressed={inspectorOpen}
+                onClick={() => setInspectorOpen((prev) => !prev)}
+                className={`inline-flex h-6 cursor-pointer items-center gap-1 rounded-md px-2 text-[11px] font-medium transition-colors ${
+                  inspectorOpen
+                    ? "bg-[#8FAF94]/18 text-[#F3F0E8]"
+                    : "text-[#C7CFC8] hover:bg-[#222B24] hover:text-[#F3F0E8]"
+                }`}
+              >
+                <SlidersHorizontal className="h-3 w-3 text-[#8FAF94]" aria-hidden="true" />
+                <span>Inspector</span>
+              </button>
             </div>
           </div>
         </div>
-
-        <div className="flex flex-wrap items-center gap-2">
-          {/* Explicit Save State Pill */}
-          <div role="status" className="text-xs">
-            {saveState.status === "saving" && (
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-[#F3F0E8]/14 bg-[#101411]/75 px-2.5 py-1 text-[#A6B0A8]">
-                <Loader2 className="h-3 w-3 animate-spin text-[#8FAF94]" aria-hidden="true" />
-                Saving...
-              </span>
-            )}
-            {saveState.status === "dirty" && (
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-[#D6C29F]/30 bg-[#D6C29F]/10 px-2.5 py-1 text-[#D6C29F]">
-                Unsaved changes
-              </span>
-            )}
-            {saveState.status === "saved" && (
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-[#8FAF94]/35 bg-[#8FAF94]/12 px-2.5 py-1 text-[#8FAF94]">
-                <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
-                Saved {saveState.at}
-              </span>
-            )}
-            {saveState.status === "conflict" && (
-              <button
-                type="button"
-                onClick={() => void loadDocument()}
-                className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#D97373]/45 bg-[#D97373]/16 px-2.5 py-1 text-[#F4C2C2] hover:bg-[#D97373]/24"
-              >
-                <RefreshCw className="h-3 w-3" aria-hidden="true" />
-                Conflict — Reload
-              </button>
-            )}
-            {saveState.status === "error" && (
-              <button
-                type="button"
-                onClick={() => void performSave()}
-                className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#D97373]/45 bg-[#D97373]/16 px-2.5 py-1 text-[#F4C2C2] hover:bg-[#D97373]/24"
-              >
-                <AlertCircle className="h-3 w-3" aria-hidden="true" />
-                Retry save
-              </button>
-            )}
-          </div>
-
-          {doc.can_edit && (
-            <>
-              <div className="flex items-center gap-1 rounded-xl border border-[#F3F0E8]/12 bg-[#101411]/70 p-0.5">
-                <button
-                  type="button"
-                  title="Undo (Ctrl+Z)"
-                  disabled={undoStack.length === 0}
-                  onClick={handleUndo}
-                  className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg text-[#E3E1D8] hover:bg-[#222B24] disabled:opacity-35"
-                >
-                  <Undo2 className="h-3.5 w-3.5" aria-hidden="true" />
-                </button>
-                <button
-                  type="button"
-                  title="Redo (Ctrl+Shift+Z)"
-                  disabled={redoStack.length === 0}
-                  onClick={handleRedo}
-                  className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg text-[#E3E1D8] hover:bg-[#222B24] disabled:opacity-35"
-                >
-                  <Redo2 className="h-3.5 w-3.5" aria-hidden="true" />
-                </button>
-              </div>
-
-              <button
-                type="button"
-                onClick={() => void performSave()}
-                disabled={saveState.status === "saving"}
-                className="inline-flex min-h-8 cursor-pointer items-center gap-1.5 rounded-xl border border-[#8FAF94]/40 bg-[#8FAF94]/14 px-3 py-1.5 text-xs font-semibold text-[#8FAF94] hover:bg-[#8FAF94]/24 disabled:opacity-60"
-              >
-                <Save className="h-3.5 w-3.5" aria-hidden="true" />
-                Save
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setPublishOpen(true)}
-                className="inline-flex min-h-8 cursor-pointer items-center gap-1.5 rounded-xl bg-[#8FAF94] px-3 py-1.5 text-xs font-semibold text-[#101411] hover:bg-[#A3C2A8]"
-              >
-                <Send className="h-3.5 w-3.5" aria-hidden="true" />
-                Publish
-              </button>
-            </>
-          )}
-
-          {doc.lesson.latest_published_version_number > 0 && (
-            <button
-              type="button"
-              onClick={() => setHistoryOpen(true)}
-              className="inline-flex min-h-8 cursor-pointer items-center gap-1.5 rounded-xl border border-[#F3F0E8]/16 bg-[#222B24] px-3 py-1.5 text-xs font-medium text-[#F3F0E8] hover:border-[#8FAF94]/45"
-            >
-              <History className="h-3.5 w-3.5 text-[#D6C29F]" aria-hidden="true" />
-              Versions ({doc.lesson.latest_published_version_number})
-            </button>
-          )}
-
-          <button
-            type="button"
-            aria-pressed={inspectorOpen}
-            onClick={() => setInspectorOpen((prev) => !prev)}
-            className={`inline-flex min-h-8 cursor-pointer items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-medium transition-colors ${
-              inspectorOpen
-                ? "border-[#8FAF94]/50 bg-[#8FAF94]/16 text-[#F3F0E8]"
-                : "border-[#F3F0E8]/16 bg-[#222B24] text-[#F3F0E8] hover:border-[#8FAF94]/45"
-            }`}
-          >
-            <SlidersHorizontal className="h-3.5 w-3.5 text-[#8FAF94]" aria-hidden="true" />
-            Inspector
-          </button>
-
-          <button
-            type="button"
-            onClick={() => void handleDuplicateCurrentLesson()}
-            className="inline-flex min-h-8 cursor-pointer items-center gap-1.5 rounded-xl border border-[#F3F0E8]/14 bg-[#101411]/75 px-2.5 py-1.5 text-xs font-medium text-[#A6B0A8] hover:border-[#F3F0E8]/26 hover:text-[#F3F0E8]"
-          >
-            <Copy className="h-3.5 w-3.5" aria-hidden="true" />
-            Duplicate
-          </button>
-
-          {doc.can_edit && (
-            <button
-              type="button"
-              onClick={() => void handleToggleArchive()}
-              className="inline-flex min-h-8 cursor-pointer items-center gap-1.5 rounded-xl border border-[#F3F0E8]/14 bg-[#101411]/75 px-2.5 py-1.5 text-xs font-medium text-[#A6B0A8] hover:border-[#D6C29F]/40 hover:text-[#D6C29F]"
-            >
-              {doc.lesson.status === "archived" ? (
-                <>
-                  <ArchiveRestore className="h-3.5 w-3.5" aria-hidden="true" />
-                  Restore
-                </>
-              ) : (
-                <>
-                  <Archive className="h-3.5 w-3.5" aria-hidden="true" />
-                  Archive
-                </>
-              )}
-            </button>
-          )}
-        </div>
       </header>
 
-      {!doc.can_edit && (
-        <div
-          role="status"
-          className="rounded-xl border border-[#D6C29F]/30 bg-[#181F1A]/86 px-4 py-2.5 text-xs text-[#D6C29F]"
-        >
-          You are viewing another teacher&apos;s lesson in read-only mode. Click{" "}
-          <strong className="text-[#F3F0E8]">Duplicate</strong> to create your own editable copy.
+      {(!doc.can_edit || saveState.status === "conflict") && (
+        <div className="mx-auto w-full max-w-[1440px] shrink-0 space-y-2 px-4 pt-3 sm:px-6">
+          {!doc.can_edit && (
+            <div
+              role="status"
+              className="rounded-xl border border-[#D6C29F]/30 bg-[#181F1A]/86 px-4 py-2.5 text-xs text-[#D6C29F]"
+            >
+              You are viewing another teacher&apos;s lesson in read-only mode. Open{" "}
+              <strong className="text-[#F3F0E8]">••• → Duplicate Lesson</strong> to create your own
+              editable copy.
+            </div>
+          )}
+
+          {saveState.status === "conflict" && (
+            <div
+              role="alert"
+              className="rounded-xl border border-[#D97373]/40 bg-[#181F1A]/90 px-4 py-2.5 text-xs text-[#F4C2C2]"
+            >
+              {saveState.message}
+            </div>
+          )}
         </div>
       )}
 
-      {saveState.status === "conflict" && (
-        <div
-          role="alert"
-          className="rounded-xl border border-[#D97373]/40 bg-[#181F1A]/90 px-4 py-2.5 text-xs text-[#F4C2C2]"
-        >
-          {saveState.message}
-        </div>
-      )}
+      {/* Full-Viewport Studio Workspace (Independent scrollable columns on lg+, clean vertical stack on <lg) */}
+      <div className="min-h-0 flex-1 overflow-y-auto lg:overflow-hidden">
+        <div className="mx-auto w-full max-w-[1440px] px-4 pt-3 pb-4 sm:px-6 lg:h-full">
+          <div
+            className={`grid gap-4 lg:h-full ${
+              inspectorOpen
+                ? "lg:grid-cols-[250px_minmax(0,1fr)] xl:grid-cols-[250px_minmax(0,1fr)_330px]"
+                : "lg:grid-cols-[260px_minmax(0,1fr)]"
+            }`}
+          >
+            <div className="min-h-0 lg:h-full">
+              <OutlineSidebar
+                sections={doc.sections}
+                blocks={doc.blocks}
+                activeSectionId={activeSection?.id ?? null}
+                editable={doc.can_edit}
+                onSelectSection={setActiveSectionId}
+                onAddRootSection={handleAddRootSection}
+                onAddSubsection={handleAddSubsection}
+                onMoveSection={handleMoveSection}
+                onDeleteSection={handleDeleteSection}
+              />
+            </div>
 
-      {/* Studio Workspace Grid (Left Outline + Center Editor + Optional Docked Right Inspector on xl+) */}
-      <div
-        className={`grid gap-4 ${
-          inspectorOpen
-            ? "lg:grid-cols-[250px_minmax(0,1fr)] xl:grid-cols-[250px_minmax(0,1fr)_330px]"
-            : "lg:grid-cols-[260px_minmax(0,1fr)]"
-        }`}
-      >
-        <div className="lg:sticky lg:top-24 lg:max-h-[calc(100vh-7.5rem)]">
-          <OutlineSidebar
-            sections={doc.sections}
-            blocks={doc.blocks}
-            activeSectionId={activeSection?.id ?? null}
-            editable={doc.can_edit}
-            onSelectSection={setActiveSectionId}
-            onAddRootSection={handleAddRootSection}
-            onAddSubsection={handleAddSubsection}
-            onMoveSection={handleMoveSection}
-            onDeleteSection={handleDeleteSection}
-          />
-        </div>
-
-        <section
-          aria-label="Active section editor"
-          className="min-h-[65vh] rounded-2xl border border-[#F3F0E8]/14 bg-[#181F1A]/86 p-5 backdrop-blur-md sm:p-6"
-        >
+            <section
+              aria-label="Active section editor"
+              className="min-h-[60vh] rounded-2xl border border-[#F3F0E8]/14 bg-[#181F1A]/86 p-5 backdrop-blur-md sm:p-6 lg:h-full lg:min-h-0 lg:overflow-y-auto"
+            >
           {!activeSection ? (
             <div className="py-16 text-center">
               <p className="text-sm text-[#A6B0A8]">No section selected.</p>
@@ -1109,6 +1407,16 @@ export function LessonStudioView({ me }: LessonStudioViewProps) {
                     />
                     <span className="text-[11px] text-[#7E8A80]">min</span>
                   </div>
+
+                  <button
+                    type="button"
+                    title="Save this section to Reusable Library"
+                    onClick={handleSaveActiveSectionToLibrary}
+                    className="inline-flex min-h-8 cursor-pointer items-center gap-1 rounded-lg border border-[#F3F0E8]/14 bg-[#101411]/85 px-2.5 py-1 text-xs font-medium text-[#A6B0A8] hover:border-[#8FAF94]/45 hover:text-[#F3F0E8]"
+                  >
+                    <BookmarkPlus className="h-3.5 w-3.5 text-[#8FAF94]" aria-hidden="true" />
+                    Save Section
+                  </button>
                 </div>
               </div>
 
@@ -1137,44 +1445,54 @@ export function LessonStudioView({ me }: LessonStudioViewProps) {
                         {blockTypeLabel(block.block_type)}
                       </span>
 
-                      {doc.can_edit && (
-                        <div className="flex items-center gap-1">
-                          <button
-                            type="button"
-                            title="Move block up"
-                            disabled={idx === 0}
-                            onClick={() => handleMoveBlock(block.id, "up")}
-                            className="inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-md text-[#A6B0A8] hover:bg-[#222B24] disabled:opacity-30"
-                          >
-                            <ArrowUp className="h-3 w-3" aria-hidden="true" />
-                          </button>
-                          <button
-                            type="button"
-                            title="Move block down"
-                            disabled={idx === activeSectionBlocks.length - 1}
-                            onClick={() => handleMoveBlock(block.id, "down")}
-                            className="inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-md text-[#A6B0A8] hover:bg-[#222B24] disabled:opacity-30"
-                          >
-                            <ArrowDown className="h-3 w-3" aria-hidden="true" />
-                          </button>
-                          <button
-                            type="button"
-                            title="Duplicate block"
-                            onClick={() => handleDuplicateBlock(block.id)}
-                            className="inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-md text-[#A6B0A8] hover:bg-[#222B24]"
-                          >
-                            <Copy className="h-3 w-3" aria-hidden="true" />
-                          </button>
-                          <button
-                            type="button"
-                            title="Delete block"
-                            onClick={() => handleDeleteBlock(block.id)}
-                            className="inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-md text-[#F4C2C2] hover:bg-[#D97373]/18"
-                          >
-                            <Trash2 className="h-3 w-3" aria-hidden="true" />
-                          </button>
-                        </div>
-                      )}
+                      <div className="flex items-center gap-1">
+                        <button
+                          type="button"
+                          title="Save block to Reusable Library"
+                          onClick={() => handleSaveBlockToLibrary(block)}
+                          className="inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-md text-[#A6B0A8] hover:bg-[#222B24] hover:text-[#8FAF94]"
+                        >
+                          <BookmarkPlus className="h-3 w-3" aria-hidden="true" />
+                        </button>
+                        {doc.can_edit && (
+                          <>
+                            <button
+                              type="button"
+                              title="Move block up"
+                              disabled={idx === 0}
+                              onClick={() => handleMoveBlock(block.id, "up")}
+                              className="inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-md text-[#A6B0A8] hover:bg-[#222B24] disabled:opacity-30"
+                            >
+                              <ArrowUp className="h-3 w-3" aria-hidden="true" />
+                            </button>
+                            <button
+                              type="button"
+                              title="Move block down"
+                              disabled={idx === activeSectionBlocks.length - 1}
+                              onClick={() => handleMoveBlock(block.id, "down")}
+                              className="inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-md text-[#A6B0A8] hover:bg-[#222B24] disabled:opacity-30"
+                            >
+                              <ArrowDown className="h-3 w-3" aria-hidden="true" />
+                            </button>
+                            <button
+                              type="button"
+                              title="Duplicate block"
+                              onClick={() => handleDuplicateBlock(block.id)}
+                              className="inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-md text-[#A6B0A8] hover:bg-[#222B24]"
+                            >
+                              <Copy className="h-3 w-3" aria-hidden="true" />
+                            </button>
+                            <button
+                              type="button"
+                              title="Delete block"
+                              onClick={() => handleDeleteBlock(block.id)}
+                              className="inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-md text-[#F4C2C2] hover:bg-[#D97373]/18"
+                            >
+                              <Trash2 className="h-3 w-3" aria-hidden="true" />
+                            </button>
+                          </>
+                        )}
+                      </div>
                     </div>
 
                     <BlockRenderer
@@ -1255,6 +1573,14 @@ export function LessonStudioView({ me }: LessonStudioViewProps) {
                       <Paperclip className="h-3.5 w-3.5" aria-hidden="true" />
                       Attach File
                     </button>
+                    <button
+                      type="button"
+                      onClick={() => setLibraryOpen(true)}
+                      className="inline-flex min-h-8 cursor-pointer items-center gap-1.5 rounded-xl border border-[#F3F0E8]/16 bg-[#222B24] px-3 py-1.5 text-xs font-medium text-[#E3E1D8] hover:border-[#8FAF94]/45 hover:text-[#8FAF94]"
+                    >
+                      <Bookmark className="h-3.5 w-3.5 text-[#D6C29F]" aria-hidden="true" />
+                      From Library
+                    </button>
                   </div>
                 </div>
               )}
@@ -1275,6 +1601,8 @@ export function LessonStudioView({ me }: LessonStudioViewProps) {
           }
           onFlushSave={() => void performSave()}
         />
+          </div>
+        </div>
       </div>
 
       <ResourcePickerModal
@@ -1298,6 +1626,33 @@ export function LessonStudioView({ me }: LessonStudioViewProps) {
         canEdit={doc.can_edit}
         onClose={() => setHistoryOpen(false)}
         onRestoreVersion={handleRestoreVersion}
+        onPreviewSnapshot={handleOpenSnapshotPreview}
+      />
+
+      <ReusableLibraryDrawer
+        open={libraryOpen}
+        canEdit={doc.can_edit}
+        hasActiveSection={Boolean(activeSection)}
+        refreshToken={libraryRefreshToken}
+        onClose={() => setLibraryOpen(false)}
+        onInsertSection={handleInsertSectionFromLibrary}
+        onInsertBlock={handleInsertBlockFromLibrary}
+        onCreatedLessonFromTemplate={(created) => navigate(`/lessons/${created.lesson.id}`)}
+      />
+
+      <SaveToLibraryModal
+        target={saveLibraryTarget}
+        onClose={() => setSaveLibraryTarget(null)}
+        onSaved={() => setLibraryRefreshToken((n) => n + 1)}
+      />
+
+      <LessonPreviewModal
+        open={previewState.open}
+        snapshot={previewState.open ? previewState.snapshot : null}
+        resourceAvailability={previewState.open ? previewState.resourceAvailability : {}}
+        badgeLabel={previewState.open ? previewState.badgeLabel : undefined}
+        initialSectionId={previewState.open ? previewState.initialSectionId : null}
+        onClose={() => setPreviewState({ open: false })}
       />
     </div>
   );

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { Clock, CornerDownRight, History, Lock, RotateCcw, X } from "lucide-react";
+import { Clock, CornerDownRight, Eye, History, Lock, RotateCcw, X } from "lucide-react";
 import { toast } from "sonner";
 import { AuthApiError } from "@/lib/auth";
 import {
@@ -11,6 +11,7 @@ import {
   type LessonVersionSummary,
 } from "@/lib/lessons";
 import { BlockRenderer } from "@/components/studio/BlockRenderer";
+import { OverlayPortal } from "@/components/ui/OverlayPortal";
 
 interface VersionHistoryDrawerProps {
   open: boolean;
@@ -18,6 +19,7 @@ interface VersionHistoryDrawerProps {
   canEdit: boolean;
   onClose: () => void;
   onRestoreVersion: (versionNumber: number) => Promise<void>;
+  onPreviewSnapshot?: (detail: LessonVersionDetail) => void;
 }
 
 function formatDateTime(iso: string): string {
@@ -38,6 +40,7 @@ export function VersionHistoryDrawer({
   canEdit,
   onClose,
   onRestoreVersion,
+  onPreviewSnapshot,
 }: VersionHistoryDrawerProps) {
   const [versions, setVersions] = useState<LessonVersionSummary[]>([]);
   const [loadingList, setLoadingList] = useState(false);
@@ -116,11 +119,12 @@ export function VersionHistoryDrawer({
     : [];
 
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="version-history-title"
-      className="fixed inset-0 z-50 flex justify-end bg-[#101411]/75 backdrop-blur-xs"
+    <OverlayPortal>
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="version-history-title"
+        className="fixed inset-0 z-50 flex justify-end bg-[#101411]/75 backdrop-blur-xs"
       onClick={(e) => {
         if (e.target === e.currentTarget && !restoring) onClose();
       }}
@@ -219,16 +223,29 @@ export function VersionHistoryDrawer({
                     )}
                   </div>
 
-                  {canEdit && confirmRestoreNum !== detail.version.version_number && (
-                    <button
-                      type="button"
-                      onClick={() => setConfirmRestoreNum(detail.version.version_number)}
-                      className="inline-flex min-h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-xl border border-[#D6C29F]/40 bg-[#D6C29F]/12 px-3.5 py-1.5 text-xs font-semibold text-[#D6C29F] hover:bg-[#D6C29F]/22"
-                    >
-                      <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-                      Restore into Draft
-                    </button>
-                  )}
+                  <div className="flex shrink-0 flex-wrap items-center gap-2">
+                    {onPreviewSnapshot && (
+                      <button
+                        type="button"
+                        onClick={() => onPreviewSnapshot(detail)}
+                        className="inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-xl border border-[#8FAF94]/40 bg-[#8FAF94]/14 px-3 py-1.5 text-xs font-semibold text-[#8FAF94] hover:bg-[#8FAF94]/24"
+                      >
+                        <Eye className="h-3.5 w-3.5" aria-hidden="true" />
+                        Open in Preview
+                      </button>
+                    )}
+
+                    {canEdit && confirmRestoreNum !== detail.version.version_number && (
+                      <button
+                        type="button"
+                        onClick={() => setConfirmRestoreNum(detail.version.version_number)}
+                        className="inline-flex min-h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-xl border border-[#D6C29F]/40 bg-[#D6C29F]/12 px-3.5 py-1.5 text-xs font-semibold text-[#D6C29F] hover:bg-[#D6C29F]/22"
+                      >
+                        <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                        Restore into Draft
+                      </button>
+                    )}
+                  </div>
                 </div>
 
                 {/* Inline Restore Confirmation Banner (no window.confirm) */}
@@ -333,6 +350,7 @@ export function VersionHistoryDrawer({
           </section>
         </div>
       </div>
-    </div>
+      </div>
+    </OverlayPortal>
   );
 }

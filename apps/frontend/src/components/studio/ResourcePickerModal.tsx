@@ -2,6 +2,7 @@ import { type ChangeEvent, useCallback, useEffect, useRef, useState } from "reac
 import { FileImage, FileSpreadsheet, FileText, Search, UploadCloud, X } from "lucide-react";
 import { toast } from "sonner";
 import { AuthApiError } from "@/lib/auth";
+import { OverlayPortal } from "@/components/ui/OverlayPortal";
 import {
   ALLOWED_RESOURCE_ACCEPT,
   completeResourceUpload,
@@ -92,11 +93,12 @@ export function ResourcePickerModal({ open, onClose, onSelect }: ResourcePickerM
   };
 
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="resource-picker-title"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#101411]/78 p-4 backdrop-blur-sm"
+    <OverlayPortal>
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="resource-picker-title"
+        className="fixed inset-0 z-50 flex items-center justify-center bg-[#101411]/78 p-4 backdrop-blur-sm"
     >
       <div className="flex max-h-[82vh] w-full max-w-xl flex-col rounded-2xl border border-[#F3F0E8]/16 bg-[#181F1A] p-5">
         <div className="flex items-center justify-between gap-3">
@@ -211,6 +213,7 @@ export function ResourcePickerModal({ open, onClose, onSelect }: ResourcePickerM
           )}
         </div>
       </div>
-    </div>
+      </div>
+    </OverlayPortal>
   );
 }

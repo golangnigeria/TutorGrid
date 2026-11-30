@@ -36,7 +36,7 @@
 - [x] **Slice 4b — Rich STEM & Pedagogical Blocks (`OD-06` KaTeX) & Immutable Versioning / Restore:**
   - Expand typed block palette to **KaTeX math equations** (`OD-06` confirmed, `trust: false`), **syntax-highlighted code snippets** (`prism-react-renderer`), **structured tables**, **worked examples** (step-by-step with optional math), and **teacher-only prep notes** (strictly hidden from learner views).
   - Immutable `lesson_versions` publishing (`v1`, `v2`, ...) with optional release notes, DB-enforced immutability (`SELECT, INSERT` only + trigger), Version History drawer (inspect any snapshot read-only), **Restore-to-Draft**, and graceful `Resource Unavailable` status if an attached Resource Library file was later deleted.
-- [ ] **Slice 4c — Templates, Reusable Libraries & Interactive Multi-Mode Preview:**
+- [x] **Slice 4c — Templates, Reusable Libraries & Interactive Multi-Mode Preview:**
   - Curated Pre-K–12 starter templates (*Blank Studio*, *5E Science Inquiry*, *Guided Math Workshop*, *Early Reading & Phonics*, *STEM Coding Lab*), **Save-as-Template**, and **Personal + opt-in Workspace-shared** reusable templates, sections, and blocks library (always deep-copied on insert so originals are never mutated).
   - Full Interactive Preview Mode: **Teacher View** vs. **Learner View** (strips teacher-only notes & prep metadata), **Document Mode** vs. keyboard-navigable **Slide Deck Mode**, **Pre-K–12 density rendering**, and **Desktop / Tablet / Mobile** viewport preview frames.
 

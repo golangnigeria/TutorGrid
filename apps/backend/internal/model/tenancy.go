@@ -29,36 +29,39 @@ func (r Role) Valid() bool {
 type Permission string
 
 const (
-	PermissionTenantReadMembers  Permission = "tenant:members:read"
-	PermissionTenantInviteMember Permission = "tenant:members:invite"
-	PermissionTenantRevokeInvite Permission = "tenant:invitations:revoke"
-	PermissionResourceRead       Permission = "resource:read"
-	PermissionResourceWrite      Permission = "resource:write"
-	PermissionLessonAuthor       Permission = "lesson:author"
-	PermissionClassroomHost      Permission = "classroom:host"
-	PermissionClassroomJoin      Permission = "classroom:join"
+	PermissionTenantReadMembers    Permission = "tenant:members:read"
+	PermissionTenantInviteMember   Permission = "tenant:members:invite"
+	PermissionTenantRevokeInvite   Permission = "tenant:invitations:revoke"
+	PermissionTenantManageSettings Permission = "tenant:settings:manage"
+	PermissionResourceRead         Permission = "resource:read"
+	PermissionResourceWrite        Permission = "resource:write"
+	PermissionLessonAuthor         Permission = "lesson:author"
+	PermissionClassroomHost        Permission = "classroom:host"
+	PermissionClassroomJoin        Permission = "classroom:join"
 )
 
 var rolePermissions = map[Role]map[Permission]bool{
 	RolePlatformAdmin: {
-		PermissionTenantReadMembers:  true,
-		PermissionTenantInviteMember: true,
-		PermissionTenantRevokeInvite: true,
-		PermissionResourceRead:       true,
-		PermissionResourceWrite:      true,
-		PermissionLessonAuthor:       true,
-		PermissionClassroomHost:      true,
-		PermissionClassroomJoin:      true,
+		PermissionTenantReadMembers:    true,
+		PermissionTenantInviteMember:   true,
+		PermissionTenantRevokeInvite:   true,
+		PermissionTenantManageSettings: true,
+		PermissionResourceRead:         true,
+		PermissionResourceWrite:        true,
+		PermissionLessonAuthor:         true,
+		PermissionClassroomHost:        true,
+		PermissionClassroomJoin:        true,
 	},
 	RoleOrgAdmin: {
-		PermissionTenantReadMembers:  true,
-		PermissionTenantInviteMember: true,
-		PermissionTenantRevokeInvite: true,
-		PermissionResourceRead:       true,
-		PermissionResourceWrite:      true,
-		PermissionLessonAuthor:       true,
-		PermissionClassroomHost:      true,
-		PermissionClassroomJoin:      true,
+		PermissionTenantReadMembers:    true,
+		PermissionTenantInviteMember:   true,
+		PermissionTenantRevokeInvite:   true,
+		PermissionTenantManageSettings: true,
+		PermissionResourceRead:         true,
+		PermissionResourceWrite:        true,
+		PermissionLessonAuthor:         true,
+		PermissionClassroomHost:        true,
+		PermissionClassroomJoin:        true,
 	},
 	RoleTeacher: {
 		PermissionTenantReadMembers: true,

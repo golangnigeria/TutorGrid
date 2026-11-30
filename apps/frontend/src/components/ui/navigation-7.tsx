@@ -26,11 +26,11 @@ export function Navigation7() {
   const [isOpen, setIsOpen] = useState(false);
 
   return (
-    <header className="pointer-events-none fixed inset-x-0 top-0 z-40 w-full pt-4">
-      <div className="mx-auto flex max-w-5xl items-center justify-center px-4 sm:px-6">
+    <header className="relative z-30 w-full shrink-0 bg-transparent">
+      <div className="mx-auto flex max-w-5xl items-center justify-center px-4 py-3 sm:px-6">
         <Popover open={isOpen} onOpenChange={setIsOpen}>
           <PopoverAnchor asChild>
-            <div className="pointer-events-auto flex h-14 w-full items-center justify-between gap-3 rounded-full border border-[#F3F0E8]/14 bg-[#181F1A]/86 pr-3 pl-3 backdrop-blur-md">
+            <div className="flex h-12 w-full items-center justify-between gap-3 rounded-full border border-[#F3F0E8]/14 bg-[#181F1A]/86 pr-3 pl-3 backdrop-blur-md">
               <div className="flex items-center gap-2.5">
                 <PopoverTrigger asChild>
                   <Button

@@ -99,6 +99,20 @@ export function fetchMe(): Promise<MeResponse> {
   return requestJSON<MeResponse>("/api/v1/me");
 }
 
+export function updateMyDisplayName(displayName: string): Promise<{ user: AuthUser }> {
+  return requestJSON<{ user: AuthUser }>("/api/v1/me", {
+    method: "PATCH",
+    body: JSON.stringify({ display_name: displayName }),
+  });
+}
+
+export function updateCurrentTenantName(name: string): Promise<{ membership: Membership }> {
+  return requestJSON<{ membership: Membership }>("/api/v1/tenants/current", {
+    method: "PATCH",
+    body: JSON.stringify({ name }),
+  });
+}
+
 export async function startOAuthSignIn(
   provider: "google" | "github",
   redirectPath = "/dashboard",

@@ -16,6 +16,7 @@ interface ResourceAttachmentBlockCardProps {
   payload: ResourceAttachmentPayload;
   availability?: ResourceRefInfo;
   editable: boolean;
+  audience?: "teacher" | "learner";
   onChange: (next: ResourceAttachmentPayload) => void;
   onReplaceFile: () => void;
 }
@@ -41,6 +42,7 @@ export function ResourceAttachmentBlockCard({
   payload,
   availability,
   editable,
+  audience = "teacher",
   onChange,
   onReplaceFile,
 }: ResourceAttachmentBlockCardProps) {
@@ -123,34 +125,48 @@ export function ResourceAttachmentBlockCard({
         </div>
       </div>
 
-      <div className="mt-3 grid gap-2.5 sm:grid-cols-2">
-        <div>
-          <label className="block text-[11px] font-medium text-[#A6B0A8]">
-            Learner Caption (optional)
-          </label>
-          <input
-            type="text"
-            disabled={!editable}
-            value={payload.caption}
-            onChange={(e) => onChange({ ...payload, caption: e.target.value })}
-            placeholder="e.g., Reference diagram for activity 2"
-            className="mt-1 w-full rounded-lg border border-[#F3F0E8]/12 bg-[#181F1A]/90 px-2.5 py-1.5 text-xs text-[#F3F0E8] placeholder:text-[#6E7A70] focus-visible:border-[#8FAF94] focus-visible:outline-none disabled:opacity-70"
-          />
+      {editable ? (
+        <div className="mt-3 grid gap-2.5 sm:grid-cols-2">
+          <div>
+            <label className="block text-[11px] font-medium text-[#A6B0A8]">
+              Learner Caption (optional)
+            </label>
+            <input
+              type="text"
+              value={payload.caption}
+              onChange={(e) => onChange({ ...payload, caption: e.target.value })}
+              placeholder="e.g., Reference diagram for activity 2"
+              className="mt-1 w-full rounded-lg border border-[#F3F0E8]/12 bg-[#181F1A]/90 px-2.5 py-1.5 text-xs text-[#F3F0E8] placeholder:text-[#6E7A70] focus-visible:border-[#8FAF94] focus-visible:outline-none"
+            />
+          </div>
+          <div>
+            <label className="block text-[11px] font-medium text-[#D6C29F]">
+              Teacher Presentation Cue (optional)
+            </label>
+            <input
+              type="text"
+              value={payload.presentation_cue}
+              onChange={(e) => onChange({ ...payload, presentation_cue: e.target.value })}
+              placeholder="e.g., Open page 3 during demonstration"
+              className="mt-1 w-full rounded-lg border border-[#D6C29F]/22 bg-[#181F1A]/90 px-2.5 py-1.5 text-xs text-[#F3F0E8] placeholder:text-[#6E7A70] focus-visible:border-[#D6C29F] focus-visible:outline-none"
+            />
+          </div>
         </div>
-        <div>
-          <label className="block text-[11px] font-medium text-[#D6C29F]">
-            Teacher Presentation Cue (optional)
-          </label>
-          <input
-            type="text"
-            disabled={!editable}
-            value={payload.presentation_cue}
-            onChange={(e) => onChange({ ...payload, presentation_cue: e.target.value })}
-            placeholder="e.g., Open page 3 during demonstration"
-            className="mt-1 w-full rounded-lg border border-[#D6C29F]/22 bg-[#181F1A]/90 px-2.5 py-1.5 text-xs text-[#F3F0E8] placeholder:text-[#6E7A70] focus-visible:border-[#D6C29F] focus-visible:outline-none disabled:opacity-70"
-          />
-        </div>
-      </div>
+      ) : (
+        (payload.caption.trim() ||
+          (audience !== "learner" && payload.presentation_cue.trim())) && (
+          <div className="mt-3 space-y-1.5 border-t border-[#F3F0E8]/8 pt-2.5 text-xs">
+            {payload.caption.trim() && (
+              <p className="text-[#E3E1D8]">{payload.caption}</p>
+            )}
+            {audience !== "learner" && payload.presentation_cue.trim() && (
+              <p className="rounded-lg border border-[#D6C29F]/25 bg-[#D6C29F]/10 px-2.5 py-1.5 text-[11px] text-[#D6C29F]">
+                <span className="font-semibold">Teacher Cue:</span> {payload.presentation_cue}
+              </p>
+            )}
+          </div>
+        )
+      )}
     </div>
   );
 }

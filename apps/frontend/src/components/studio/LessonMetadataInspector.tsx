@@ -16,6 +16,7 @@ import {
   X,
 } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
+import { OverlayPortal } from "@/components/ui/OverlayPortal";
 import {
   DENSITY_MODE_OPTIONS,
   densityModeLabel,
@@ -1086,26 +1087,28 @@ export function LessonMetadataInspector({
       {/* Desktop Docked Right Column (xl+) */}
       <aside
         aria-label="Lesson metadata inspector"
-        className="hidden xl:sticky xl:top-24 xl:block xl:max-h-[calc(100vh-7.5rem)]"
+        className="hidden xl:block xl:h-full xl:min-h-0"
       >
         {inspectorBody}
       </aside>
 
-      {/* Tablet / Mobile Slide-Over Sheet (<xl) */}
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-label="Lesson metadata inspector"
-        className="fixed inset-0 z-50 flex justify-end bg-[#101411]/72 p-3 backdrop-blur-xs xl:hidden"
-        onClick={(e) => {
-          if (e.target === e.currentTarget) {
-            if (editingCard) onFlushSave();
-            onClose();
-          }
-        }}
-      >
-        <div className="h-full w-full max-w-sm">{inspectorBody}</div>
-      </div>
+      {/* Tablet / Mobile Slide-Over Sheet (<xl) — portaled to document.body */}
+      <OverlayPortal>
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Lesson metadata inspector"
+          className="fixed inset-0 z-50 flex justify-end bg-[#101411]/72 p-3 backdrop-blur-xs xl:hidden"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) {
+              if (editingCard) onFlushSave();
+              onClose();
+            }
+          }}
+        >
+          <div className="h-full w-full max-w-sm">{inspectorBody}</div>
+        </div>
+      </OverlayPortal>
     </>
   );
 }
