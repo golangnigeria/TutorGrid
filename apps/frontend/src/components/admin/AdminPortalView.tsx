@@ -302,18 +302,18 @@ export function AdminPortalView({ me }: AdminPortalViewProps) {
       <motion.section
         initial={{ opacity: 0, y: 8 }}
         animate={{ opacity: 1, y: 0 }}
-        className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#D6C29F]/28 bg-[#181F1A]/88 p-5 backdrop-blur-md sm:p-6"
+        className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-ochre/28 bg-card p-5 backdrop-blur-md sm:p-6"
       >
         <div>
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-[#D6C29F]/35 bg-[#D6C29F]/12 px-2.5 py-0.5 text-[11px] font-semibold text-[#D6C29F]">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-ochre/35 bg-ochre/12 px-2.5 py-0.5 text-[11px] font-semibold text-ochre">
             <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
             Platform Operator Console · Audited
           </span>
-          <h1 className="mt-2 font-display text-2xl font-semibold tracking-tight text-[#F3F0E8] sm:text-3xl">
+          <h1 className="mt-2 font-display text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
             TutorGrid Admin Portal
           </h1>
-          <p className="mt-1 text-xs text-[#A6B0A8]">
-            Signed in as <strong className="text-[#F3F0E8]">{me.user.email}</strong>. All cross-tenant
+          <p className="mt-1 text-xs text-muted-foreground">
+            Signed in as <strong className="text-foreground">{me.user.email}</strong>. All cross-tenant
             reads and mutations run under DB-verified platform operator RLS and immutable audit logging.
           </p>
         </div>
@@ -321,7 +321,7 @@ export function AdminPortalView({ me }: AdminPortalViewProps) {
           type="button"
           disabled={loading}
           onClick={() => void loadActiveTab()}
-          className="inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-xl border border-[#F3F0E8]/18 bg-[#222B24] px-3.5 py-2 text-xs font-medium text-[#F3F0E8] transition-colors hover:border-[#D6C29F]/45 disabled:opacity-50"
+          className="inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-xl border border-border bg-secondary px-3.5 py-2 text-xs font-medium text-foreground transition-colors hover:border-ochre/45 disabled:opacity-50"
         >
           <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} aria-hidden="true" />
           Refresh
@@ -329,7 +329,7 @@ export function AdminPortalView({ me }: AdminPortalViewProps) {
       </motion.section>
 
       {/* Tab Navigation */}
-      <div className="flex flex-wrap gap-1.5 rounded-2xl border border-[#F3F0E8]/12 bg-[#181F1A]/82 p-1.5 backdrop-blur-md">
+      <div className="flex flex-wrap gap-1.5 rounded-2xl border border-border bg-card p-1.5 backdrop-blur-md">
         {TABS.map((t) => {
           const Icon = t.icon;
           const active = tab === t.id;
@@ -340,11 +340,11 @@ export function AdminPortalView({ me }: AdminPortalViewProps) {
               onClick={() => setTab(t.id)}
               className={`inline-flex cursor-pointer items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-medium transition-colors ${
                 active
-                  ? "border border-[#8FAF94]/40 bg-[#8FAF94]/16 text-[#F3F0E8]"
-                  : "border border-transparent text-[#A6B0A8] hover:bg-[#222B24] hover:text-[#F3F0E8]"
+                  ? "border border-primary/40 bg-primary/16 text-foreground"
+                  : "border border-transparent text-muted-foreground hover:bg-secondary hover:text-foreground"
               }`}
             >
-              <Icon className={`h-3.5 w-3.5 ${active ? "text-[#8FAF94]" : ""}`} aria-hidden="true" />
+              <Icon className={`h-3.5 w-3.5 ${active ? "text-primary" : ""}`} aria-hidden="true" />
               {t.label}
             </button>
           );
@@ -400,31 +400,31 @@ export function AdminPortalView({ me }: AdminPortalViewProps) {
               ].map((stat) => (
                 <div
                   key={stat.label}
-                  className="rounded-2xl border border-[#F3F0E8]/12 bg-[#181F1A]/84 p-4 backdrop-blur-md"
+                  className="rounded-2xl border border-border bg-card p-4 backdrop-blur-md"
                 >
-                  <p className="text-[11px] font-semibold tracking-wider text-[#A6B0A8] uppercase">
+                  <p className="text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
                     {stat.label}
                   </p>
-                  <p className="mt-1.5 font-display text-2xl font-semibold text-[#F3F0E8]">
+                  <p className="mt-1.5 font-display text-2xl font-semibold text-foreground">
                     {stat.value}
                   </p>
-                  <p className="mt-1 text-[11px] text-[#7E8A80]">{stat.sub}</p>
+                  <p className="mt-1 text-[11px] text-muted-foreground">{stat.sub}</p>
                 </div>
               ))}
             </div>
           )}
 
           {health && (
-            <section className="rounded-2xl border border-[#F3F0E8]/12 bg-[#181F1A]/84 p-5 backdrop-blur-md">
+            <section className="rounded-2xl border border-border bg-card p-5 backdrop-blur-md">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <h2 className="font-display text-lg font-semibold text-[#F3F0E8]">
+                <h2 className="font-display text-lg font-semibold text-foreground">
                   Live Infrastructure &amp; Integration Health
                 </h2>
                 <span
                   className={`rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${
                     health.status === "healthy"
-                      ? "border-[#8FAF94]/40 bg-[#8FAF94]/14 text-[#8FAF94]"
-                      : "border-[#D97373]/40 bg-[#D97373]/14 text-[#F4C2C2]"
+                      ? "border-primary/40 bg-primary/14 text-primary"
+                      : "border-destructive/40 bg-destructive/14 text-destructive"
                   }`}
                 >
                   {health.status} · {health.environment}
@@ -434,10 +434,10 @@ export function AdminPortalView({ me }: AdminPortalViewProps) {
                 {Object.entries(health.checks).map(([key, details]) => (
                   <div
                     key={key}
-                    className="rounded-xl border border-[#F3F0E8]/10 bg-[#101411]/70 p-3.5"
+                    className="rounded-xl border border-border bg-background p-3.5"
                   >
-                    <p className="font-mono text-xs font-semibold text-[#D6C29F]">{key}</p>
-                    <pre className="mt-1.5 overflow-x-auto text-[11px] text-[#A6B0A8]">
+                    <p className="font-mono text-xs font-semibold text-ochre">{key}</p>
+                    <pre className="mt-1.5 overflow-x-auto text-[11px] text-muted-foreground">
                       {JSON.stringify(details, null, 2)}
                     </pre>
                   </div>
@@ -450,21 +450,21 @@ export function AdminPortalView({ me }: AdminPortalViewProps) {
 
       {/* TAB 2: Workspaces, Plans & Credits */}
       {tab === "workspaces" && (
-        <section className="space-y-4 rounded-2xl border border-[#F3F0E8]/12 bg-[#181F1A]/84 p-5 backdrop-blur-md">
+        <section className="space-y-4 rounded-2xl border border-border bg-card p-5 backdrop-blur-md">
           <div className="flex flex-wrap items-center gap-2.5">
             <div className="relative flex-1 min-w-[200px]">
-              <Search className="pointer-events-none absolute top-2.5 left-3 h-4 w-4 text-[#7E8A80]" />
+              <Search className="pointer-events-none absolute top-2.5 left-3 h-4 w-4 text-muted-foreground" />
               <input
                 value={tenantSearch}
                 onChange={(e) => setTenantSearch(e.target.value)}
                 placeholder="Search workspace name or slug..."
-                className="h-9 w-full rounded-xl border border-[#F3F0E8]/14 bg-[#101411]/80 pr-3 pl-9 text-xs text-[#F3F0E8] focus:border-[#8FAF94] focus:outline-none"
+                className="h-9 w-full rounded-xl border border-border bg-background pr-3 pl-9 text-xs text-foreground focus:border-primary focus:outline-none"
               />
             </div>
             <select
               value={tenantStatusFilter}
               onChange={(e) => setTenantStatusFilter(e.target.value)}
-              className="h-9 rounded-xl border border-[#F3F0E8]/14 bg-[#101411]/80 px-3 text-xs text-[#F3F0E8]"
+              className="h-9 rounded-xl border border-border bg-background px-3 text-xs text-foreground"
             >
               <option value="">All statuses</option>
               <option value="active">Active</option>
@@ -473,7 +473,7 @@ export function AdminPortalView({ me }: AdminPortalViewProps) {
             <select
               value={tenantPlanFilter}
               onChange={(e) => setTenantPlanFilter(e.target.value)}
-              className="h-9 rounded-xl border border-[#F3F0E8]/14 bg-[#101411]/80 px-3 text-xs text-[#F3F0E8]"
+              className="h-9 rounded-xl border border-border bg-background px-3 text-xs text-foreground"
             >
               <option value="">All plans</option>
               <option value="free">Free</option>
@@ -485,33 +485,33 @@ export function AdminPortalView({ me }: AdminPortalViewProps) {
 
           <div className="space-y-2.5">
             {tenants.length === 0 ? (
-              <p className="py-6 text-center text-xs text-[#7E8A80]">No workspaces match filters.</p>
+              <p className="py-6 text-center text-xs text-muted-foreground">No workspaces match filters.</p>
             ) : (
               tenants.map((t) => (
                 <div
                   key={t.id}
-                  className="flex flex-col justify-between gap-3 rounded-xl border border-[#F3F0E8]/10 bg-[#101411]/70 p-4 lg:flex-row lg:items-center"
+                  className="flex flex-col justify-between gap-3 rounded-xl border border-border bg-background p-4 lg:flex-row lg:items-center"
                 >
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="font-semibold text-[#F3F0E8]">{t.name}</span>
-                      <span className="font-mono text-[11px] text-[#7E8A80]">/{t.slug}</span>
+                      <span className="font-semibold text-foreground">{t.name}</span>
+                      <span className="font-mono text-[11px] text-muted-foreground">/{t.slug}</span>
                       <span
                         className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${
                           t.status === "suspended"
-                            ? "border border-[#D97373]/40 bg-[#D97373]/15 text-[#F4C2C2]"
-                            : "border border-[#8FAF94]/35 bg-[#8FAF94]/12 text-[#8FAF94]"
+                            ? "border border-destructive/40 bg-destructive/15 text-destructive"
+                            : "border border-primary/35 bg-primary/12 text-primary"
                         }`}
                       >
                         {t.status}
                       </span>
-                      <span className="rounded-full border border-[#D6C29F]/30 bg-[#D6C29F]/10 px-2 py-0.5 text-[10px] font-semibold text-[#D6C29F]">
+                      <span className="rounded-full border border-ochre/30 bg-ochre/10 px-2 py-0.5 text-[10px] font-semibold text-ochre">
                         {t.plan_tier.replace(/_/g, " ")}
                       </span>
                     </div>
-                    <p className="mt-1 text-[11px] text-[#A6B0A8]">
+                    <p className="mt-1 text-[11px] text-muted-foreground">
                       Credits:{" "}
-                      <strong className="text-[#F3F0E8]">
+                      <strong className="text-foreground">
                         {formatMinutesAsHours(t.live_credit_minutes_balance)} (
                         {t.live_credit_minutes_balance}m)
                       </strong>{" "}
@@ -519,7 +519,7 @@ export function AdminPortalView({ me }: AdminPortalViewProps) {
                       boards · {t.activity_count} activities · {formatBytes(t.storage_bytes)}
                     </p>
                     {t.suspended_reason && (
-                      <p className="mt-1 text-[11px] text-[#F4C2C2]">
+                      <p className="mt-1 text-[11px] text-destructive">
                         Suspended reason: {t.suspended_reason}
                       </p>
                     )}
@@ -533,14 +533,14 @@ export function AdminPortalView({ me }: AdminPortalViewProps) {
                         setPlanDraft(t.plan_tier);
                         setPlanReason("");
                       }}
-                      className="cursor-pointer rounded-lg border border-[#F3F0E8]/16 bg-[#222B24] px-3 py-1.5 text-xs font-medium text-[#F3F0E8] hover:border-[#D6C29F]/45"
+                      className="cursor-pointer rounded-lg border border-border bg-secondary px-3 py-1.5 text-xs font-medium text-foreground hover:border-ochre/45"
                     >
                       Plan
                     </button>
                     <button
                       type="button"
                       onClick={() => void openCreditsModal(t)}
-                      className="inline-flex cursor-pointer items-center gap-1 rounded-lg bg-[#8FAF94] px-3 py-1.5 text-xs font-semibold text-[#101411] hover:bg-[#A3C2A8]"
+                      className="inline-flex cursor-pointer items-center gap-1 rounded-lg bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground hover:bg-primary/90"
                     >
                       <Clock className="h-3.5 w-3.5" aria-hidden="true" />
                       Credits
@@ -553,8 +553,8 @@ export function AdminPortalView({ me }: AdminPortalViewProps) {
                       }}
                       className={`inline-flex cursor-pointer items-center gap-1 rounded-lg border px-3 py-1.5 text-xs font-medium ${
                         t.status === "active"
-                          ? "border-[#D97373]/40 bg-[#D97373]/12 text-[#F4C2C2] hover:bg-[#D97373]/22"
-                          : "border-[#8FAF94]/40 bg-[#8FAF94]/14 text-[#8FAF94] hover:bg-[#8FAF94]/22"
+                          ? "border-destructive/40 bg-destructive/12 text-destructive hover:bg-destructive/22"
+                          : "border-primary/40 bg-primary/14 text-primary hover:bg-primary/22"
                       }`}
                     >
                       <Ban className="h-3.5 w-3.5" aria-hidden="true" />
@@ -570,29 +570,29 @@ export function AdminPortalView({ me }: AdminPortalViewProps) {
 
       {/* TAB 3: Users */}
       {tab === "users" && (
-        <section className="space-y-4 rounded-2xl border border-[#F3F0E8]/12 bg-[#181F1A]/84 p-5 backdrop-blur-md">
+        <section className="space-y-4 rounded-2xl border border-border bg-card p-5 backdrop-blur-md">
           <div className="flex flex-wrap items-center gap-3">
             <div className="relative flex-1 min-w-[200px]">
-              <Search className="pointer-events-none absolute top-2.5 left-3 h-4 w-4 text-[#7E8A80]" />
+              <Search className="pointer-events-none absolute top-2.5 left-3 h-4 w-4 text-muted-foreground" />
               <input
                 value={userSearch}
                 onChange={(e) => setUserSearch(e.target.value)}
                 placeholder="Search user email or name..."
-                className="h-9 w-full rounded-xl border border-[#F3F0E8]/14 bg-[#101411]/80 pr-3 pl-9 text-xs text-[#F3F0E8] focus:border-[#8FAF94] focus:outline-none"
+                className="h-9 w-full rounded-xl border border-border bg-background pr-3 pl-9 text-xs text-foreground focus:border-primary focus:outline-none"
               />
             </div>
-            <label className="inline-flex cursor-pointer items-center gap-2 text-xs text-[#E3E1D8]">
+            <label className="inline-flex cursor-pointer items-center gap-2 text-xs text-foreground/90">
               <input
                 type="checkbox"
                 checked={onlyAdmins}
                 onChange={(e) => setOnlyAdmins(e.target.checked)}
-                className="accent-[#8FAF94]"
+                className="accent-primary"
               />
               Platform Admins only
             </label>
           </div>
 
-          <div className="divide-y divide-[#F3F0E8]/10 rounded-xl border border-[#F3F0E8]/10 bg-[#101411]/70">
+          <div className="divide-y divide-border rounded-xl border border-border bg-background">
             {users.map((u) => {
               const isSelf = u.id === me.user.id;
               return (
@@ -602,17 +602,17 @@ export function AdminPortalView({ me }: AdminPortalViewProps) {
                 >
                   <div>
                     <div className="flex items-center gap-2">
-                      <span className="text-sm font-medium text-[#F3F0E8]">{u.display_name}</span>
+                      <span className="text-sm font-medium text-foreground">{u.display_name}</span>
                       {u.is_platform_admin && (
-                        <span className="rounded-full border border-[#D6C29F]/40 bg-[#D6C29F]/14 px-2 py-0.5 text-[10px] font-semibold text-[#D6C29F]">
+                        <span className="rounded-full border border-ochre/40 bg-ochre/14 px-2 py-0.5 text-[10px] font-semibold text-ochre">
                           Platform Admin
                         </span>
                       )}
                       {isSelf && (
-                        <span className="text-[10px] text-[#7E8A80]">(You)</span>
+                        <span className="text-[10px] text-muted-foreground">(You)</span>
                       )}
                     </div>
-                    <p className="text-xs text-[#A6B0A8]">
+                    <p className="text-xs text-muted-foreground">
                       {u.email} · {u.workspace_count} workspace(s) · Joined{" "}
                       {new Date(u.created_at).toLocaleDateString()}
                     </p>
@@ -625,7 +625,7 @@ export function AdminPortalView({ me }: AdminPortalViewProps) {
                       setUserAdminModal(u);
                       setUserAdminReason("");
                     }}
-                    className="cursor-pointer rounded-lg border border-[#F3F0E8]/16 bg-[#222B24] px-3 py-1.5 text-xs font-medium text-[#F3F0E8] hover:border-[#D6C29F]/45 disabled:cursor-not-allowed disabled:opacity-40"
+                    className="cursor-pointer rounded-lg border border-border bg-secondary px-3 py-1.5 text-xs font-medium text-foreground hover:border-ochre/45 disabled:cursor-not-allowed disabled:opacity-40"
                   >
                     {u.is_platform_admin ? "Revoke Admin" : "Grant Admin"}
                   </button>
@@ -638,15 +638,15 @@ export function AdminPortalView({ me }: AdminPortalViewProps) {
 
       {/* TAB 4: Security & Malware Queue */}
       {tab === "security" && (
-        <section className="space-y-4 rounded-2xl border border-[#F3F0E8]/12 bg-[#181F1A]/84 p-5 backdrop-blur-md">
+        <section className="space-y-4 rounded-2xl border border-border bg-card p-5 backdrop-blur-md">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-sm font-semibold text-[#F3F0E8]">
+            <h2 className="text-sm font-semibold text-foreground">
               Backblaze B2 Malware Moderation Queue
             </h2>
             <select
               value={scanFilter}
               onChange={(e) => setScanFilter(e.target.value)}
-              className="h-9 rounded-xl border border-[#F3F0E8]/14 bg-[#101411]/80 px-3 text-xs text-[#F3F0E8]"
+              className="h-9 rounded-xl border border-border bg-background px-3 text-xs text-foreground"
             >
               <option value="">Flagged / Pending / Skipped</option>
               <option value="infected">Infected Only</option>
@@ -657,9 +657,9 @@ export function AdminPortalView({ me }: AdminPortalViewProps) {
           </div>
 
           {resources.length === 0 ? (
-            <div className="flex flex-col items-center gap-2 rounded-xl border border-[#8FAF94]/25 bg-[#101411]/60 py-8 text-center">
-              <CheckCircle2 className="h-5 w-5 text-[#8FAF94]" />
-              <p className="text-xs text-[#A6B0A8]">
+            <div className="flex flex-col items-center gap-2 rounded-xl border border-primary/25 bg-background py-8 text-center">
+              <CheckCircle2 className="h-5 w-5 text-primary" />
+              <p className="text-xs text-muted-foreground">
                 No flagged or pending files in the security queue.
               </p>
             </div>
@@ -668,26 +668,26 @@ export function AdminPortalView({ me }: AdminPortalViewProps) {
               {resources.map((r) => (
                 <div
                   key={r.id}
-                  className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#F3F0E8]/10 bg-[#101411]/70 px-4 py-3"
+                  className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-background px-4 py-3"
                 >
                   <div className="min-w-0">
                     <div className="flex items-center gap-2">
-                      <span className="truncate text-xs font-semibold text-[#F3F0E8]">
+                      <span className="truncate text-xs font-semibold text-foreground">
                         {r.file_name}
                       </span>
                       <span
                         className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${
                           r.scan_status === "infected"
-                            ? "border border-[#D97373]/45 bg-[#D97373]/18 text-[#F4C2C2]"
+                            ? "border border-destructive/45 bg-destructive/18 text-destructive"
                             : r.scan_status === "clean"
-                              ? "border border-[#8FAF94]/35 bg-[#8FAF94]/12 text-[#8FAF94]"
-                              : "border border-[#D6C29F]/35 bg-[#D6C29F]/12 text-[#D6C29F]"
+                              ? "border border-primary/35 bg-primary/12 text-primary"
+                              : "border border-ochre/35 bg-ochre/12 text-ochre"
                         }`}
                       >
                         {r.scan_status}
                       </span>
                     </div>
-                    <p className="mt-0.5 text-[11px] text-[#A6B0A8]">
+                    <p className="mt-0.5 text-[11px] text-muted-foreground">
                       Workspace: {r.tenant_name} (/{r.tenant_slug}) · {formatBytes(r.size_bytes)} ·
                       Uploaded by {r.uploaded_by_email}
                     </p>
@@ -696,7 +696,7 @@ export function AdminPortalView({ me }: AdminPortalViewProps) {
                   <button
                     type="button"
                     onClick={() => void handleRescan(r.id)}
-                    className="cursor-pointer rounded-lg border border-[#8FAF94]/40 bg-[#8FAF94]/14 px-3 py-1.5 text-xs font-semibold text-[#8FAF94] hover:bg-[#8FAF94]/22"
+                    className="cursor-pointer rounded-lg border border-primary/40 bg-primary/14 px-3 py-1.5 text-xs font-semibold text-primary hover:bg-primary/22"
                   >
                     Rescan Now
                   </button>
@@ -709,15 +709,15 @@ export function AdminPortalView({ me }: AdminPortalViewProps) {
 
       {/* TAB 5: Contact & Founding Pilot Inbox */}
       {tab === "inquiries" && (
-        <section className="space-y-4 rounded-2xl border border-[#F3F0E8]/12 bg-[#181F1A]/84 p-5 backdrop-blur-md">
+        <section className="space-y-4 rounded-2xl border border-border bg-card p-5 backdrop-blur-md">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-sm font-semibold text-[#F3F0E8]">
+            <h2 className="text-sm font-semibold text-foreground">
               Public Contact &amp; Founding Pilot Inbox
             </h2>
             <select
               value={inquiryFilter}
               onChange={(e) => setInquiryFilter(e.target.value)}
-              className="h-9 rounded-xl border border-[#F3F0E8]/14 bg-[#101411]/80 px-3 text-xs text-[#F3F0E8]"
+              className="h-9 rounded-xl border border-border bg-background px-3 text-xs text-foreground"
             >
               <option value="">All statuses</option>
               <option value="new">New</option>
@@ -728,7 +728,7 @@ export function AdminPortalView({ me }: AdminPortalViewProps) {
           </div>
 
           {inquiries.length === 0 ? (
-            <p className="py-8 text-center text-xs text-[#7E8A80]">
+            <p className="py-8 text-center text-xs text-muted-foreground">
               No inquiries in this view yet.
             </p>
           ) : (
@@ -736,20 +736,20 @@ export function AdminPortalView({ me }: AdminPortalViewProps) {
               {inquiries.map((inq) => (
                 <div
                   key={inq.id}
-                  className="rounded-xl border border-[#F3F0E8]/10 bg-[#101411]/70 p-4"
+                  className="rounded-xl border border-border bg-background p-4"
                 >
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <div>
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="rounded-full border border-[#D6C29F]/35 bg-[#D6C29F]/12 px-2 py-0.5 text-[10px] font-semibold text-[#D6C29F]">
+                        <span className="rounded-full border border-ochre/35 bg-ochre/12 px-2 py-0.5 text-[10px] font-semibold text-ochre">
                           {inq.inquiry_type.replace(/_/g, " ")}
                         </span>
-                        <span className="rounded-full border border-[#8FAF94]/35 bg-[#8FAF94]/12 px-2 py-0.5 text-[10px] font-semibold text-[#8FAF94]">
+                        <span className="rounded-full border border-primary/35 bg-primary/12 px-2 py-0.5 text-[10px] font-semibold text-primary">
                           {inq.status}
                         </span>
-                        <span className="text-xs font-semibold text-[#F3F0E8]">{inq.subject}</span>
+                        <span className="text-xs font-semibold text-foreground">{inq.subject}</span>
                       </div>
-                      <p className="mt-1 text-[11px] text-[#A6B0A8]">
+                      <p className="mt-1 text-[11px] text-muted-foreground">
                         {inq.name} ({inq.email})
                         {inq.organization ? ` · ${inq.organization}` : ""}
                         {inq.role_title ? ` (${inq.role_title})` : ""} ·{" "}
@@ -763,16 +763,16 @@ export function AdminPortalView({ me }: AdminPortalViewProps) {
                         setInqStatusDraft(inq.status);
                         setInqNotesDraft(inq.admin_notes);
                       }}
-                      className="cursor-pointer rounded-lg border border-[#F3F0E8]/16 bg-[#222B24] px-3 py-1.5 text-xs font-medium text-[#F3F0E8] hover:border-[#D6C29F]/45"
+                      className="cursor-pointer rounded-lg border border-border bg-secondary px-3 py-1.5 text-xs font-medium text-foreground hover:border-ochre/45"
                     >
                       Triage / Notes
                     </button>
                   </div>
-                  <p className="mt-2.5 whitespace-pre-wrap text-xs leading-relaxed text-[#E3E1D8]">
+                  <p className="mt-2.5 whitespace-pre-wrap text-xs leading-relaxed text-foreground/90">
                     {inq.message}
                   </p>
                   {inq.admin_notes && (
-                    <p className="mt-2 rounded-lg border border-[#F3F0E8]/10 bg-[#181F1A]/80 px-3 py-2 text-[11px] text-[#D6C29F]">
+                    <p className="mt-2 rounded-lg border border-border bg-card px-3 py-2 text-[11px] text-ochre">
                       Operator notes: {inq.admin_notes}
                     </p>
                   )}
@@ -785,31 +785,31 @@ export function AdminPortalView({ me }: AdminPortalViewProps) {
 
       {/* TAB 6: Immutable Admin Audit Log */}
       {tab === "audit" && (
-        <section className="space-y-3 rounded-2xl border border-[#F3F0E8]/12 bg-[#181F1A]/84 p-5 backdrop-blur-md">
-          <h2 className="text-sm font-semibold text-[#F3F0E8]">
+        <section className="space-y-3 rounded-2xl border border-border bg-card p-5 backdrop-blur-md">
+          <h2 className="text-sm font-semibold text-foreground">
             Immutable Platform Operator Audit Log
           </h2>
           {auditLogs.length === 0 ? (
-            <p className="py-6 text-center text-xs text-[#7E8A80]">No operator actions logged yet.</p>
+            <p className="py-6 text-center text-xs text-muted-foreground">No operator actions logged yet.</p>
           ) : (
-            <div className="divide-y divide-[#F3F0E8]/10 rounded-xl border border-[#F3F0E8]/10 bg-[#101411]/70">
+            <div className="divide-y divide-border rounded-xl border border-border bg-background">
               {auditLogs.map((log) => (
                 <div key={log.id} className="px-4 py-3 text-xs">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex items-center gap-2">
-                      <span className="rounded-md bg-[#222B24] px-2 py-0.5 font-mono text-[11px] text-[#8FAF94]">
+                      <span className="rounded-md bg-secondary px-2 py-0.5 font-mono text-[11px] text-primary">
                         {log.action}
                       </span>
-                      <span className="text-[#F3F0E8]">{log.actor_email}</span>
-                      <span className="font-mono text-[10px] text-[#7E8A80]">
+                      <span className="text-foreground">{log.actor_email}</span>
+                      <span className="font-mono text-[10px] text-muted-foreground">
                         → {log.target_type}:{log.target_id.slice(0, 8)}
                       </span>
                     </div>
-                    <span className="text-[11px] text-[#7E8A80]">
+                    <span className="text-[11px] text-muted-foreground">
                       {new Date(log.created_at).toLocaleString()}
                     </span>
                   </div>
-                  {log.reason && <p className="mt-1 text-[11px] text-[#A6B0A8]">Reason: {log.reason}</p>}
+                  {log.reason && <p className="mt-1 text-[11px] text-muted-foreground">Reason: {log.reason}</p>}
                 </div>
               ))}
             </div>
@@ -823,28 +823,28 @@ export function AdminPortalView({ me }: AdminPortalViewProps) {
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 p-4 backdrop-blur-sm">
             <form
               onSubmit={(e) => void submitPlanUpdate(e)}
-              className="w-full max-w-md rounded-2xl border border-[#F3F0E8]/16 bg-[#181F1A] p-6"
+              className="w-full max-w-md rounded-2xl border border-border bg-card p-6"
             >
               <div className="flex items-center justify-between">
-                <h3 className="font-display text-lg font-semibold text-[#F3F0E8]">
+                <h3 className="font-display text-lg font-semibold text-foreground">
                   Update Workspace Plan
                 </h3>
                 <button
                   type="button"
                   onClick={() => setPlanModalTenant(null)}
-                  className="cursor-pointer rounded-lg p-1 text-[#A6B0A8] hover:bg-[#222B24]"
+                  className="cursor-pointer rounded-lg p-1 text-muted-foreground hover:bg-secondary"
                 >
                   <X className="h-4 w-4" />
                 </button>
               </div>
-              <p className="mt-1 text-xs text-[#A6B0A8]">{planModalTenant.name}</p>
+              <p className="mt-1 text-xs text-muted-foreground">{planModalTenant.name}</p>
               <div className="mt-4 space-y-3">
                 <div>
-                  <label className="block text-xs font-medium text-[#E3E1D8]">Plan Tier</label>
+                  <label className="block text-xs font-medium text-foreground/90">Plan Tier</label>
                   <select
                     value={planDraft}
                     onChange={(e) => setPlanDraft(e.target.value as PlanTier)}
-                    className="mt-1 h-9 w-full rounded-xl border border-[#F3F0E8]/14 bg-[#101411] px-3 text-xs text-[#F3F0E8]"
+                    className="mt-1 h-9 w-full rounded-xl border border-border bg-background px-3 text-xs text-foreground"
                   >
                     <option value="free">Free Starter</option>
                     <option value="founding_pilot">Founding Pilot</option>
@@ -853,7 +853,7 @@ export function AdminPortalView({ me }: AdminPortalViewProps) {
                   </select>
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-[#E3E1D8]">
+                  <label className="block text-xs font-medium text-foreground/90">
                     Audit Reason (required)
                   </label>
                   <input
@@ -862,7 +862,7 @@ export function AdminPortalView({ me }: AdminPortalViewProps) {
                     value={planReason}
                     onChange={(e) => setPlanReason(e.target.value)}
                     placeholder="Approved for Founding Educator Pilot cohort #1"
-                    className="mt-1 h-9 w-full rounded-xl border border-[#F3F0E8]/14 bg-[#101411] px-3 text-xs text-[#F3F0E8]"
+                    className="mt-1 h-9 w-full rounded-xl border border-border bg-background px-3 text-xs text-foreground"
                   />
                 </div>
               </div>
@@ -870,14 +870,14 @@ export function AdminPortalView({ me }: AdminPortalViewProps) {
                 <button
                   type="button"
                   onClick={() => setPlanModalTenant(null)}
-                  className="cursor-pointer rounded-xl border border-[#F3F0E8]/16 px-4 py-2 text-xs text-[#E3E1D8]"
+                  className="cursor-pointer rounded-xl border border-border px-4 py-2 text-xs text-foreground/90"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={mutating}
-                  className="cursor-pointer rounded-xl bg-[#8FAF94] px-4 py-2 text-xs font-semibold text-[#101411] disabled:opacity-50"
+                  className="cursor-pointer rounded-xl bg-primary px-4 py-2 text-xs font-semibold text-primary-foreground disabled:opacity-50"
                 >
                   {mutating ? "Saving..." : "Save Plan"}
                 </button>
@@ -891,22 +891,22 @@ export function AdminPortalView({ me }: AdminPortalViewProps) {
       {creditModalTenant && (
         <OverlayPortal>
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 p-4 backdrop-blur-sm">
-            <div className="max-h-[85dvh] w-full max-w-lg overflow-y-auto rounded-2xl border border-[#F3F0E8]/16 bg-[#181F1A] p-6">
+            <div className="max-h-[85dvh] w-full max-w-lg overflow-y-auto rounded-2xl border border-border bg-card p-6">
               <div className="flex items-center justify-between">
-                <h3 className="font-display text-lg font-semibold text-[#F3F0E8]">
+                <h3 className="font-display text-lg font-semibold text-foreground">
                   Live Credits · {creditModalTenant.name}
                 </h3>
                 <button
                   type="button"
                   onClick={() => setCreditModalTenant(null)}
-                  className="cursor-pointer rounded-lg p-1 text-[#A6B0A8] hover:bg-[#222B24]"
+                  className="cursor-pointer rounded-lg p-1 text-muted-foreground hover:bg-secondary"
                 >
                   <X className="h-4 w-4" />
                 </button>
               </div>
-              <p className="mt-1 text-xs text-[#A6B0A8]">
+              <p className="mt-1 text-xs text-muted-foreground">
                 Current balance:{" "}
-                <strong className="text-[#8FAF94]">
+                <strong className="text-primary">
                   {formatMinutesAsHours(creditModalTenant.live_credit_minutes_balance)} (
                   {creditModalTenant.live_credit_minutes_balance} mins)
                 </strong>
@@ -915,7 +915,7 @@ export function AdminPortalView({ me }: AdminPortalViewProps) {
               <form onSubmit={(e) => void submitCreditAdjustment(e)} className="mt-4 space-y-3">
                 <div className="grid gap-3 sm:grid-cols-2">
                   <div>
-                    <label className="block text-xs font-medium text-[#E3E1D8]">
+                    <label className="block text-xs font-medium text-foreground/90">
                       Delta Minutes (+ grant / - deduct)
                     </label>
                     <input
@@ -923,11 +923,11 @@ export function AdminPortalView({ me }: AdminPortalViewProps) {
                       required
                       value={creditDelta}
                       onChange={(e) => setCreditDelta(e.target.value)}
-                      className="mt-1 h-9 w-full rounded-xl border border-[#F3F0E8]/14 bg-[#101411] px-3 text-xs text-[#F3F0E8]"
+                      className="mt-1 h-9 w-full rounded-xl border border-border bg-background px-3 text-xs text-foreground"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-medium text-[#E3E1D8]">Ledger Source</label>
+                    <label className="block text-xs font-medium text-foreground/90">Ledger Source</label>
                     <select
                       value={creditSource}
                       onChange={(e) =>
@@ -938,7 +938,7 @@ export function AdminPortalView({ me }: AdminPortalViewProps) {
                             | "monthly_allowance",
                         )
                       }
-                      className="mt-1 h-9 w-full rounded-xl border border-[#F3F0E8]/14 bg-[#101411] px-3 text-xs text-[#F3F0E8]"
+                      className="mt-1 h-9 w-full rounded-xl border border-border bg-background px-3 text-xs text-foreground"
                     >
                       <option value="founding_pilot_grant">Founding Pilot Grant</option>
                       <option value="monthly_allowance">Monthly Allowance</option>
@@ -947,7 +947,7 @@ export function AdminPortalView({ me }: AdminPortalViewProps) {
                   </div>
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-[#E3E1D8]">
+                  <label className="block text-xs font-medium text-foreground/90">
                     Audit Reason (required)
                   </label>
                   <input
@@ -956,49 +956,49 @@ export function AdminPortalView({ me }: AdminPortalViewProps) {
                     value={creditReason}
                     onChange={(e) => setCreditReason(e.target.value)}
                     placeholder="10 bonus hours for Founding Educator Pilot"
-                    className="mt-1 h-9 w-full rounded-xl border border-[#F3F0E8]/14 bg-[#101411] px-3 text-xs text-[#F3F0E8]"
+                    className="mt-1 h-9 w-full rounded-xl border border-border bg-background px-3 text-xs text-foreground"
                   />
                 </div>
                 <div className="flex justify-end gap-2 pt-1">
                   <button
                     type="button"
                     onClick={() => setCreditModalTenant(null)}
-                    className="cursor-pointer rounded-xl border border-[#F3F0E8]/16 px-4 py-2 text-xs text-[#E3E1D8]"
+                    className="cursor-pointer rounded-xl border border-border px-4 py-2 text-xs text-foreground/90"
                   >
                     Close
                   </button>
                   <button
                     type="submit"
                     disabled={mutating}
-                    className="cursor-pointer rounded-xl bg-[#8FAF94] px-4 py-2 text-xs font-semibold text-[#101411] disabled:opacity-50"
+                    className="cursor-pointer rounded-xl bg-primary px-4 py-2 text-xs font-semibold text-primary-foreground disabled:opacity-50"
                   >
                     {mutating ? "Applying..." : "Apply Credits"}
                   </button>
                 </div>
               </form>
 
-              <div className="mt-5 border-t border-[#F3F0E8]/10 pt-4">
-                <p className="text-[11px] font-semibold tracking-wider text-[#D6C29F] uppercase">
+              <div className="mt-5 border-t border-border pt-4">
+                <p className="text-[11px] font-semibold tracking-wider text-ochre uppercase">
                   Recent Credit Ledger
                 </p>
                 {creditLedger.length === 0 ? (
-                  <p className="mt-2 text-xs text-[#7E8A80]">No ledger entries recorded yet.</p>
+                  <p className="mt-2 text-xs text-muted-foreground">No ledger entries recorded yet.</p>
                 ) : (
                   <div className="mt-2 space-y-1.5">
                     {creditLedger.slice(0, 8).map((entry) => (
                       <div
                         key={entry.id}
-                        className="flex items-center justify-between gap-2 rounded-lg border border-[#F3F0E8]/10 bg-[#101411]/80 px-3 py-2 text-[11px]"
+                        className="flex items-center justify-between gap-2 rounded-lg border border-border bg-background px-3 py-2 text-[11px]"
                       >
                         <div className="min-w-0">
-                          <p className="truncate text-[#F3F0E8]">{entry.reason}</p>
-                          <p className="text-[#7E8A80]">
+                          <p className="truncate text-foreground">{entry.reason}</p>
+                          <p className="text-muted-foreground">
                             {entry.source} · {new Date(entry.created_at).toLocaleDateString()}
                           </p>
                         </div>
                         <span
                           className={`shrink-0 font-mono font-semibold ${
-                            entry.delta_minutes > 0 ? "text-[#8FAF94]" : "text-[#F4C2C2]"
+                            entry.delta_minutes > 0 ? "text-primary" : "text-destructive"
                           }`}
                         >
                           {entry.delta_minutes > 0 ? "+" : ""}
@@ -1020,23 +1020,23 @@ export function AdminPortalView({ me }: AdminPortalViewProps) {
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 p-4 backdrop-blur-sm">
             <form
               onSubmit={(e) => void submitStatusToggle(e)}
-              className="w-full max-w-md rounded-2xl border border-[#F3F0E8]/16 bg-[#181F1A] p-6"
+              className="w-full max-w-md rounded-2xl border border-border bg-card p-6"
             >
-              <div className="flex items-center gap-2 text-[#F4C2C2]">
+              <div className="flex items-center gap-2 text-destructive">
                 <ShieldAlert className="h-5 w-5" />
-                <h3 className="font-display text-lg font-semibold text-[#F3F0E8]">
+                <h3 className="font-display text-lg font-semibold text-foreground">
                   {statusModalTenant.status === "active"
                     ? "Suspend Workspace"
                     : "Reactivate Workspace"}
                 </h3>
               </div>
-              <p className="mt-2 text-xs leading-relaxed text-[#A6B0A8]">
+              <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
                 {statusModalTenant.status === "active"
                   ? `Suspending "${statusModalTenant.name}" immediately blocks all workspace API requests with 403 TENANT_SUSPENDED without deleting any data.`
                   : `Reactivating "${statusModalTenant.name}" restores normal workspace access immediately.`}
               </p>
               <div className="mt-4">
-                <label className="block text-xs font-medium text-[#E3E1D8]">
+                <label className="block text-xs font-medium text-foreground/90">
                   Audit Reason (required)
                 </label>
                 <input
@@ -1045,14 +1045,14 @@ export function AdminPortalView({ me }: AdminPortalViewProps) {
                   value={statusReason}
                   onChange={(e) => setStatusReason(e.target.value)}
                   placeholder="Policy violation / investigation cleared"
-                  className="mt-1 h-9 w-full rounded-xl border border-[#F3F0E8]/14 bg-[#101411] px-3 text-xs text-[#F3F0E8]"
+                  className="mt-1 h-9 w-full rounded-xl border border-border bg-background px-3 text-xs text-foreground"
                 />
               </div>
               <div className="mt-5 flex justify-end gap-2">
                 <button
                   type="button"
                   onClick={() => setStatusModalTenant(null)}
-                  className="cursor-pointer rounded-xl border border-[#F3F0E8]/16 px-4 py-2 text-xs text-[#E3E1D8]"
+                  className="cursor-pointer rounded-xl border border-border px-4 py-2 text-xs text-foreground/90"
                 >
                   Cancel
                 </button>
@@ -1061,8 +1061,8 @@ export function AdminPortalView({ me }: AdminPortalViewProps) {
                   disabled={mutating}
                   className={`cursor-pointer rounded-xl px-4 py-2 text-xs font-semibold disabled:opacity-50 ${
                     statusModalTenant.status === "active"
-                      ? "bg-[#D97373] text-[#101411]"
-                      : "bg-[#8FAF94] text-[#101411]"
+                      ? "bg-destructive text-destructive-foreground"
+                      : "bg-primary text-primary-foreground"
                   }`}
                 >
                   {mutating
@@ -1083,16 +1083,16 @@ export function AdminPortalView({ me }: AdminPortalViewProps) {
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 p-4 backdrop-blur-sm">
             <form
               onSubmit={(e) => void submitUserAdminToggle(e)}
-              className="w-full max-w-md rounded-2xl border border-[#F3F0E8]/16 bg-[#181F1A] p-6"
+              className="w-full max-w-md rounded-2xl border border-border bg-card p-6"
             >
-              <h3 className="font-display text-lg font-semibold text-[#F3F0E8]">
+              <h3 className="font-display text-lg font-semibold text-foreground">
                 {userAdminModal.is_platform_admin
                   ? "Revoke Platform Admin"
                   : "Grant Platform Admin"}
               </h3>
-              <p className="mt-1 text-xs text-[#A6B0A8]">{userAdminModal.email}</p>
+              <p className="mt-1 text-xs text-muted-foreground">{userAdminModal.email}</p>
               <div className="mt-4">
-                <label className="block text-xs font-medium text-[#E3E1D8]">
+                <label className="block text-xs font-medium text-foreground/90">
                   Audit Reason (required)
                 </label>
                 <input
@@ -1101,21 +1101,21 @@ export function AdminPortalView({ me }: AdminPortalViewProps) {
                   value={userAdminReason}
                   onChange={(e) => setUserAdminReason(e.target.value)}
                   placeholder="Added to TutorGrid operations team"
-                  className="mt-1 h-9 w-full rounded-xl border border-[#F3F0E8]/14 bg-[#101411] px-3 text-xs text-[#F3F0E8]"
+                  className="mt-1 h-9 w-full rounded-xl border border-border bg-background px-3 text-xs text-foreground"
                 />
               </div>
               <div className="mt-5 flex justify-end gap-2">
                 <button
                   type="button"
                   onClick={() => setUserAdminModal(null)}
-                  className="cursor-pointer rounded-xl border border-[#F3F0E8]/16 px-4 py-2 text-xs text-[#E3E1D8]"
+                  className="cursor-pointer rounded-xl border border-border px-4 py-2 text-xs text-foreground/90"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={mutating}
-                  className="cursor-pointer rounded-xl bg-[#D6C29F] px-4 py-2 text-xs font-semibold text-[#101411] disabled:opacity-50"
+                  className="cursor-pointer rounded-xl bg-ochre px-4 py-2 text-xs font-semibold text-ochre-foreground disabled:opacity-50"
                 >
                   {mutating ? "Saving..." : "Confirm"}
                 </button>
@@ -1131,21 +1131,21 @@ export function AdminPortalView({ me }: AdminPortalViewProps) {
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 p-4 backdrop-blur-sm">
             <form
               onSubmit={(e) => void submitInquiryUpdate(e)}
-              className="w-full max-w-md rounded-2xl border border-[#F3F0E8]/16 bg-[#181F1A] p-6"
+              className="w-full max-w-md rounded-2xl border border-border bg-card p-6"
             >
-              <h3 className="font-display text-lg font-semibold text-[#F3F0E8]">
+              <h3 className="font-display text-lg font-semibold text-foreground">
                 Triage Inquiry
               </h3>
-              <p className="mt-1 text-xs text-[#A6B0A8]">
+              <p className="mt-1 text-xs text-muted-foreground">
                 {editingInquiry.name} · {editingInquiry.email}
               </p>
               <div className="mt-4 space-y-3">
                 <div>
-                  <label className="block text-xs font-medium text-[#E3E1D8]">Status</label>
+                  <label className="block text-xs font-medium text-foreground/90">Status</label>
                   <select
                     value={inqStatusDraft}
                     onChange={(e) => setInqStatusDraft(e.target.value as InquiryStatus)}
-                    className="mt-1 h-9 w-full rounded-xl border border-[#F3F0E8]/14 bg-[#101411] px-3 text-xs text-[#F3F0E8]"
+                    className="mt-1 h-9 w-full rounded-xl border border-border bg-background px-3 text-xs text-foreground"
                   >
                     <option value="new">New</option>
                     <option value="contacted">Contacted</option>
@@ -1154,13 +1154,13 @@ export function AdminPortalView({ me }: AdminPortalViewProps) {
                   </select>
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-[#E3E1D8]">Operator Notes</label>
+                  <label className="block text-xs font-medium text-foreground/90">Operator Notes</label>
                   <textarea
                     rows={4}
                     value={inqNotesDraft}
                     onChange={(e) => setInqNotesDraft(e.target.value)}
                     placeholder="Follow-up notes, pilot grant amount, etc."
-                    className="mt-1 w-full rounded-xl border border-[#F3F0E8]/14 bg-[#101411] p-3 text-xs text-[#F3F0E8]"
+                    className="mt-1 w-full rounded-xl border border-border bg-background p-3 text-xs text-foreground"
                   />
                 </div>
               </div>
@@ -1168,14 +1168,14 @@ export function AdminPortalView({ me }: AdminPortalViewProps) {
                 <button
                   type="button"
                   onClick={() => setEditingInquiry(null)}
-                  className="cursor-pointer rounded-xl border border-[#F3F0E8]/16 px-4 py-2 text-xs text-[#E3E1D8]"
+                  className="cursor-pointer rounded-xl border border-border px-4 py-2 text-xs text-foreground/90"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={mutating}
-                  className="cursor-pointer rounded-xl bg-[#8FAF94] px-4 py-2 text-xs font-semibold text-[#101411] disabled:opacity-50"
+                  className="cursor-pointer rounded-xl bg-primary px-4 py-2 text-xs font-semibold text-primary-foreground disabled:opacity-50"
                 >
                   {mutating ? "Saving..." : "Save Triage"}
                 </button>

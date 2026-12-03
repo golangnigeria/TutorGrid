@@ -41,6 +41,7 @@ import {
   createUuid,
   defaultObjectPermissions,
   getNextObjectOrderKey,
+  isLightCanvasTheme,
   WHITEBOARD_SURFACE_THEMES,
   type ChartPayload,
   type ConnectorPort,
@@ -2097,10 +2098,16 @@ export const KonvaBoardCanvas = forwardRef<KonvaBoardHandle, KonvaBoardCanvasPro
               ? "cursor-cell"
               : "cursor-default";
 
+    const activeCanvasPalette =
+      WHITEBOARD_SURFACE_THEMES[page.background.theme] ??
+      WHITEBOARD_SURFACE_THEMES.dark_slate;
+    const isLightCanvas = isLightCanvasTheme(page.background.theme);
+
     return (
       <div
         ref={containerRef}
-        className={`relative h-full w-full overflow-hidden select-none bg-[#0D110E] ${cursorClass}`}
+        style={{ backgroundColor: activeCanvasPalette.canvasFill }}
+        className={`relative h-full w-full overflow-hidden select-none ${cursorClass}`}
       >
         <Stage
           ref={stageRef}
@@ -2363,6 +2370,7 @@ export const KonvaBoardCanvas = forwardRef<KonvaBoardHandle, KonvaBoardCanvasPro
           >
             <DomOverlayEducationalNodes
               boardId={boardId}
+              canvasTheme={page.background.theme}
               objects={sortedObjects}
               editingObjectId={editingOverlay?.objectId ?? null}
               readOnly={readOnly}
@@ -2384,7 +2392,7 @@ export const KonvaBoardCanvas = forwardRef<KonvaBoardHandle, KonvaBoardCanvasPro
                       left: targetObj.x,
                       top: Math.max(0, targetObj.y - 26),
                     }}
-                    className="pointer-events-none absolute z-30 rounded-full border border-[#D6C29F]/60 bg-[#181F1A]/95 px-2.5 py-0.5 text-[10px] font-medium text-[#D6C29F] backdrop-blur-md"
+                    className="pointer-events-none absolute z-30 rounded-full border border-ochre/60 bg-card/95 px-2.5 py-0.5 text-[10px] font-medium text-ochre backdrop-blur-md"
                   >
                     {f.label} is editing...
                   </div>
@@ -2405,9 +2413,9 @@ export const KonvaBoardCanvas = forwardRef<KonvaBoardHandle, KonvaBoardCanvasPro
                 >
                   <span
                     style={{ backgroundColor: c.color || "#8FAF94" }}
-                    className="h-2.5 w-2.5 rounded-full ring-2 ring-[#101411]"
+                    className="h-2.5 w-2.5 rounded-full ring-2 ring-background"
                   />
-                  <span className="rounded-full border border-white/15 bg-[#181F1A]/92 px-2 py-0.5 text-[10px] font-medium text-[#F3F0E8] whitespace-nowrap">
+                  <span className="rounded-full border border-border bg-card/92 px-2 py-0.5 text-[10px] font-medium text-foreground whitespace-nowrap">
                     {c.label}
                   </span>
                 </div>
@@ -2459,16 +2467,18 @@ export const KonvaBoardCanvas = forwardRef<KonvaBoardHandle, KonvaBoardCanvasPro
                     textDecoration:
                       tp.text_decoration === "underline" ? "underline" : "none",
                     textAlign: tp.text_align || "left",
-                    color: tp.color || "#F3F0E8",
+                    color: tp.color || activeCanvasPalette.defaultInk,
                     backgroundColor:
                       tp.background_color && tp.background_color !== "transparent"
                         ? tp.background_color
-                        : "rgba(16, 20, 17, 0.55)",
+                        : isLightCanvas
+                          ? "rgba(255, 255, 255, 0.94)"
+                          : "rgba(19, 27, 22, 0.90)",
                     padding: `${tp.padding ?? 8}px`,
                     lineHeight: 1.34,
                   }}
                   placeholder="Type text..."
-                  className="pointer-events-auto absolute resize-none rounded-lg border border-[#8FAF94] outline-none"
+                  className="pointer-events-auto absolute resize-none rounded-lg border-2 border-primary outline-none"
                 />
               );
             })()}
@@ -2498,7 +2508,10 @@ export const KonvaBoardCanvas = forwardRef<KonvaBoardHandle, KonvaBoardCanvasPro
                     top: editingObject.y + editingObject.height / 2 - 20,
                     width: Math.max(80, editingObject.width - 24),
                     height: 40,
-                    color: sp.label_color || "#F3F0E8",
+                    color: sp.label_color || activeCanvasPalette.defaultInk,
+                    backgroundColor: isLightCanvas
+                      ? "rgba(255, 255, 255, 0.95)"
+                      : "rgba(19, 27, 22, 0.92)",
                     fontSize: sp.label_font_size || 18,
                     fontFamily: resolveFontFamilyCss(sp.font_family),
                     fontWeight:
@@ -2508,7 +2521,7 @@ export const KonvaBoardCanvas = forwardRef<KonvaBoardHandle, KonvaBoardCanvasPro
                     fontStyle: sp.font_style || "normal",
                   }}
                   placeholder="Shape label..."
-                  className="pointer-events-auto absolute rounded-md border border-[#8FAF94] bg-[#101411]/90 px-2 text-center outline-none"
+                  className="pointer-events-auto absolute rounded-md border-2 border-primary px-2 text-center outline-none"
                 />
               );
             })()}
@@ -2547,6 +2560,10 @@ export const KonvaBoardCanvas = forwardRef<KonvaBoardHandle, KonvaBoardCanvasPro
                           : editingObject.y + editingObject.height / 2 - 20,
                     width: Math.max(120, editingObject.width - 24),
                     height: editingOverlay.mode === "chart_title" ? 32 : 40,
+                    color: activeCanvasPalette.defaultInk,
+                    backgroundColor: isLightCanvas
+                      ? "rgba(255, 255, 255, 0.96)"
+                      : "rgba(19, 27, 22, 0.95)",
                   }}
                   placeholder={
                     editingOverlay.mode === "math_latex"
@@ -2559,7 +2576,7 @@ export const KonvaBoardCanvas = forwardRef<KonvaBoardHandle, KonvaBoardCanvasPro
                             ? "Sticker caption..."
                             : "Node title..."
                   }
-                  className={`pointer-events-auto absolute rounded-md border border-[#8FAF94] bg-[#101411]/95 px-2.5 text-sm text-[#F3F0E8] outline-none ${
+                  className={`pointer-events-auto absolute rounded-md border-2 border-primary px-2.5 text-sm outline-none ${
                     editingOverlay.mode === "math_latex"
                       ? "text-center font-mono"
                       : editingOverlay.mode === "chart_title"

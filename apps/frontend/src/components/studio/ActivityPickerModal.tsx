@@ -68,7 +68,7 @@ export function ActivityPickerModal({
     try {
       const meta = ACTIVITY_TYPE_META[type];
       const baseTitle = lessonTitle.trim()
-        ? `${lessonTitle.trim()} — ${meta.shortLabel}`
+        ? `${lessonTitle.trim()} · ${meta.shortLabel}`
         : `New ${meta.label}`;
       const created = await createActivity({
         title: baseTitle,
@@ -95,15 +95,15 @@ export function ActivityPickerModal({
         role="dialog"
         aria-modal="true"
         aria-labelledby="activity-picker-heading"
-        className="fixed inset-0 z-50 flex items-center justify-center bg-[#101411]/75 p-4 backdrop-blur-sm"
+        className="fixed inset-0 z-50 flex items-center justify-center bg-background p-4 backdrop-blur-sm"
       >
-        <div className="flex max-h-[85dvh] w-full max-w-xl flex-col overflow-hidden rounded-2xl border border-[#F3F0E8]/16 bg-[#181F1A]/95 text-[#F3F0E8] backdrop-blur-md">
-          <div className="flex items-center justify-between border-b border-[#F3F0E8]/10 px-5 py-4">
+        <div className="flex max-h-[85dvh] w-full max-w-xl flex-col overflow-hidden rounded-2xl border border-border bg-card/95 text-foreground backdrop-blur-md">
+          <div className="flex items-center justify-between border-b border-border px-5 py-4">
             <div className="flex items-center gap-2.5">
-              <Gamepad2 className="h-4.5 w-4.5 text-[#D6C29F]" aria-hidden="true" />
+              <Gamepad2 className="h-4.5 w-4.5 text-ochre" aria-hidden="true" />
               <h2
                 id="activity-picker-heading"
-                className="font-display text-lg font-semibold text-[#F3F0E8]"
+                className="font-display text-lg font-semibold text-foreground"
               >
                 Insert Educational Activity / Game
               </h2>
@@ -112,7 +112,7 @@ export function ActivityPickerModal({
               type="button"
               onClick={onClose}
               aria-label="Close activity picker"
-              className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-[#F3F0E8]/12 bg-[#101411]/70 text-[#A6B0A8] hover:text-[#F3F0E8]"
+              className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-border bg-background text-muted-foreground hover:text-foreground"
             >
               <X className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -121,7 +121,7 @@ export function ActivityPickerModal({
           <div className="space-y-4 overflow-y-auto p-5">
             {/* Quick-create any of the 5 starter types */}
             <div>
-              <p className="mb-2 text-[11px] font-semibold tracking-wider text-[#8FAF94] uppercase">
+              <p className="mb-2 text-[11px] font-semibold tracking-wider text-primary uppercase">
                 Quick-Create &amp; Embed New Starter
               </p>
               <div className="flex flex-wrap gap-1.5">
@@ -131,7 +131,7 @@ export function ActivityPickerModal({
                     type="button"
                     disabled={creatingType !== null}
                     onClick={() => void handleQuickCreate(t)}
-                    className="inline-flex cursor-pointer items-center gap-1 rounded-xl border border-[#8FAF94]/35 bg-[#8FAF94]/12 px-2.5 py-1.5 text-xs font-medium text-[#8FAF94] hover:bg-[#8FAF94]/22 disabled:opacity-50"
+                    className="inline-flex cursor-pointer items-center gap-1 rounded-xl border border-primary/35 bg-primary/12 px-2.5 py-1.5 text-xs font-medium text-primary hover:bg-primary/22 disabled:opacity-50"
                   >
                     <Plus className="h-3.5 w-3.5" aria-hidden="true" />
                     {creatingType === t
@@ -146,7 +146,7 @@ export function ActivityPickerModal({
             <div className="space-y-2.5">
               <div className="relative">
                 <Search
-                  className="pointer-events-none absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 text-[#A6B0A8]"
+                  className="pointer-events-none absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground"
                   aria-hidden="true"
                 />
                 <input
@@ -154,16 +154,16 @@ export function ActivityPickerModal({
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   placeholder="Search existing workspace activities..."
-                  className="w-full rounded-xl border border-[#F3F0E8]/12 bg-[#101411]/80 py-2 pr-3 pl-8 text-xs text-[#F3F0E8] placeholder:text-[#7E8A80] focus:border-[#8FAF94]/50 focus:outline-none"
+                  className="w-full rounded-xl border border-border bg-background py-2 pr-3 pl-8 text-xs text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none"
                 />
               </div>
 
               {loading ? (
-                <p className="py-6 text-center text-xs text-[#A6B0A8]">
+                <p className="py-6 text-center text-xs text-muted-foreground">
                   Loading workspace activities...
                 </p>
               ) : items.length === 0 ? (
-                <p className="rounded-xl border border-[#F3F0E8]/10 bg-[#101411]/55 py-6 text-center text-xs text-[#A6B0A8]">
+                <p className="rounded-xl border border-border bg-background py-6 text-center text-xs text-muted-foreground">
                   No activities found. Click any starter button above to create one immediately.
                 </p>
               ) : (
@@ -178,18 +178,18 @@ export function ActivityPickerModal({
                           onSelect(item);
                           onClose();
                         }}
-                        className="flex w-full cursor-pointer items-center justify-between gap-3 rounded-xl border border-[#F3F0E8]/10 bg-[#101411]/65 px-3.5 py-2.5 text-left transition-colors hover:border-[#8FAF94]/50"
+                        className="flex w-full cursor-pointer items-center justify-between gap-3 rounded-xl border border-border bg-background px-3.5 py-2.5 text-left transition-colors hover:border-primary/50"
                       >
                         <div className="min-w-0">
-                          <p className="truncate text-xs font-semibold text-[#F3F0E8]">
+                          <p className="truncate text-xs font-semibold text-foreground">
                             {a.title}
                           </p>
-                          <p className="mt-0.5 text-[11px] text-[#A6B0A8]">
+                          <p className="mt-0.5 text-[11px] text-muted-foreground">
                             {ACTIVITY_TYPE_META[a.activity_type].label} •{" "}
                             {a.status}
                           </p>
                         </div>
-                        <span className="shrink-0 rounded-lg bg-[#8FAF94]/16 px-2.5 py-1 text-[11px] font-semibold text-[#8FAF94]">
+                        <span className="shrink-0 rounded-lg bg-primary/16 px-2.5 py-1 text-[11px] font-semibold text-primary">
                           Embed
                         </span>
                       </button>

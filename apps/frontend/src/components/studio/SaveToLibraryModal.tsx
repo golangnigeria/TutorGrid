@@ -140,21 +140,21 @@ export function SaveToLibraryModal({ target, onClose, onSaved }: SaveToLibraryMo
         role="dialog"
         aria-modal="true"
         aria-labelledby="save-to-library-title"
-        className="fixed inset-0 z-50 flex items-center justify-center bg-[#101411]/78 p-4 backdrop-blur-sm"
+        className="fixed inset-0 z-50 flex items-center justify-center bg-background p-4 backdrop-blur-sm"
       onClick={(e) => {
         if (e.target === e.currentTarget && !saving) onClose();
       }}
     >
       <form
         onSubmit={(e) => void handleSubmit(e)}
-        className="w-full max-w-lg rounded-2xl border border-[#F3F0E8]/16 bg-[#181F1A] p-6"
+        className="w-full max-w-lg rounded-2xl border border-border bg-card p-6"
       >
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-2.5">
-            <BookmarkPlus className="h-5 w-5 text-[#8FAF94]" aria-hidden="true" />
+            <BookmarkPlus className="h-5 w-5 text-primary" aria-hidden="true" />
             <h2
               id="save-to-library-title"
-              className="font-display text-lg font-semibold text-[#F3F0E8]"
+              className="font-display text-lg font-semibold text-foreground"
             >
               {targetHeading(target.itemType)}
             </h2>
@@ -164,35 +164,35 @@ export function SaveToLibraryModal({ target, onClose, onSaved }: SaveToLibraryMo
             disabled={saving}
             aria-label="Close save to library dialog"
             onClick={onClose}
-            className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-[#F3F0E8]/14 text-[#A6B0A8] hover:bg-[#222B24] hover:text-[#F3F0E8]"
+            className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-border text-muted-foreground hover:bg-secondary hover:text-foreground"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
         </div>
 
-        <p className="mt-1.5 text-xs text-[#A6B0A8]">
-          Saved copies are independent snapshots — editing this lesson later will not alter the
+        <p className="mt-1.5 text-xs text-muted-foreground">
+          Saved copies are independent snapshots. Editing this lesson later will not alter the
           library item.
         </p>
 
         <div className="mt-4 space-y-3.5">
           {/* Scope Selector */}
           <div>
-            <span className="block text-xs font-medium text-[#E3E1D8]">Visibility Scope</span>
+            <span className="block text-xs font-medium text-foreground/90">Visibility Scope</span>
             <div className="mt-1.5 grid grid-cols-2 gap-2">
               <button
                 type="button"
                 onClick={() => setScope("personal")}
                 className={`flex cursor-pointer items-start gap-2 rounded-xl border p-2.5 text-left transition-colors ${
                   scope === "personal"
-                    ? "border-[#D6C29F]/60 bg-[#D6C29F]/14 text-[#F3F0E8]"
-                    : "border-[#F3F0E8]/12 bg-[#101411]/70 text-[#A6B0A8] hover:border-[#F3F0E8]/24"
+                    ? "border-ochre/60 bg-ochre/14 text-foreground"
+                    : "border-border bg-background text-muted-foreground hover:border-foreground/25"
                 }`}
               >
-                <Lock className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#D6C29F]" aria-hidden="true" />
+                <Lock className="mt-0.5 h-3.5 w-3.5 shrink-0 text-ochre" aria-hidden="true" />
                 <div>
                   <p className="text-xs font-semibold">Personal</p>
-                  <p className="text-[10px] text-[#A6B0A8]">Private to your account</p>
+                  <p className="text-[10px] text-muted-foreground">Private to your account</p>
                 </div>
               </button>
 
@@ -201,33 +201,33 @@ export function SaveToLibraryModal({ target, onClose, onSaved }: SaveToLibraryMo
                 onClick={() => setScope("workspace")}
                 className={`flex cursor-pointer items-start gap-2 rounded-xl border p-2.5 text-left transition-colors ${
                   scope === "workspace"
-                    ? "border-[#8FAF94]/60 bg-[#8FAF94]/16 text-[#F3F0E8]"
-                    : "border-[#F3F0E8]/12 bg-[#101411]/70 text-[#A6B0A8] hover:border-[#F3F0E8]/24"
+                    ? "border-primary/60 bg-primary/16 text-foreground"
+                    : "border-border bg-background text-muted-foreground hover:border-foreground/25"
                 }`}
               >
-                <Globe className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#8FAF94]" aria-hidden="true" />
+                <Globe className="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary" aria-hidden="true" />
                 <div>
                   <p className="text-xs font-semibold">Workspace Shared</p>
-                  <p className="text-[10px] text-[#A6B0A8]">All teachers in workspace</p>
+                  <p className="text-[10px] text-muted-foreground">All teachers in workspace</p>
                 </div>
               </button>
             </div>
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-[#E3E1D8]">Library Title *</label>
+            <label className="block text-xs font-medium text-foreground/90">Library Title *</label>
             <input
               type="text"
               required
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="e.g., Warm-Up Phonics Drill"
-              className="mt-1 w-full rounded-xl border border-[#F3F0E8]/16 bg-[#101411]/85 px-3 py-2 text-sm text-[#F3F0E8] placeholder:text-[#6E7A70] focus-visible:border-[#8FAF94] focus-visible:outline-none"
+              className="mt-1 w-full rounded-xl border border-border bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus-visible:border-primary focus-visible:outline-none"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-[#E3E1D8]">
+            <label className="block text-xs font-medium text-foreground/90">
               Description (optional)
             </label>
             <textarea
@@ -235,49 +235,49 @@ export function SaveToLibraryModal({ target, onClose, onSaved }: SaveToLibraryMo
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="When and how should teachers reuse this?"
-              className="mt-1 w-full rounded-xl border border-[#F3F0E8]/16 bg-[#101411]/85 px-3 py-2 text-xs text-[#F3F0E8] placeholder:text-[#6E7A70] focus-visible:border-[#8FAF94] focus-visible:outline-none"
+              className="mt-1 w-full rounded-xl border border-border bg-background px-3 py-2 text-xs text-foreground placeholder:text-muted-foreground focus-visible:border-primary focus-visible:outline-none"
             />
           </div>
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-medium text-[#E3E1D8]">Subject</label>
+              <label className="block text-xs font-medium text-foreground/90">Subject</label>
               <input
                 type="text"
                 value={subject}
                 onChange={(e) => setSubject(e.target.value)}
                 placeholder="Mathematics"
-                className="mt-1 w-full rounded-xl border border-[#F3F0E8]/16 bg-[#101411]/85 px-3 py-1.5 text-xs text-[#F3F0E8] focus-visible:border-[#8FAF94] focus-visible:outline-none"
+                className="mt-1 w-full rounded-xl border border-border bg-background px-3 py-1.5 text-xs text-foreground focus-visible:border-primary focus-visible:outline-none"
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-[#E3E1D8]">Grade / Level</label>
+              <label className="block text-xs font-medium text-foreground/90">Grade / Level</label>
               <input
                 type="text"
                 value={gradeBand}
                 onChange={(e) => setGradeBand(e.target.value)}
                 placeholder="Grades 3-5"
-                className="mt-1 w-full rounded-xl border border-[#F3F0E8]/16 bg-[#101411]/85 px-3 py-1.5 text-xs text-[#F3F0E8] focus-visible:border-[#8FAF94] focus-visible:outline-none"
+                className="mt-1 w-full rounded-xl border border-border bg-background px-3 py-1.5 text-xs text-foreground focus-visible:border-primary focus-visible:outline-none"
               />
             </div>
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-[#E3E1D8]">
+            <label className="block text-xs font-medium text-foreground/90">
               Tags (press Enter or comma)
             </label>
-            <div className="mt-1 flex flex-wrap items-center gap-1.5 rounded-xl border border-[#F3F0E8]/16 bg-[#101411]/85 px-2.5 py-1.5">
+            <div className="mt-1 flex flex-wrap items-center gap-1.5 rounded-xl border border-border bg-background px-2.5 py-1.5">
               {tags.map((t) => (
                 <span
                   key={t}
-                  className="inline-flex items-center gap-1 rounded-full border border-[#8FAF94]/35 bg-[#8FAF94]/12 px-2 py-0.5 text-[11px] text-[#8FAF94]"
+                  className="inline-flex items-center gap-1 rounded-full border border-primary/35 bg-primary/12 px-2 py-0.5 text-[11px] text-primary"
                 >
                   #{t}
                   <button
                     type="button"
                     aria-label={`Remove tag ${t}`}
                     onClick={() => setTags((prev) => prev.filter((x) => x !== t))}
-                    className="cursor-pointer text-[#8FAF94] hover:text-[#F3F0E8]"
+                    className="cursor-pointer text-primary hover:text-foreground"
                   >
                     <X className="h-3 w-3" aria-hidden="true" />
                   </button>
@@ -302,7 +302,7 @@ export function SaveToLibraryModal({ target, onClose, onSaved }: SaveToLibraryMo
                 }}
                 onBlur={() => commitTags(tagDraft)}
                 placeholder={tags.length === 0 ? "e.g., warmup, rubric, lab" : "Add tag..."}
-                className="min-w-[110px] flex-1 bg-transparent py-0.5 text-xs text-[#F3F0E8] placeholder:text-[#6E7A70] focus-visible:outline-none"
+                className="min-w-[110px] flex-1 bg-transparent py-0.5 text-xs text-foreground placeholder:text-muted-foreground focus-visible:outline-none"
               />
             </div>
           </div>
@@ -313,14 +313,14 @@ export function SaveToLibraryModal({ target, onClose, onSaved }: SaveToLibraryMo
             type="button"
             disabled={saving}
             onClick={onClose}
-            className="min-h-9 cursor-pointer rounded-xl border border-[#F3F0E8]/14 px-4 py-1.5 text-xs font-medium text-[#A6B0A8] hover:text-[#F3F0E8]"
+            className="min-h-9 cursor-pointer rounded-xl border border-border px-4 py-1.5 text-xs font-medium text-muted-foreground hover:text-foreground"
           >
             Cancel
           </button>
           <button
             type="submit"
             disabled={saving}
-            className="min-h-9 cursor-pointer rounded-xl bg-[#8FAF94] px-4 py-1.5 text-xs font-semibold text-[#101411] hover:bg-[#A3C2A8] disabled:opacity-60"
+            className="min-h-9 cursor-pointer rounded-xl bg-primary px-4 py-1.5 text-xs font-semibold text-primary-foreground hover:bg-primary/90 disabled:opacity-60"
           >
             {saving ? "Saving..." : "Save Copy to Library"}
           </button>

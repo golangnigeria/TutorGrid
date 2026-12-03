@@ -55,10 +55,10 @@ export function TableBlockEditor({ payload, editable, onChange }: TableBlockEdit
   };
 
   return (
-    <div className="space-y-3 rounded-xl border border-[#F3F0E8]/12 bg-[#101411]/75 p-4">
+    <div className="space-y-3 rounded-xl border border-border bg-background p-4">
       {editable && (
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <span className="text-[11px] text-[#A6B0A8]">
+          <span className="text-[11px] text-muted-foreground">
             {headers.length} cols · {rows.length} rows
           </span>
           <div className="flex items-center gap-1.5">
@@ -66,7 +66,7 @@ export function TableBlockEditor({ payload, editable, onChange }: TableBlockEdit
               type="button"
               disabled={headers.length >= MAX_COLS}
               onClick={addColumn}
-              className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-[#F3F0E8]/14 bg-[#181F1A] px-2.5 py-1 text-[11px] font-medium text-[#E3E1D8] hover:border-[#8FAF94]/45 disabled:opacity-40"
+              className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-border bg-card px-2.5 py-1 text-[11px] font-medium text-foreground/90 hover:border-primary/45 disabled:opacity-40"
             >
               <Plus className="h-3 w-3" aria-hidden="true" />
               Column
@@ -75,7 +75,7 @@ export function TableBlockEditor({ payload, editable, onChange }: TableBlockEdit
               type="button"
               disabled={rows.length >= MAX_ROWS}
               onClick={addRow}
-              className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-[#8FAF94]/35 bg-[#8FAF94]/14 px-2.5 py-1 text-[11px] font-medium text-[#8FAF94] hover:bg-[#8FAF94]/24 disabled:opacity-40"
+              className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-primary/35 bg-primary/14 px-2.5 py-1 text-[11px] font-medium text-primary hover:bg-primary/24 disabled:opacity-40"
             >
               <Plus className="h-3 w-3" aria-hidden="true" />
               Row
@@ -84,14 +84,14 @@ export function TableBlockEditor({ payload, editable, onChange }: TableBlockEdit
         </div>
       )}
 
-      <div className="overflow-x-auto rounded-xl border border-[#F3F0E8]/12">
+      <div className="overflow-x-auto rounded-xl border border-border">
         <table className="w-full border-collapse text-left text-xs">
-          <thead className="bg-[#181F1A]">
+          <thead className="bg-card">
             <tr>
               {headers.map((h, cIdx) => (
                 <th
                   key={cIdx}
-                  className="border-b border-r border-[#F3F0E8]/10 px-2.5 py-2 font-semibold text-[#F3F0E8] last:border-r-0"
+                  className="border-b border-r border-border px-2.5 py-2 font-semibold text-foreground last:border-r-0"
                 >
                   {editable ? (
                     <div className="flex items-center gap-1">
@@ -100,14 +100,14 @@ export function TableBlockEditor({ payload, editable, onChange }: TableBlockEdit
                         aria-label={`Column ${cIdx + 1} header`}
                         value={h}
                         onChange={(e) => updateHeader(cIdx, e.target.value)}
-                        className="w-full min-w-[80px] bg-transparent text-xs font-semibold text-[#F3F0E8] focus-visible:outline-none"
+                        className="w-full min-w-[80px] bg-transparent text-xs font-semibold text-foreground focus-visible:outline-none"
                       />
                       {headers.length > 1 && (
                         <button
                           type="button"
                           title="Remove column"
                           onClick={() => removeColumn(cIdx)}
-                          className="cursor-pointer text-[#7E8A80] hover:text-[#F4C2C2]"
+                          className="cursor-pointer text-muted-foreground hover:text-destructive"
                         >
                           <Trash2 className="h-3 w-3" aria-hidden="true" />
                         </button>
@@ -118,16 +118,16 @@ export function TableBlockEditor({ payload, editable, onChange }: TableBlockEdit
                   )}
                 </th>
               ))}
-              {editable && <th className="w-8 border-b border-[#F3F0E8]/10 px-1.5" />}
+              {editable && <th className="w-8 border-b border-border px-1.5" />}
             </tr>
           </thead>
-          <tbody className="divide-y divide-[#F3F0E8]/10 bg-[#101411]/60">
+          <tbody className="divide-y divide-border bg-background">
             {rows.map((row, rIdx) => (
               <tr key={rIdx}>
                 {headers.map((_, cIdx) => (
                   <td
                     key={cIdx}
-                    className="border-r border-[#F3F0E8]/10 px-2.5 py-1.5 text-[#E3E1D8] last:border-r-0"
+                    className="border-r border-border px-2.5 py-1.5 text-foreground/90 last:border-r-0"
                   >
                     {editable ? (
                       <input
@@ -135,11 +135,11 @@ export function TableBlockEditor({ payload, editable, onChange }: TableBlockEdit
                         aria-label={`Row ${rIdx + 1} column ${cIdx + 1}`}
                         value={row[cIdx] ?? ""}
                         onChange={(e) => updateCell(rIdx, cIdx, e.target.value)}
-                        className="w-full min-w-[80px] bg-transparent text-xs text-[#E3E1D8] placeholder:text-[#6E7A70] focus-visible:outline-none"
-                        placeholder="—"
+                        className="w-full min-w-[80px] bg-transparent text-xs text-foreground/90 placeholder:text-muted-foreground focus-visible:outline-none"
+                        placeholder="-"
                       />
                     ) : (
-                      row[cIdx] || "—"
+                      row[cIdx] || "-"
                     )}
                   </td>
                 ))}
@@ -149,7 +149,7 @@ export function TableBlockEditor({ payload, editable, onChange }: TableBlockEdit
                       type="button"
                       title="Remove row"
                       onClick={() => removeRow(rIdx)}
-                      className="cursor-pointer text-[#7E8A80] hover:text-[#F4C2C2]"
+                      className="cursor-pointer text-muted-foreground hover:text-destructive"
                     >
                       <Trash2 className="h-3 w-3" aria-hidden="true" />
                     </button>
@@ -168,10 +168,10 @@ export function TableBlockEditor({ payload, editable, onChange }: TableBlockEdit
           value={payload.caption}
           onChange={(e) => onChange({ ...payload, caption: e.target.value })}
           placeholder="Optional table caption..."
-          className="w-full rounded-lg border border-[#F3F0E8]/10 bg-[#181F1A]/80 px-2.5 py-1.5 text-xs text-[#E3E1D8] placeholder:text-[#6E7A70] focus-visible:border-[#8FAF94] focus-visible:outline-none"
+          className="w-full rounded-lg border border-border bg-card px-2.5 py-1.5 text-xs text-foreground/90 placeholder:text-muted-foreground focus-visible:border-primary focus-visible:outline-none"
         />
       ) : (
-        payload.caption && <p className="text-xs text-[#A6B0A8]">{payload.caption}</p>
+        payload.caption && <p className="text-xs text-muted-foreground">{payload.caption}</p>
       )}
     </div>
   );

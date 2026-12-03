@@ -50,6 +50,7 @@ import {
 import { toast } from "sonner";
 import { ResourcePickerModal } from "@/components/studio/ResourcePickerModal";
 import { OverlayPortal } from "@/components/ui/OverlayPortal";
+import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import type { Activity, ActivityType } from "@/lib/activities";
 import { AuthApiError, type MeResponse } from "@/lib/auth";
 import {
@@ -105,8 +106,10 @@ import { sortByOrderKey } from "@/whiteboard/core/fractionalIndex";
 import {
   cloneObjectsWithOffset,
   createDefaultWhiteboardDocument,
+  isLightCanvasTheme,
   WHITEBOARD_COLOR_SWATCHES,
   WHITEBOARD_PAGE_TEMPLATES,
+  WHITEBOARD_SURFACE_THEMES,
   type ActivityObjectPayload,
   type LineArrowKind,
   type LineRouting,
@@ -344,6 +347,31 @@ export function WhiteboardStudioView({ me }: WhiteboardStudioViewProps) {
       createDefaultWhiteboardDocument().pages[0],
     [sortedPages, activePageId],
   );
+
+  // Auto-sync monochrome default pen/text ink whenever the active canvas surface
+  // switches between Warm Paper (light) and Dark Slate / Chalkboard (dark).
+  const activeCanvasTheme = activePage?.background.theme;
+  useEffect(() => {
+    if (!activeCanvasTheme) return;
+    const isLight = isLightCanvasTheme(activeCanvasTheme);
+    const nextInk = WHITEBOARD_SURFACE_THEMES[activeCanvasTheme].defaultInk;
+    setQuickPens((prev) =>
+      prev.map((pen, idx) =>
+        idx === 0
+          ? { ...pen, label: isLight ? "Fine Ink" : "Fine Chalk", color: nextInk }
+          : pen,
+      ),
+    );
+    setToolSettings((prev) => {
+      const lower = prev.strokeColor.trim().toLowerCase();
+      const isLightInk = lower === "#f3f0e8" || lower === "#f7f4ea" || lower === "#ffffff";
+      const isDarkInk = lower === "#17201b" || lower === "#101913" || lower === "#101411";
+      if ((isLight && isLightInk) || (!isLight && isDarkInk)) {
+        return { ...prev, strokeColor: nextInk };
+      }
+      return prev;
+    });
+  }, [activeCanvasTheme]);
   const selectedObjects = useMemo(
     () => activePage.objects.filter((o) => selectedIds.includes(o.id)),
     [activePage.objects, selectedIds],
@@ -464,7 +492,7 @@ export function WhiteboardStudioView({ me }: WhiteboardStudioViewProps) {
         onSessionUpdated: (updatedSess) => {
           if (updatedSess.status === "ended") {
             detachLiveClient();
-            toast.info("Live session ended — board synced");
+            toast.info("Live session ended and board synced");
             void loadBoardRef.current();
             return;
           }
@@ -723,7 +751,7 @@ export function WhiteboardStudioView({ me }: WhiteboardStudioViewProps) {
         collaboration_mode: "teacher_only",
       });
       attachLiveSession(created);
-      toast.success("You are live — LiveKit audio/video connected");
+      toast.success("You are live. LiveKit audio/video connected");
     } catch (err) {
       toast.error(
         err instanceof Error ? err.message : "Failed to start live session.",
@@ -740,7 +768,7 @@ export function WhiteboardStudioView({ me }: WhiteboardStudioViewProps) {
       await endCollabSession(liveSession.id);
       setEndLiveConfirmOpen(false);
       detachLiveClient();
-      toast.success("Live session ended — board changes saved");
+      toast.success("Live session ended and board changes saved");
       await loadBoard();
     } catch (err) {
       toast.error(
@@ -876,11 +904,11 @@ export function WhiteboardStudioView({ me }: WhiteboardStudioViewProps) {
       setSaveStatus("dirty");
 
       if (!title.trim() || title.trim() === "Untitled Whiteboard") {
-        setTitle(`${detail.snapshot.title} — Board`);
+        setTitle(`${detail.snapshot.title} Board`);
       }
 
       toast.success(
-        `Imported "${detail.snapshot.title}" (v${detail.version.version_number}) — ${generatedPages.length} ${generatedPages.length === 1 ? "page" : "pages"}`,
+        `Imported "${detail.snapshot.title}" (v${detail.version.version_number}) · ${generatedPages.length} ${generatedPages.length === 1 ? "page" : "pages"}`,
       );
     },
     [activePage.background.theme, canEdit, handleCommitCommand, title],
@@ -1399,8 +1427,8 @@ export function WhiteboardStudioView({ me }: WhiteboardStudioViewProps) {
 
   if (loading) {
     return (
-      <div className="flex h-dvh w-full items-center justify-center bg-[#101411] text-[#A6B0A8]">
-        <div className="rounded-2xl border border-white/10 bg-[#181F1A]/85 px-6 py-4 text-sm backdrop-blur-md">
+      <div className="flex h-dvh w-full items-center justify-center bg-background text-muted-foreground">
+        <div className="rounded-2xl border border-border bg-card px-6 py-4 text-sm backdrop-blur-md">
           Loading Whiteboard Studio...
         </div>
       </div>
@@ -1409,12 +1437,12 @@ export function WhiteboardStudioView({ me }: WhiteboardStudioViewProps) {
 
   if (loadError || !board) {
     return (
-      <div className="flex h-dvh w-full flex-col items-center justify-center gap-4 bg-[#101411] px-4 text-center">
-        <div className="max-w-md rounded-2xl border border-white/10 bg-[#181F1A]/85 p-6 backdrop-blur-md">
-          <h1 className="font-display text-xl font-semibold text-[#F3F0E8]">
+      <div className="flex h-dvh w-full flex-col items-center justify-center gap-4 bg-background px-4 text-center">
+        <div className="max-w-md rounded-2xl border border-border bg-card p-6 backdrop-blur-md">
+          <h1 className="font-display text-xl font-semibold text-foreground">
             Unable to open whiteboard
           </h1>
-          <p className="mt-2 text-sm text-[#A6B0A8]">
+          <p className="mt-2 text-sm text-muted-foreground">
             {loadError || "Whiteboard not found."}
           </p>
           <button
@@ -1422,7 +1450,7 @@ export function WhiteboardStudioView({ me }: WhiteboardStudioViewProps) {
             onClick={() =>
               navigate(linkedLessonId ? `/lessons/${linkedLessonId}` : "/boards")
             }
-            className="mt-4 inline-flex items-center gap-2 rounded-full border border-[#8FAF94]/40 bg-[#8FAF94]/15 px-4 py-2 text-sm font-medium text-[#F3F0E8] hover:bg-[#8FAF94]/25"
+            className="mt-4 inline-flex items-center gap-2 rounded-full border border-primary/40 bg-primary/15 px-4 py-2 text-sm font-medium text-foreground hover:bg-primary/25"
           >
             <ArrowLeft className="h-4 w-4" />
             {linkedLessonId ? "Back to Lesson Studio" : "Back to Whiteboards"}
@@ -1502,16 +1530,16 @@ export function WhiteboardStudioView({ me }: WhiteboardStudioViewProps) {
   };
 
   return (
-    <div className="flex h-dvh w-full flex-col overflow-hidden bg-[#101411] text-[#F3F0E8]">
+    <div className="flex h-dvh w-full flex-col overflow-hidden bg-background text-foreground">
       {/* Pinned Compact Top Studio Micro-Bar */}
-      <header className="z-20 flex shrink-0 items-center justify-between gap-2.5 border-b border-white/10 bg-[#181F1A]/92 px-3 py-2 backdrop-blur-md">
+      <header className="z-20 flex shrink-0 items-center justify-between gap-2.5 border-b border-border bg-card/92 px-3 py-2 backdrop-blur-md">
         {/* Left: Back, Editable Title, Status, Lesson Companion / Import */}
         <div className="flex min-w-0 items-center gap-2">
           <button
             type="button"
             onClick={() => navigate(backTarget)}
             title={linkedLessonId ? "Back to Lesson Studio" : "Back to Whiteboards"}
-            className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-white/10 bg-[#101411]/70 text-[#A6B0A8] transition-colors hover:border-[#8FAF94]/40 hover:text-[#F3F0E8]"
+            className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-border bg-background text-muted-foreground transition-colors hover:border-primary/40 hover:text-foreground"
           >
             <ArrowLeft className="h-4 w-4" />
           </button>
@@ -1525,16 +1553,16 @@ export function WhiteboardStudioView({ me }: WhiteboardStudioViewProps) {
               setSaveStatus("dirty");
             }}
             aria-label="Whiteboard title"
-            className="min-w-[120px] max-w-[230px] truncate rounded-lg border border-transparent bg-transparent px-2 py-1 font-display text-base font-medium text-[#F3F0E8] outline-none transition-colors hover:border-white/10 focus:border-[#8FAF94]/50 focus:bg-[#101411]/70"
+            className="min-w-[120px] max-w-[230px] truncate rounded-lg border border-transparent bg-transparent px-2 py-1 font-display text-base font-medium text-foreground outline-none transition-colors hover:border-border focus:border-primary focus:bg-background"
           />
 
           <span
             className={`hidden shrink-0 rounded-full border px-2 py-0.5 text-[11px] font-medium xl:inline-flex ${
               board.status === "published"
-                ? "border-[#8FAF94]/40 bg-[#8FAF94]/15 text-[#8FAF94]"
+                ? "border-primary/40 bg-primary/15 text-primary"
                 : board.status === "archived"
-                  ? "border-[#D6C29F]/35 bg-[#D6C29F]/10 text-[#D6C29F]"
-                  : "border-white/15 bg-white/5 text-[#A6B0A8]"
+                  ? "border-ochre/35 bg-ochre/10 text-ochre"
+                  : "border-border bg-muted/60 text-muted-foreground"
             }`}
           >
             {board.latest_published_version_number > 0
@@ -1547,9 +1575,9 @@ export function WhiteboardStudioView({ me }: WhiteboardStudioViewProps) {
               type="button"
               onClick={() => setImportModalOpen(true)}
               title="Import a published Lesson Studio version onto this whiteboard"
-              className="inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border border-[#D6C29F]/35 bg-[#D6C29F]/12 px-2.5 text-xs font-medium text-[#F3F0E8] transition-colors hover:bg-[#D6C29F]/22"
+              className="inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border border-ochre/35 bg-ochre/12 px-2.5 text-xs font-medium text-foreground transition-colors hover:bg-ochre/22"
             >
-              <BookOpen className="h-3.5 w-3.5 text-[#D6C29F]" />
+              <BookOpen className="h-3.5 w-3.5 text-ochre" />
               <span className="hidden sm:inline">Import Lesson</span>
             </button>
           )}
@@ -1561,21 +1589,21 @@ export function WhiteboardStudioView({ me }: WhiteboardStudioViewProps) {
               title="Toggle pinned Lesson Companion Drawer"
               className={`relative inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border px-2.5 text-xs font-medium transition-colors ${
                 companionOpen
-                  ? "border-[#8FAF94]/50 bg-[#8FAF94]/20 text-[#F3F0E8]"
-                  : "border-white/12 bg-[#101411]/70 text-[#A6B0A8] hover:text-[#F3F0E8]"
+                  ? "border-primary/50 bg-primary/20 text-foreground"
+                  : "border-border bg-background text-muted-foreground hover:text-foreground"
               }`}
             >
               <span>Lesson v{pinnedLessonVersionNum}</span>
               {hasNewerLessonVersion && (
                 <span
                   title={`Newer version v${latestLessonVersionNum} available`}
-                  className="h-2 w-2 rounded-full bg-[#D6C29F]"
+                  className="h-2 w-2 rounded-full bg-ochre"
                 />
               )}
             </button>
           )}
 
-          <span className="hidden text-xs text-[#A6B0A8] 2xl:inline">
+          <span className="hidden text-xs text-muted-foreground 2xl:inline">
             {isLive
               ? collabConnState === "connected"
                 ? "Live Synced"
@@ -1599,13 +1627,13 @@ export function WhiteboardStudioView({ me }: WhiteboardStudioViewProps) {
         {/* Center: Undo/Redo, Snap-to-Grid & Zoom / Fit to Content */}
         <div className="flex items-center gap-1.5">
           {effectiveCanEdit && (
-            <div className="flex items-center rounded-lg border border-white/10 bg-[#101411]/70 p-0.5">
+            <div className="flex items-center rounded-lg border border-border bg-background p-0.5">
               <button
                 type="button"
                 title="Undo (Ctrl+Z)"
                 disabled={!isLive && history.past.length === 0}
                 onClick={handleUndo}
-                className="rounded-md p-1.5 text-[#A6B0A8] hover:bg-white/5 hover:text-[#F3F0E8] disabled:opacity-35"
+                className="rounded-md p-1.5 text-muted-foreground hover:bg-muted/60 hover:text-foreground disabled:opacity-35"
               >
                 <Undo2 className="h-3.5 w-3.5" />
               </button>
@@ -1615,7 +1643,7 @@ export function WhiteboardStudioView({ me }: WhiteboardStudioViewProps) {
                   title="Redo (Ctrl+Shift+Z)"
                   disabled={history.future.length === 0}
                   onClick={handleRedo}
-                  className="rounded-md p-1.5 text-[#A6B0A8] hover:bg-white/5 hover:text-[#F3F0E8] disabled:opacity-35"
+                  className="rounded-md p-1.5 text-muted-foreground hover:bg-muted/60 hover:text-foreground disabled:opacity-35"
                 >
                   <Redo2 className="h-3.5 w-3.5" />
                 </button>
@@ -1623,12 +1651,12 @@ export function WhiteboardStudioView({ me }: WhiteboardStudioViewProps) {
             </div>
           )}
 
-          <div className="hidden items-center rounded-lg border border-white/10 bg-[#101411]/70 p-0.5 sm:flex">
+          <div className="hidden items-center rounded-lg border border-border bg-background p-0.5 sm:flex">
             <button
               type="button"
               title="Zoom out"
               onClick={() => canvasRef.current?.zoomBy(0.85)}
-              className="rounded-md p-1.5 text-[#A6B0A8] hover:bg-white/5 hover:text-[#F3F0E8]"
+              className="rounded-md p-1.5 text-muted-foreground hover:bg-muted/60 hover:text-foreground"
             >
               <ZoomOut className="h-3.5 w-3.5" />
             </button>
@@ -1636,7 +1664,7 @@ export function WhiteboardStudioView({ me }: WhiteboardStudioViewProps) {
               type="button"
               title="Reset to 100%"
               onClick={() => canvasRef.current?.resetZoom()}
-              className="min-w-[44px] rounded-md px-1.5 py-1 text-xs tabular-nums text-[#F3F0E8] hover:bg-white/5"
+              className="min-w-[44px] rounded-md px-1.5 py-1 text-xs tabular-nums text-foreground hover:bg-muted/60"
             >
               {zoomPercent}%
             </button>
@@ -1644,7 +1672,7 @@ export function WhiteboardStudioView({ me }: WhiteboardStudioViewProps) {
               type="button"
               title="Zoom in"
               onClick={() => canvasRef.current?.zoomBy(1.18)}
-              className="rounded-md p-1.5 text-[#A6B0A8] hover:bg-white/5 hover:text-[#F3F0E8]"
+              className="rounded-md p-1.5 text-muted-foreground hover:bg-muted/60 hover:text-foreground"
             >
               <ZoomIn className="h-3.5 w-3.5" />
             </button>
@@ -1652,7 +1680,7 @@ export function WhiteboardStudioView({ me }: WhiteboardStudioViewProps) {
               type="button"
               title="Fit all content to screen"
               onClick={() => canvasRef.current?.fitToPage()}
-              className="rounded-md p-1.5 text-[#A6B0A8] hover:bg-white/5 hover:text-[#F3F0E8]"
+              className="rounded-md p-1.5 text-muted-foreground hover:bg-muted/60 hover:text-foreground"
             >
               <Maximize2 className="h-3.5 w-3.5" />
             </button>
@@ -1669,8 +1697,8 @@ export function WhiteboardStudioView({ me }: WhiteboardStudioViewProps) {
               }
               className={`hidden h-8 items-center gap-1 rounded-lg border px-2 text-xs font-medium transition-colors md:inline-flex ${
                 snapToGrid
-                  ? "border-[#8FAF94]/50 bg-[#8FAF94]/20 text-[#F3F0E8]"
-                  : "border-white/10 bg-[#101411]/70 text-[#A6B0A8] hover:text-[#F3F0E8]"
+                  ? "border-primary/50 bg-primary/20 text-foreground"
+                  : "border-border bg-background text-muted-foreground hover:text-foreground"
               }`}
             >
               <Magnet className="h-3.5 w-3.5" />
@@ -1696,7 +1724,7 @@ export function WhiteboardStudioView({ me }: WhiteboardStudioViewProps) {
                 });
               }}
               title="Insert a saved game or create a new activity on this board"
-              className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg border border-[#D6C29F]/40 bg-[#D6C29F]/14 px-2.5 text-xs font-medium text-[#D6C29F] transition-colors hover:bg-[#D6C29F]/24"
+              className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg border border-ochre/40 bg-ochre/14 px-2.5 text-xs font-medium text-ochre transition-colors hover:bg-ochre/24"
             >
               <Gamepad2 className="h-3.5 w-3.5" />
               <span className="hidden sm:inline">Games</span>
@@ -1709,8 +1737,8 @@ export function WhiteboardStudioView({ me }: WhiteboardStudioViewProps) {
             title="Toggle properties & layers inspector"
             className={`inline-flex h-8 items-center gap-1.5 rounded-lg border px-2.5 text-xs font-medium transition-colors ${
               showInspector
-                ? "border-[#8FAF94]/45 bg-[#8FAF94]/15 text-[#F3F0E8]"
-                : "border-white/10 bg-[#101411]/70 text-[#A6B0A8] hover:text-[#F3F0E8]"
+                ? "border-primary/45 bg-primary/15 text-foreground"
+                : "border-border bg-background text-muted-foreground hover:text-foreground"
             }`}
           >
             <SlidersHorizontal className="h-3.5 w-3.5" />
@@ -1720,7 +1748,7 @@ export function WhiteboardStudioView({ me }: WhiteboardStudioViewProps) {
           <button
             type="button"
             onClick={() => void openVersionHistory()}
-            className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-white/10 bg-[#101411]/70 px-2.5 text-xs font-medium text-[#A6B0A8] transition-colors hover:border-white/20 hover:text-[#F3F0E8]"
+            className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-border bg-background px-2.5 text-xs font-medium text-muted-foreground transition-colors hover:border-border hover:text-foreground"
           >
             <History className="h-3.5 w-3.5" />
             <span className="hidden lg:inline">Versions</span>
@@ -1730,17 +1758,17 @@ export function WhiteboardStudioView({ me }: WhiteboardStudioViewProps) {
             <button
               type="button"
               onClick={() => setPublishOpen(true)}
-              className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-[#8FAF94]/50 bg-[#8FAF94]/20 px-3 text-xs font-medium text-[#F3F0E8] transition-colors hover:bg-[#8FAF94]/30"
+              className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg bg-primary px-3 text-xs font-semibold text-primary-foreground transition-opacity hover:opacity-92"
             >
-              <UploadCloud className="h-3.5 w-3.5 text-[#8FAF94]" />
+              <UploadCloud className="h-3.5 w-3.5" />
               <span>Publish</span>
             </button>
           )}
 
           {isLive && liveSession ? (
             <>
-              <span className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-[#8FAF94]/45 bg-[#8FAF94]/18 px-2.5 text-xs font-medium text-[#F3F0E8]">
-                <span className="h-2 w-2 animate-pulse rounded-full bg-[#8FAF94]" />
+              <span className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-primary/45 bg-primary/18 px-2.5 text-xs font-medium text-foreground">
+                <span className="h-2 w-2 animate-pulse rounded-full bg-primary" />
                 <span>Live</span>
               </span>
 
@@ -1752,7 +1780,7 @@ export function WhiteboardStudioView({ me }: WhiteboardStudioViewProps) {
                     onChange={(e) =>
                       void handleChangeLiveMode(e.target.value as CollaborationMode)
                     }
-                    className="hidden h-8 cursor-pointer rounded-lg border border-white/12 bg-[#101411]/85 px-2 text-xs text-[#F3F0E8] outline-none focus:border-[#8FAF94] md:inline-block"
+                    className="hidden h-8 cursor-pointer rounded-lg border border-border bg-background px-2 text-xs text-foreground outline-none focus:border-primary md:inline-block"
                   >
                     <option value="teacher_only">Teacher Only</option>
                     <option value="learner_view_only">View Only</option>
@@ -1766,14 +1794,14 @@ export function WhiteboardStudioView({ me }: WhiteboardStudioViewProps) {
                     type="button"
                     disabled={endingLive}
                     onClick={() => setEndLiveConfirmOpen(true)}
-                    className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg border border-[#D97373]/45 bg-[#D97373]/18 px-2.5 text-xs font-medium text-[#F4C2C2] transition-colors hover:bg-[#D97373]/28 disabled:opacity-50"
+                    className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg border border-destructive/45 bg-destructive/18 px-2.5 text-xs font-medium text-destructive transition-colors hover:bg-destructive/28 disabled:opacity-50"
                   >
                     <PhoneOff className="h-3.5 w-3.5" />
                     <span className="hidden sm:inline">End Live</span>
                   </button>
                 </>
               ) : (
-                <span className="hidden h-8 items-center rounded-lg border border-white/10 bg-[#101411]/70 px-2.5 text-[11px] text-[#A6B0A8] md:inline-flex">
+                <span className="hidden h-8 items-center rounded-lg border border-border bg-background px-2.5 text-[11px] text-muted-foreground md:inline-flex">
                   {COLLAB_MODE_LABELS[liveSession.collaboration_mode]}
                 </span>
               )}
@@ -1784,29 +1812,31 @@ export function WhiteboardStudioView({ me }: WhiteboardStudioViewProps) {
                 type="button"
                 disabled={launchingLive}
                 onClick={() => void handleGoLive()}
-                className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg border border-[#D6C29F]/45 bg-[#D6C29F]/15 px-3 text-xs font-medium text-[#F3F0E8] transition-colors hover:bg-[#D6C29F]/25 disabled:opacity-50"
+                className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg bg-ochre px-3 text-xs font-semibold text-ochre-foreground transition-opacity hover:opacity-92 disabled:opacity-50"
               >
                 {launchingLive ? (
-                  <Loader2 className="h-3.5 w-3.5 animate-spin text-[#D6C29F]" />
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
                 ) : (
-                  <Radio className="h-3.5 w-3.5 text-[#D6C29F]" />
+                  <Radio className="h-3.5 w-3.5" />
                 )}
                 <span>{launchingLive ? "Connecting…" : "Go Live"}</span>
               </button>
             )
           )}
 
+          <ThemeToggle className="h-8 w-8" />
+
           <button
             type="button"
             onClick={() => setMoreMenuOpen((v) => !v)}
             title="More board actions"
-            className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-white/10 bg-[#101411]/70 text-[#A6B0A8] hover:text-[#F3F0E8]"
+            className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-background text-muted-foreground hover:text-foreground"
           >
             <MoreHorizontal className="h-4 w-4" />
           </button>
 
           {moreMenuOpen && (
-            <div className="absolute right-0 top-10 z-50 w-52 rounded-xl border border-white/15 bg-[#181F1A]/95 p-1.5 shadow-lg backdrop-blur-md">
+            <div className="absolute right-0 top-10 z-50 w-52 rounded-xl border border-border bg-card/95 p-1.5 shadow-lg backdrop-blur-md">
               {canEdit && (
                 <button
                   type="button"
@@ -1814,9 +1844,9 @@ export function WhiteboardStudioView({ me }: WhiteboardStudioViewProps) {
                     setMoreMenuOpen(false);
                     void persistDraftNow();
                   }}
-                  className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-xs text-[#F3F0E8] hover:bg-white/5"
+                  className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-xs text-foreground hover:bg-muted/60"
                 >
-                  <Save className="h-3.5 w-3.5 text-[#8FAF94]" />
+                  <Save className="h-3.5 w-3.5 text-primary" />
                   Save Draft Now
                 </button>
               )}
@@ -1827,33 +1857,33 @@ export function WhiteboardStudioView({ me }: WhiteboardStudioViewProps) {
                     setMoreMenuOpen(false);
                     setSettingsOpen(true);
                   }}
-                  className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-xs text-[#F3F0E8] hover:bg-white/5"
+                  className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-xs text-foreground hover:bg-muted/60"
                 >
-                  <Settings2 className="h-3.5 w-3.5 text-[#A6B0A8]" />
+                  <Settings2 className="h-3.5 w-3.5 text-muted-foreground" />
                   Board Details
                 </button>
               )}
               <button
                 type="button"
                 onClick={handleExportPng}
-                className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-xs text-[#F3F0E8] hover:bg-white/5"
+                className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-xs text-foreground hover:bg-muted/60"
               >
-                <Download className="h-3.5 w-3.5 text-[#A6B0A8]" />
+                <Download className="h-3.5 w-3.5 text-muted-foreground" />
                 Export Page PNG
               </button>
               <button
                 type="button"
                 onClick={() => void handleDuplicateBoard()}
-                className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-xs text-[#F3F0E8] hover:bg-white/5"
+                className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-xs text-foreground hover:bg-muted/60"
               >
-                <Copy className="h-3.5 w-3.5 text-[#A6B0A8]" />
+                <Copy className="h-3.5 w-3.5 text-muted-foreground" />
                 Duplicate Board
               </button>
               {canEdit && (
                 <button
                   type="button"
                   onClick={() => void handleToggleArchive()}
-                  className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-xs text-[#D6C29F] hover:bg-white/5"
+                  className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-xs text-ochre hover:bg-muted/60"
                 >
                   {board.status === "archived" ? (
                     <ArchiveRestore className="h-3.5 w-3.5" />
@@ -1870,7 +1900,7 @@ export function WhiteboardStudioView({ me }: WhiteboardStudioViewProps) {
 
       {/* Optimistic Concurrency Conflict Banner */}
       {saveStatus === "conflict" && (
-        <div className="flex items-center justify-between gap-3 border-b border-[#D47A6A]/40 bg-[#D47A6A]/15 px-4 py-2 text-xs text-[#F3F0E8]">
+        <div className="flex items-center justify-between gap-3 border-b border-destructive/40 bg-destructive/15 px-4 py-2 text-xs text-foreground">
           <span>
             This board was modified in another session. Reload to sync the
             latest revision before saving further changes.
@@ -1878,7 +1908,7 @@ export function WhiteboardStudioView({ me }: WhiteboardStudioViewProps) {
           <button
             type="button"
             onClick={() => void loadBoard()}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-[#D47A6A]/50 bg-[#101411]/80 px-3 py-1 font-medium hover:bg-[#101411]"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-destructive/50 bg-background px-3 py-1 font-medium hover:bg-background"
           >
             <RotateCcw className="h-3.5 w-3.5" />
             Reload Latest
@@ -1933,7 +1963,7 @@ export function WhiteboardStudioView({ me }: WhiteboardStudioViewProps) {
           {/* Floating Left Tool Rail */}
           <div
             onPointerDown={(e) => e.stopPropagation()}
-            className="pointer-events-auto absolute left-3 top-1/2 z-20 flex -translate-y-1/2 flex-col items-center gap-1 rounded-2xl border border-white/12 bg-[#181F1A]/92 p-1.5 shadow-lg backdrop-blur-md"
+            className="pointer-events-auto absolute left-3 top-1/2 z-20 flex -translate-y-1/2 flex-col items-center gap-1 rounded-2xl border border-border bg-card/92 p-1.5 shadow-lg backdrop-blur-md"
           >
             {toolItems
               .filter((item) => effectiveCanEdit || !item.editOnly)
@@ -1947,23 +1977,23 @@ export function WhiteboardStudioView({ me }: WhiteboardStudioViewProps) {
                     onClick={() => handleRailToolClick(item)}
                     className={`relative flex h-9 w-9 items-center justify-center rounded-xl border transition-colors ${
                       active
-                        ? "border-[#8FAF94]/50 bg-[#8FAF94]/22 text-[#F3F0E8]"
-                        : "border-transparent text-[#A6B0A8] hover:bg-white/5 hover:text-[#F3F0E8]"
+                        ? "border-primary/50 bg-primary/22 text-foreground"
+                        : "border-transparent text-muted-foreground hover:bg-muted/60 hover:text-foreground"
                     }`}
                   >
                     <item.icon className="h-4 w-4" />
                     {item.hasFlyout && (
-                      <span className="absolute bottom-1 right-1 h-1 w-1 rounded-full bg-[#D6C29F]/70" />
+                      <span className="absolute bottom-1 right-1 h-1 w-1 rounded-full bg-ochre/70" />
                     )}
                   </button>
                 );
               })}
 
             {canEdit && (
-              <div className="mt-1 flex flex-col items-center gap-1.5 border-t border-white/10 pt-1.5">
+              <div className="mt-1 flex flex-col items-center gap-1.5 border-t border-border pt-1.5">
                 <button
                   type="button"
-                  title="Games & Interactive Activities — Pick from Library or Create"
+                  title="Games & Interactive Activities: Pick from Library or Create"
                   onClick={() => {
                     setActiveFlyout(null);
                     setEduPaletteOpen(false);
@@ -1975,7 +2005,7 @@ export function WhiteboardStudioView({ me }: WhiteboardStudioViewProps) {
                       targetObject: null,
                     });
                   }}
-                  className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-xl border border-[#D6C29F]/40 bg-[#D6C29F]/14 text-[#D6C29F] transition-colors hover:bg-[#D6C29F]/25"
+                  className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-xl border border-ochre/40 bg-ochre/14 text-ochre transition-colors hover:bg-ochre/25"
                 >
                   <Gamepad2 className="h-4.5 w-4.5" />
                 </button>
@@ -1988,8 +2018,8 @@ export function WhiteboardStudioView({ me }: WhiteboardStudioViewProps) {
                   }}
                   className={`flex h-9 w-9 items-center justify-center rounded-xl border transition-colors ${
                     eduPaletteOpen
-                      ? "border-[#D6C29F]/60 bg-[#D6C29F]/22 text-[#F3F0E8]"
-                      : "border-[#8FAF94]/35 bg-[#8FAF94]/14 text-[#8FAF94] hover:bg-[#8FAF94]/25"
+                      ? "border-ochre/60 bg-ochre/22 text-foreground"
+                      : "border-primary/35 bg-primary/14 text-primary hover:bg-primary/25"
                   }`}
                 >
                   <GraduationCap className="h-4.5 w-4.5" />
@@ -2007,16 +2037,16 @@ export function WhiteboardStudioView({ me }: WhiteboardStudioViewProps) {
           {effectiveCanEdit && activeFlyout && (
             <div
               onPointerDown={(e) => e.stopPropagation()}
-              className="pointer-events-auto absolute left-16 top-1/2 z-30 w-60 -translate-y-1/2 rounded-2xl border border-white/15 bg-[#181F1A]/96 p-3 shadow-xl backdrop-blur-md"
+              className="pointer-events-auto absolute left-16 top-1/2 z-30 w-60 -translate-y-1/2 rounded-2xl border border-border bg-card/96 p-3 shadow-xl backdrop-blur-md"
             >
               {/* Shape Visual Flyout */}
               {activeFlyout === "shape" && (
                 <div className="space-y-2.5">
                   <div className="flex items-center justify-between">
-                    <span className="text-[11px] font-semibold uppercase tracking-wider text-[#8FAF94]">
+                    <span className="text-[11px] font-semibold uppercase tracking-wider text-primary">
                       Shapes
                     </span>
-                    <span className="text-[10px] text-[#A6B0A8]">
+                    <span className="text-[10px] text-muted-foreground">
                       Hold Shift for 1:1
                     </span>
                   </div>
@@ -2036,8 +2066,8 @@ export function WhiteboardStudioView({ me }: WhiteboardStudioViewProps) {
                           }}
                           className={`flex flex-col items-center gap-1 rounded-xl border py-2 text-[10px] transition-colors ${
                             active
-                              ? "border-[#8FAF94]/55 bg-[#8FAF94]/20 text-[#F3F0E8]"
-                              : "border-white/10 bg-[#101411]/65 text-[#A6B0A8] hover:text-[#F3F0E8]"
+                              ? "border-primary/55 bg-primary/20 text-foreground"
+                              : "border-border bg-background text-muted-foreground hover:text-foreground"
                           }`}
                         >
                           <opt.icon className="h-4 w-4" />
@@ -2046,7 +2076,7 @@ export function WhiteboardStudioView({ me }: WhiteboardStudioViewProps) {
                       );
                     })}
                   </div>
-                  <div className="grid grid-cols-2 gap-1.5 border-t border-white/10 pt-2">
+                  <div className="grid grid-cols-2 gap-1.5 border-t border-border pt-2">
                     {(["clean", "sketch"] as const).map((mode) => (
                       <button
                         key={mode}
@@ -2056,8 +2086,8 @@ export function WhiteboardStudioView({ me }: WhiteboardStudioViewProps) {
                         }
                         className={`rounded-lg border py-1 text-[11px] capitalize ${
                           toolSettings.styleMode === mode
-                            ? "border-[#8FAF94]/50 bg-[#8FAF94]/20 text-[#F3F0E8]"
-                            : "border-white/10 bg-[#101411]/60 text-[#A6B0A8]"
+                            ? "border-primary/50 bg-primary/20 text-foreground"
+                            : "border-border bg-background text-muted-foreground"
                         }`}
                       >
                         {mode === "clean" ? "Clean Crisp" : "Hand Sketch"}
@@ -2071,15 +2101,15 @@ export function WhiteboardStudioView({ me }: WhiteboardStudioViewProps) {
               {(activeFlyout === "line" || activeFlyout === "arrow") && (
                 <div className="space-y-2.5">
                   <div className="flex items-center justify-between">
-                    <span className="text-[11px] font-semibold uppercase tracking-wider text-[#8FAF94]">
+                    <span className="text-[11px] font-semibold uppercase tracking-wider text-primary">
                       Connectors
                     </span>
-                    <span className="text-[10px] text-[#A6B0A8]">
+                    <span className="text-[10px] text-muted-foreground">
                       Shift snaps 45°
                     </span>
                   </div>
                   <div className="space-y-1">
-                    <span className="text-[10px] text-[#A6B0A8]">Endpoints</span>
+                    <span className="text-[10px] text-muted-foreground">Endpoints</span>
                     <div className="grid grid-cols-3 gap-1">
                       {(
                         [
@@ -2100,8 +2130,8 @@ export function WhiteboardStudioView({ me }: WhiteboardStudioViewProps) {
                           }}
                           className={`rounded-lg border py-1 text-[11px] ${
                             (tool === "line" ? "line" : toolSettings.lineKind) === opt.id
-                              ? "border-[#8FAF94]/50 bg-[#8FAF94]/20 text-[#F3F0E8]"
-                              : "border-white/10 bg-[#101411]/60 text-[#A6B0A8]"
+                              ? "border-primary/50 bg-primary/20 text-foreground"
+                              : "border-border bg-background text-muted-foreground"
                           }`}
                         >
                           {opt.label}
@@ -2110,7 +2140,7 @@ export function WhiteboardStudioView({ me }: WhiteboardStudioViewProps) {
                     </div>
                   </div>
                   <div className="space-y-1">
-                    <span className="text-[10px] text-[#A6B0A8]">Routing</span>
+                    <span className="text-[10px] text-muted-foreground">Routing</span>
                     <div className="grid grid-cols-3 gap-1">
                       {(["straight", "curved", "elbow"] as LineRouting[]).map(
                         (r) => (
@@ -2125,8 +2155,8 @@ export function WhiteboardStudioView({ me }: WhiteboardStudioViewProps) {
                             }
                             className={`rounded-lg border py-1 text-[11px] capitalize ${
                               toolSettings.lineRouting === r
-                                ? "border-[#8FAF94]/50 bg-[#8FAF94]/20 text-[#F3F0E8]"
-                                : "border-white/10 bg-[#101411]/60 text-[#A6B0A8]"
+                                ? "border-primary/50 bg-primary/20 text-foreground"
+                                : "border-border bg-background text-muted-foreground"
                             }`}
                           >
                             {r}
@@ -2136,7 +2166,7 @@ export function WhiteboardStudioView({ me }: WhiteboardStudioViewProps) {
                     </div>
                   </div>
                   <div className="space-y-1">
-                    <span className="text-[10px] text-[#A6B0A8]">Line Pattern</span>
+                    <span className="text-[10px] text-muted-foreground">Line Pattern</span>
                     <div className="grid grid-cols-3 gap-1">
                       {(["solid", "dashed", "dotted"] as StrokeDashPreset[]).map(
                         (d) => (
@@ -2151,8 +2181,8 @@ export function WhiteboardStudioView({ me }: WhiteboardStudioViewProps) {
                             }
                             className={`rounded-lg border py-1 text-[11px] capitalize ${
                               toolSettings.strokeDash === d
-                                ? "border-[#8FAF94]/50 bg-[#8FAF94]/20 text-[#F3F0E8]"
-                                : "border-white/10 bg-[#101411]/60 text-[#A6B0A8]"
+                                ? "border-primary/50 bg-primary/20 text-foreground"
+                                : "border-border bg-background text-muted-foreground"
                             }`}
                           >
                             {d}
@@ -2167,7 +2197,7 @@ export function WhiteboardStudioView({ me }: WhiteboardStudioViewProps) {
               {/* Pen & Highlighter Quick-Pen Flyout */}
               {(activeFlyout === "pen" || activeFlyout === "highlighter") && (
                 <div className="space-y-2.5">
-                  <span className="text-[11px] font-semibold uppercase tracking-wider text-[#8FAF94]">
+                  <span className="text-[11px] font-semibold uppercase tracking-wider text-primary">
                     {activeFlyout === "highlighter"
                       ? "Highlighter Ink"
                       : "Quick Pens"}
@@ -2184,8 +2214,8 @@ export function WhiteboardStudioView({ me }: WhiteboardStudioViewProps) {
                             onClick={() => selectQuickPen(preset)}
                             className={`flex flex-col items-center gap-1 rounded-xl border py-2 text-[10px] ${
                               active
-                                ? "border-[#8FAF94]/55 bg-[#8FAF94]/20 text-[#F3F0E8]"
-                                : "border-white/10 bg-[#101411]/60 text-[#A6B0A8]"
+                                ? "border-primary/55 bg-primary/20 text-foreground"
+                                : "border-border bg-background text-muted-foreground"
                             }`}
                           >
                             <span
@@ -2220,7 +2250,7 @@ export function WhiteboardStudioView({ me }: WhiteboardStudioViewProps) {
                         style={{ backgroundColor: sw.hex }}
                         className={`h-5 w-5 rounded-full border ${
                           toolSettings.strokeColor === sw.hex
-                            ? "scale-110 border-[#D6C29F] ring-2 ring-[#8FAF94]/60"
+                            ? "scale-110 border-ochre ring-2 ring-primary"
                             : "border-white/25"
                         }`}
                       />
@@ -2228,7 +2258,7 @@ export function WhiteboardStudioView({ me }: WhiteboardStudioViewProps) {
                   </div>
 
                   <div className="flex items-center gap-2">
-                    <span className="text-[11px] text-[#A6B0A8]">Size</span>
+                    <span className="text-[11px] text-muted-foreground">Size</span>
                     <input
                       type="range"
                       min={activeFlyout === "highlighter" ? 12 : 2}
@@ -2249,7 +2279,7 @@ export function WhiteboardStudioView({ me }: WhiteboardStudioViewProps) {
                           updateActiveQuickPen({ size: sz });
                         }
                       }}
-                      className="flex-1 accent-[#8FAF94]"
+                      className="flex-1 accent-primary"
                     />
                     <span className="w-8 text-right text-[11px] tabular-nums">
                       {activeFlyout === "highlighter"
@@ -2264,7 +2294,7 @@ export function WhiteboardStudioView({ me }: WhiteboardStudioViewProps) {
               {/* Eraser Mode Flyout (Ink-Only safe default vs All Objects) */}
               {activeFlyout === "eraser" && (
                 <div className="space-y-2">
-                  <span className="text-[11px] font-semibold uppercase tracking-wider text-[#8FAF94]">
+                  <span className="text-[11px] font-semibold uppercase tracking-wider text-primary">
                     Eraser Scope
                   </span>
                   {(
@@ -2272,7 +2302,7 @@ export function WhiteboardStudioView({ me }: WhiteboardStudioViewProps) {
                       {
                         id: "ink_only",
                         title: "Ink Strokes Only",
-                        desc: "Safe default — preserves diagrams, math & lesson cards",
+                        desc: "Safe default: preserves diagrams, math & lesson cards",
                       },
                       {
                         id: "all",
@@ -2293,8 +2323,8 @@ export function WhiteboardStudioView({ me }: WhiteboardStudioViewProps) {
                       }}
                       className={`flex w-full flex-col rounded-xl border p-2 text-left transition-colors ${
                         toolSettings.eraserMode === opt.id
-                          ? "border-[#8FAF94]/55 bg-[#8FAF94]/18 text-[#F3F0E8]"
-                          : "border-white/10 bg-[#101411]/60 text-[#A6B0A8] hover:text-[#F3F0E8]"
+                          ? "border-primary/55 bg-primary/18 text-foreground"
+                          : "border-border bg-background text-muted-foreground hover:text-foreground"
                       }`}
                     >
                       <span className="text-xs font-medium">{opt.title}</span>
@@ -2391,7 +2421,7 @@ export function WhiteboardStudioView({ me }: WhiteboardStudioViewProps) {
           {/* Bottom Floating Page Navigation Strip */}
           <div
             onPointerDown={(e) => e.stopPropagation()}
-            className="pointer-events-auto absolute bottom-3 left-1/2 z-20 flex max-w-[92%] -translate-x-1/2 items-center gap-1.5 rounded-2xl border border-white/12 bg-[#181F1A]/92 px-2.5 py-1.5 backdrop-blur-md"
+            className="pointer-events-auto absolute bottom-3 left-1/2 z-20 flex max-w-[92%] -translate-x-1/2 items-center gap-1.5 rounded-2xl border border-border bg-card/92 px-2.5 py-1.5 backdrop-blur-md"
           >
             <div className="flex max-w-[52vw] items-center gap-1 overflow-x-auto">
               {sortedPages.map((p, idx) => {
@@ -2402,8 +2432,8 @@ export function WhiteboardStudioView({ me }: WhiteboardStudioViewProps) {
                     key={p.id}
                     className={`group flex shrink-0 items-center gap-1 rounded-xl border px-2 py-1 text-xs transition-colors ${
                       isActive
-                        ? "border-[#8FAF94]/50 bg-[#8FAF94]/20 text-[#F3F0E8]"
-                        : "border-transparent bg-transparent text-[#A6B0A8] hover:bg-white/5 hover:text-[#F3F0E8]"
+                        ? "border-primary/50 bg-primary/20 text-foreground"
+                        : "border-transparent bg-transparent text-muted-foreground hover:bg-muted/60 hover:text-foreground"
                     }`}
                   >
                     {isRenaming ? (
@@ -2427,7 +2457,7 @@ export function WhiteboardStudioView({ me }: WhiteboardStudioViewProps) {
                             e.currentTarget.blur();
                           }
                         }}
-                        className="w-24 rounded bg-[#101411] px-1.5 py-0.5 text-xs text-[#F3F0E8] outline-none"
+                        className="w-24 rounded bg-background px-1.5 py-0.5 text-xs text-foreground outline-none"
                       />
                     ) : (
                       <button
@@ -2467,7 +2497,7 @@ export function WhiteboardStudioView({ me }: WhiteboardStudioViewProps) {
                                 target_index: idx - 1,
                               })
                             }
-                            className="rounded p-0.5 text-[#A6B0A8] hover:bg-white/10 hover:text-[#F3F0E8]"
+                            className="rounded p-0.5 text-muted-foreground hover:bg-muted/60 hover:text-foreground"
                           >
                             <ChevronLeft className="h-3 w-3" />
                           </button>
@@ -2483,7 +2513,7 @@ export function WhiteboardStudioView({ me }: WhiteboardStudioViewProps) {
                                 target_index: idx + 1,
                               })
                             }
-                            className="rounded p-0.5 text-[#A6B0A8] hover:bg-white/10 hover:text-[#F3F0E8]"
+                            className="rounded p-0.5 text-muted-foreground hover:bg-muted/60 hover:text-foreground"
                           >
                             <ChevronRight className="h-3 w-3" />
                           </button>
@@ -2497,7 +2527,7 @@ export function WhiteboardStudioView({ me }: WhiteboardStudioViewProps) {
                               page_id: p.id,
                             })
                           }
-                          className="rounded p-0.5 text-[#A6B0A8] hover:bg-white/10 hover:text-[#F3F0E8]"
+                          className="rounded p-0.5 text-muted-foreground hover:bg-muted/60 hover:text-foreground"
                         >
                           <Copy className="h-3 w-3" />
                         </button>
@@ -2516,7 +2546,7 @@ export function WhiteboardStudioView({ me }: WhiteboardStudioViewProps) {
                               if (fallback) setActivePageId(fallback.id);
                               setSelectedIds([]);
                             }}
-                            className="rounded p-0.5 text-[#D47A6A] hover:bg-[#D47A6A]/15"
+                            className="rounded p-0.5 text-destructive hover:bg-destructive/15"
                           >
                             <Trash2 className="h-3 w-3" />
                           </button>
@@ -2529,19 +2559,19 @@ export function WhiteboardStudioView({ me }: WhiteboardStudioViewProps) {
             </div>
 
             {canEdit && (
-              <div className="relative border-l border-white/10 pl-1.5">
+              <div className="relative border-l border-border pl-1.5">
                 <button
                   type="button"
                   onClick={() => setAddPageMenuOpen((v) => !v)}
-                  className="inline-flex items-center gap-1 rounded-xl border border-[#8FAF94]/35 bg-[#8FAF94]/15 px-2.5 py-1 text-xs font-medium text-[#F3F0E8] hover:bg-[#8FAF94]/25"
+                  className="inline-flex items-center gap-1 rounded-xl border border-primary/35 bg-primary/15 px-2.5 py-1 text-xs font-medium text-foreground hover:bg-primary/25"
                 >
                   <Plus className="h-3.5 w-3.5" />
                   Page
                 </button>
 
                 {addPageMenuOpen && (
-                  <div className="absolute bottom-11 right-0 z-40 w-56 rounded-xl border border-white/15 bg-[#181F1A]/95 p-1.5 shadow-lg backdrop-blur-md">
-                    <div className="px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-[#A6B0A8]">
+                  <div className="absolute bottom-11 right-0 z-40 w-56 rounded-xl border border-border bg-card/95 p-1.5 shadow-lg backdrop-blur-md">
+                    <div className="px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
                       Add Page From Template
                     </div>
                     {WHITEBOARD_PAGE_TEMPLATES.map((tpl) => (
@@ -2557,12 +2587,12 @@ export function WhiteboardStudioView({ me }: WhiteboardStudioViewProps) {
                           });
                           setAddPageMenuOpen(false);
                         }}
-                        className="flex w-full flex-col rounded-lg px-2.5 py-1.5 text-left hover:bg-white/5"
+                        className="flex w-full flex-col rounded-lg px-2.5 py-1.5 text-left hover:bg-muted/60"
                       >
-                        <span className="text-xs font-medium text-[#F3F0E8]">
+                        <span className="text-xs font-medium text-foreground">
                           {tpl.label}
                         </span>
-                        <span className="text-[11px] text-[#A6B0A8]">
+                        <span className="text-[11px] text-muted-foreground">
                           {tpl.description}
                         </span>
                       </button>
@@ -2659,23 +2689,23 @@ export function WhiteboardStudioView({ me }: WhiteboardStudioViewProps) {
             onClick={() => setEndLiveConfirmOpen(false)}
           >
             <div
-              className="w-full max-w-md rounded-2xl border border-white/15 bg-[#181F1A] p-6 text-[#F3F0E8]"
+              className="w-full max-w-md rounded-2xl border border-border bg-card p-6 text-foreground"
               onClick={(e) => e.stopPropagation()}
             >
               <div className="flex items-center justify-between">
                 <h2 className="flex items-center gap-2 font-display text-lg font-semibold">
-                  <PhoneOff className="h-4 w-4 text-[#D97373]" />
+                  <PhoneOff className="h-4 w-4 text-destructive" />
                   End Live Session?
                 </h2>
                 <button
                   type="button"
                   onClick={() => setEndLiveConfirmOpen(false)}
-                  className="cursor-pointer rounded-lg p-1 text-[#A6B0A8] hover:bg-white/10 hover:text-[#F3F0E8]"
+                  className="cursor-pointer rounded-lg p-1 text-muted-foreground hover:bg-muted/60 hover:text-foreground"
                 >
                   <X className="h-4 w-4" />
                 </button>
               </div>
-              <p className="mt-2 text-xs leading-relaxed text-[#A6B0A8]">
+              <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
                 Ending the live session disconnects LiveKit audio/video for all
                 participants and saves your live board changes directly to this
                 board&apos;s draft. Any published board versions and source lessons
@@ -2685,7 +2715,7 @@ export function WhiteboardStudioView({ me }: WhiteboardStudioViewProps) {
                 <button
                   type="button"
                   onClick={() => setEndLiveConfirmOpen(false)}
-                  className="cursor-pointer rounded-xl border border-white/12 px-4 py-2 text-xs text-[#A6B0A8] hover:text-[#F3F0E8]"
+                  className="cursor-pointer rounded-xl border border-border px-4 py-2 text-xs text-muted-foreground hover:text-foreground"
                 >
                   Keep Teaching
                 </button>
@@ -2693,7 +2723,7 @@ export function WhiteboardStudioView({ me }: WhiteboardStudioViewProps) {
                   type="button"
                   disabled={endingLive}
                   onClick={() => void handleEndLiveConfirmed()}
-                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-[#D97373]/50 bg-[#D97373]/20 px-4 py-2 text-xs font-semibold text-[#F4C2C2] hover:bg-[#D97373]/30 disabled:opacity-50"
+                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-destructive/50 bg-destructive/20 px-4 py-2 text-xs font-semibold text-destructive hover:bg-destructive/30 disabled:opacity-50"
                 >
                   <PhoneOff className="h-3.5 w-3.5" />
                   {endingLive ? "Ending…" : "End Live & Save"}
@@ -2708,27 +2738,27 @@ export function WhiteboardStudioView({ me }: WhiteboardStudioViewProps) {
       {publishOpen && (
         <OverlayPortal>
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 p-4 backdrop-blur-sm">
-            <div className="w-full max-w-md rounded-2xl border border-white/15 bg-[#181F1A] p-6">
+            <div className="w-full max-w-md rounded-2xl border border-border bg-card p-6">
               <div className="flex items-center justify-between">
-                <h2 className="font-display text-lg font-semibold text-[#F3F0E8]">
+                <h2 className="font-display text-lg font-semibold text-foreground">
                   Publish Immutable Version
                 </h2>
                 <button
                   type="button"
                   onClick={() => setPublishOpen(false)}
-                  className="rounded-lg p-1 text-[#A6B0A8] hover:bg-white/10 hover:text-[#F3F0E8]"
+                  className="rounded-lg p-1 text-muted-foreground hover:bg-muted/60 hover:text-foreground"
                 >
                   <X className="h-4 w-4" />
                 </button>
               </div>
-              <p className="mt-2 text-xs leading-relaxed text-[#A6B0A8]">
+              <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
                 Publishing freezes your current {sortedPages.length}-page
                 board into immutable version v
                 {board.latest_published_version_number + 1}. You can restore any
                 published snapshot into your draft at any time.
               </p>
               <label className="mt-4 block space-y-1.5">
-                <span className="text-xs font-medium text-[#F3F0E8]">
+                <span className="text-xs font-medium text-foreground">
                   Version Summary (optional)
                 </span>
                 <textarea
@@ -2736,14 +2766,14 @@ export function WhiteboardStudioView({ me }: WhiteboardStudioViewProps) {
                   value={changeSummary}
                   onChange={(e) => setChangeSummary(e.target.value)}
                   placeholder="e.g. Added coordinate graph page and guided practice shapes"
-                  className="w-full rounded-xl border border-white/12 bg-[#101411] px-3 py-2 text-sm text-[#F3F0E8] outline-none focus:border-[#8FAF94]"
+                  className="w-full rounded-xl border border-border bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-primary"
                 />
               </label>
               <div className="mt-5 flex justify-end gap-2">
                 <button
                   type="button"
                   onClick={() => setPublishOpen(false)}
-                  className="rounded-xl border border-white/12 px-4 py-2 text-xs font-medium text-[#A6B0A8] hover:text-[#F3F0E8]"
+                  className="rounded-xl border border-border px-4 py-2 text-xs font-medium text-muted-foreground hover:text-foreground"
                 >
                   Cancel
                 </button>
@@ -2751,9 +2781,9 @@ export function WhiteboardStudioView({ me }: WhiteboardStudioViewProps) {
                   type="button"
                   disabled={publishing}
                   onClick={() => void handlePublish()}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-[#8FAF94]/50 bg-[#8FAF94]/20 px-4 py-2 text-xs font-medium text-[#F3F0E8] hover:bg-[#8FAF94]/30 disabled:opacity-50"
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-primary/50 bg-primary/20 px-4 py-2 text-xs font-medium text-foreground hover:bg-primary/30 disabled:opacity-50"
                 >
-                  <UploadCloud className="h-3.5 w-3.5 text-[#8FAF94]" />
+                  <UploadCloud className="h-3.5 w-3.5 text-primary" />
                   {publishing
                     ? "Publishing..."
                     : `Publish v${board.latest_published_version_number + 1}`}
@@ -2768,20 +2798,20 @@ export function WhiteboardStudioView({ me }: WhiteboardStudioViewProps) {
       {versionsOpen && (
         <OverlayPortal>
           <div className="fixed inset-0 z-50 flex justify-end bg-black/60 backdrop-blur-sm">
-            <div className="flex h-full w-full max-w-md flex-col border-l border-white/15 bg-[#181F1A] p-5">
-              <div className="flex items-center justify-between border-b border-white/10 pb-3">
+            <div className="flex h-full w-full max-w-md flex-col border-l border-border bg-card p-5">
+              <div className="flex items-center justify-between border-b border-border pb-3">
                 <div>
-                  <h2 className="font-display text-lg font-semibold text-[#F3F0E8]">
+                  <h2 className="font-display text-lg font-semibold text-foreground">
                     Version History
                   </h2>
-                  <p className="text-xs text-[#A6B0A8]">
+                  <p className="text-xs text-muted-foreground">
                     Immutable published snapshots of this whiteboard
                   </p>
                 </div>
                 <button
                   type="button"
                   onClick={() => setVersionsOpen(false)}
-                  className="rounded-lg p-1.5 text-[#A6B0A8] hover:bg-white/10 hover:text-[#F3F0E8]"
+                  className="rounded-lg p-1.5 text-muted-foreground hover:bg-muted/60 hover:text-foreground"
                 >
                   <X className="h-4 w-4" />
                 </button>
@@ -2789,11 +2819,11 @@ export function WhiteboardStudioView({ me }: WhiteboardStudioViewProps) {
 
               <div className="mt-4 flex-1 space-y-2.5 overflow-y-auto">
                 {loadingVersions ? (
-                  <p className="py-8 text-center text-xs text-[#A6B0A8]">
+                  <p className="py-8 text-center text-xs text-muted-foreground">
                     Loading versions...
                   </p>
                 ) : versions.length === 0 ? (
-                  <div className="rounded-xl border border-white/10 bg-[#101411]/60 p-5 text-center text-xs text-[#A6B0A8]">
+                  <div className="rounded-xl border border-border bg-background p-5 text-center text-xs text-muted-foreground">
                     No published versions yet. Publish your board to create an
                     immutable v1 snapshot.
                   </div>
@@ -2801,17 +2831,17 @@ export function WhiteboardStudioView({ me }: WhiteboardStudioViewProps) {
                   versions.map((ver) => (
                     <div
                       key={ver.id}
-                      className="rounded-xl border border-white/10 bg-[#101411]/65 p-3.5"
+                      className="rounded-xl border border-border bg-background p-3.5"
                     >
                       <div className="flex items-center justify-between">
-                        <span className="inline-flex items-center gap-1.5 rounded-full border border-[#8FAF94]/35 bg-[#8FAF94]/15 px-2.5 py-0.5 text-xs font-semibold text-[#8FAF94]">
+                        <span className="inline-flex items-center gap-1.5 rounded-full border border-primary/35 bg-primary/15 px-2.5 py-0.5 text-xs font-semibold text-primary">
                           v{ver.version_number}
                         </span>
-                        <span className="text-[11px] text-[#A6B0A8]">
+                        <span className="text-[11px] text-muted-foreground">
                           {new Date(ver.created_at).toLocaleString()}
                         </span>
                       </div>
-                      <p className="mt-2 text-xs text-[#F3F0E8]">
+                      <p className="mt-2 text-xs text-foreground">
                         {ver.change_summary || "No change notes recorded."}
                       </p>
                       {canEdit && (
@@ -2822,9 +2852,9 @@ export function WhiteboardStudioView({ me }: WhiteboardStudioViewProps) {
                             onClick={() =>
                               void handleRestoreVersion(ver.version_number)
                             }
-                            className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-[#181F1A] px-2.5 py-1.5 text-xs font-medium text-[#F3F0E8] hover:border-[#8FAF94]/50 disabled:opacity-50"
+                            className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-card px-2.5 py-1.5 text-xs font-medium text-foreground hover:border-primary/50 disabled:opacity-50"
                           >
-                            <RotateCcw className="h-3 w-3 text-[#D6C29F]" />
+                            <RotateCcw className="h-3 w-3 text-ochre" />
                             {restoringVersionNum === ver.version_number
                               ? "Restoring..."
                               : "Restore to Draft"}
@@ -2844,22 +2874,22 @@ export function WhiteboardStudioView({ me }: WhiteboardStudioViewProps) {
       {settingsOpen && (
         <OverlayPortal>
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 p-4 backdrop-blur-sm">
-            <div className="w-full max-w-md rounded-2xl border border-white/15 bg-[#181F1A] p-6">
+            <div className="w-full max-w-md rounded-2xl border border-border bg-card p-6">
               <div className="flex items-center justify-between">
-                <h2 className="font-display text-lg font-semibold text-[#F3F0E8]">
+                <h2 className="font-display text-lg font-semibold text-foreground">
                   Whiteboard Details
                 </h2>
                 <button
                   type="button"
                   onClick={() => setSettingsOpen(false)}
-                  className="rounded-lg p-1 text-[#A6B0A8] hover:bg-white/10 hover:text-[#F3F0E8]"
+                  className="rounded-lg p-1 text-muted-foreground hover:bg-muted/60 hover:text-foreground"
                 >
                   <X className="h-4 w-4" />
                 </button>
               </div>
               <div className="mt-4 space-y-3">
                 <label className="block space-y-1">
-                  <span className="text-xs text-[#A6B0A8]">Description</span>
+                  <span className="text-xs text-muted-foreground">Description</span>
                   <textarea
                     rows={3}
                     value={description}
@@ -2867,12 +2897,12 @@ export function WhiteboardStudioView({ me }: WhiteboardStudioViewProps) {
                       setDescription(e.target.value);
                       setSaveStatus("dirty");
                     }}
-                    className="w-full rounded-xl border border-white/12 bg-[#101411] px-3 py-2 text-sm text-[#F3F0E8] outline-none focus:border-[#8FAF94]"
+                    className="w-full rounded-xl border border-border bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-primary"
                   />
                 </label>
                 <div className="grid grid-cols-2 gap-3">
                   <label className="block space-y-1">
-                    <span className="text-xs text-[#A6B0A8]">Subject</span>
+                    <span className="text-xs text-muted-foreground">Subject</span>
                     <input
                       type="text"
                       value={subject}
@@ -2881,11 +2911,11 @@ export function WhiteboardStudioView({ me }: WhiteboardStudioViewProps) {
                         setSaveStatus("dirty");
                       }}
                       placeholder="Mathematics"
-                      className="w-full rounded-xl border border-white/12 bg-[#101411] px-3 py-2 text-sm text-[#F3F0E8] outline-none focus:border-[#8FAF94]"
+                      className="w-full rounded-xl border border-border bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-primary"
                     />
                   </label>
                   <label className="block space-y-1">
-                    <span className="text-xs text-[#A6B0A8]">Grade Band</span>
+                    <span className="text-xs text-muted-foreground">Grade Band</span>
                     <input
                       type="text"
                       value={gradeBand}
@@ -2894,19 +2924,19 @@ export function WhiteboardStudioView({ me }: WhiteboardStudioViewProps) {
                         setSaveStatus("dirty");
                       }}
                       placeholder="Grades 6-8"
-                      className="w-full rounded-xl border border-white/12 bg-[#101411] px-3 py-2 text-sm text-[#F3F0E8] outline-none focus:border-[#8FAF94]"
+                      className="w-full rounded-xl border border-border bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-primary"
                     />
                   </label>
                 </div>
                 <label className="block space-y-1">
-                  <span className="text-xs text-[#A6B0A8]">Age Density</span>
+                  <span className="text-xs text-muted-foreground">Age Density</span>
                   <select
                     value={densityMode}
                     onChange={(e) => {
                       setDensityMode(e.target.value as WhiteboardDensityMode);
                       setSaveStatus("dirty");
                     }}
-                    className="w-full rounded-xl border border-white/12 bg-[#101411] px-3 py-2 text-sm text-[#F3F0E8] outline-none focus:border-[#8FAF94]"
+                    className="w-full rounded-xl border border-border bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-primary"
                   >
                     <option value="early_learners">Early Learners (Pre-K – K)</option>
                     <option value="primary">Primary (Grades 1–5)</option>
@@ -2922,7 +2952,7 @@ export function WhiteboardStudioView({ me }: WhiteboardStudioViewProps) {
                     setSettingsOpen(false);
                     void persistDraftNow();
                   }}
-                  className="rounded-xl border border-[#8FAF94]/50 bg-[#8FAF94]/20 px-4 py-2 text-xs font-medium text-[#F3F0E8] hover:bg-[#8FAF94]/30"
+                  className="rounded-xl border border-primary/50 bg-primary/20 px-4 py-2 text-xs font-medium text-foreground hover:bg-primary/30"
                 >
                   Save Details
                 </button>

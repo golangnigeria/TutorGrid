@@ -307,36 +307,36 @@ export function ActivityConfiguratorModal({
         onClick={onClose}
       >
         <div
-          className="flex max-h-[90vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-white/15 bg-[#181F1A] text-[#F3F0E8]"
+          className="flex max-h-[90vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-border bg-card text-foreground"
           onClick={(e) => e.stopPropagation()}
         >
           {/* Header */}
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 px-5 py-4">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-5 py-4">
             <div className="flex items-center gap-2.5">
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#8FAF94]/35 bg-[#8FAF94]/15 text-[#8FAF94]">
+              <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-primary/35 bg-primary/15 text-primary">
                 <ActivityIcon className="h-4.5 w-4.5" />
               </div>
               <div>
-                <h2 className="font-display text-base font-semibold text-[#F3F0E8]">
+                <h2 className="font-display text-base font-semibold text-foreground">
                   {loadedActivity
                     ? "Configure Activity"
                     : "Create Educational Activity"}
                 </h2>
-                <p className="text-xs text-[#A6B0A8]">
+                <p className="text-xs text-muted-foreground">
                   Sandboxed declarative runtime (`internal/activities`) · Zero executable scripts
                 </p>
               </div>
             </div>
 
             <div className="flex items-center gap-2">
-              <div className="inline-flex rounded-full border border-white/12 bg-[#101411] p-0.5 text-xs">
+              <div className="inline-flex rounded-full border border-border bg-background p-0.5 text-xs">
                 <button
                   type="button"
                   onClick={() => setTab("configure")}
                   className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3 py-1 transition-colors ${
                     tab === "configure"
-                      ? "bg-[#8FAF94]/25 font-medium text-[#F3F0E8]"
-                      : "text-[#A6B0A8] hover:text-[#F3F0E8]"
+                      ? "bg-primary/25 font-medium text-foreground"
+                      : "text-muted-foreground hover:text-foreground"
                   }`}
                 >
                   <SlidersHorizontal className="h-3.5 w-3.5" />
@@ -347,8 +347,8 @@ export function ActivityConfiguratorModal({
                   onClick={() => setTab("preview")}
                   className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3 py-1 transition-colors ${
                     tab === "preview"
-                      ? "bg-[#D6C29F]/25 font-medium text-[#F3F0E8]"
-                      : "text-[#A6B0A8] hover:text-[#F3F0E8]"
+                      ? "bg-ochre/25 font-medium text-foreground"
+                      : "text-muted-foreground hover:text-foreground"
                   }`}
                 >
                   <Eye className="h-3.5 w-3.5" />
@@ -363,8 +363,8 @@ export function ActivityConfiguratorModal({
                     }}
                     className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3 py-1 transition-colors ${
                       tab === "library"
-                        ? "bg-[#8FAF94]/25 font-medium text-[#F3F0E8]"
-                        : "text-[#A6B0A8] hover:text-[#F3F0E8]"
+                        ? "bg-primary/25 font-medium text-foreground"
+                        : "text-muted-foreground hover:text-foreground"
                     }`}
                   >
                     <FolderOpen className="h-3.5 w-3.5" />
@@ -376,7 +376,7 @@ export function ActivityConfiguratorModal({
               <button
                 type="button"
                 onClick={onClose}
-                className="cursor-pointer rounded-full border border-white/10 p-1.5 text-[#A6B0A8] hover:bg-white/10 hover:text-[#F3F0E8]"
+                className="cursor-pointer rounded-full border border-border p-1.5 text-muted-foreground hover:bg-muted/60 hover:text-foreground"
                 aria-label="Close activity configurator"
               >
                 <X className="h-4 w-4" />
@@ -387,14 +387,14 @@ export function ActivityConfiguratorModal({
           {/* Body */}
           <div className="min-h-0 flex-1 overflow-y-auto p-5">
             {loading ? (
-              <div className="flex h-64 items-center justify-center gap-2 text-sm text-[#A6B0A8]">
-                <Loader2 className="h-4 w-4 animate-spin text-[#8FAF94]" />
+              <div className="flex h-64 items-center justify-center gap-2 text-sm text-muted-foreground">
+                <Loader2 className="h-4 w-4 animate-spin text-primary" />
                 Loading activity configuration…
               </div>
             ) : tab === "library" ? (
               <div className="space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <p className="text-xs text-[#A6B0A8]">
+                  <p className="text-xs text-muted-foreground">
                     Pick any saved game or activity from your workspace to drop onto this whiteboard:
                   </p>
                   <div className="flex items-center gap-2">
@@ -403,12 +403,12 @@ export function ActivityConfiguratorModal({
                       value={librarySearch}
                       onChange={(e) => setLibrarySearch(e.target.value)}
                       placeholder="Filter games..."
-                      className="rounded-lg border border-white/12 bg-[#101411] px-2.5 py-1 text-xs text-[#F3F0E8] placeholder:text-[#7E8A80] focus:border-[#8FAF94]/60 focus:outline-none"
+                      className="rounded-lg border border-border bg-background px-2.5 py-1 text-xs text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none"
                     />
                     <Link
                       to="/activities"
                       onClick={onClose}
-                      className="inline-flex items-center gap-1 rounded-lg border border-white/12 bg-[#101411] px-2.5 py-1 text-[11px] font-medium text-[#D6C29F] hover:border-[#D6C29F]/45"
+                      className="inline-flex items-center gap-1 rounded-lg border border-border bg-background px-2.5 py-1 text-[11px] font-medium text-ochre hover:border-ochre/45"
                     >
                       Manage Library
                       <ExternalLink className="h-3 w-3" />
@@ -416,12 +416,12 @@ export function ActivityConfiguratorModal({
                   </div>
                 </div>
                 {loadingLibrary ? (
-                  <div className="flex h-40 items-center justify-center text-xs text-[#A6B0A8]">
-                    <Loader2 className="mr-2 h-4 w-4 animate-spin text-[#8FAF94]" />
+                  <div className="flex h-40 items-center justify-center text-xs text-muted-foreground">
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin text-primary" />
                     Loading workspace activities…
                   </div>
                 ) : libraryItems.length === 0 ? (
-                  <div className="rounded-xl border border-white/10 bg-[#101411]/70 p-6 text-center text-xs text-[#A6B0A8]">
+                  <div className="rounded-xl border border-border bg-background p-6 text-center text-xs text-muted-foreground">
                     No saved activities in this workspace yet. Switch to Configure to create one.
                   </div>
                 ) : (
@@ -449,23 +449,23 @@ export function ActivityConfiguratorModal({
                           });
                           onClose();
                         }}
-                        className="flex cursor-pointer flex-col justify-between rounded-xl border border-white/12 bg-[#101411]/75 p-3.5 text-left transition-colors hover:border-[#8FAF94]/50 hover:bg-[#8FAF94]/10"
+                        className="flex cursor-pointer flex-col justify-between rounded-xl border border-border bg-background p-3.5 text-left transition-colors hover:border-primary/50 hover:bg-primary/10"
                       >
                         <div>
                           <div className="flex items-center justify-between gap-2">
-                            <span className="truncate font-display text-sm font-semibold text-[#F3F0E8]">
+                            <span className="truncate font-display text-sm font-semibold text-foreground">
                               {activity.title}
                             </span>
-                            <span className="shrink-0 rounded-full border border-white/12 bg-white/5 px-2 py-0.5 text-[10px] uppercase text-[#D6C29F]">
+                            <span className="shrink-0 rounded-full border border-border bg-muted/60 px-2 py-0.5 text-[10px] uppercase text-ochre">
                               {ACTIVITY_TYPE_META[activity.activity_type]?.shortLabel ??
                                 activity.activity_type}
                             </span>
                           </div>
-                          <p className="mt-1 line-clamp-2 text-xs text-[#A6B0A8]">
+                          <p className="mt-1 line-clamp-2 text-xs text-muted-foreground">
                             {activity.description || `${activity.subject} · ${activity.grade_band}`}
                           </p>
                         </div>
-                        <div className="mt-2.5 flex items-center justify-between text-[11px] text-[#8FAF94]">
+                        <div className="mt-2.5 flex items-center justify-between text-[11px] text-primary">
                           <span>
                             {activity.latest_published_version_number > 0
                               ? `Published v${activity.latest_published_version_number}`
@@ -496,7 +496,7 @@ export function ActivityConfiguratorModal({
                 <div className="grid gap-3 sm:grid-cols-2">
                   {!loadedActivity && (
                     <div className="sm:col-span-2">
-                      <label className="mb-1.5 block text-[11px] font-medium uppercase tracking-wider text-[#A6B0A8]">
+                      <label className="mb-1.5 block text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
                         Runtime Type
                       </label>
                       <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
@@ -513,14 +513,14 @@ export function ActivityConfiguratorModal({
                               }}
                               className={`cursor-pointer rounded-xl border px-3 py-2 text-left transition-colors ${
                                 activityType === t
-                                  ? "border-[#8FAF94]/60 bg-[#8FAF94]/15"
-                                  : "border-white/12 bg-[#101411]/70 hover:border-white/25"
+                                  ? "border-primary/60 bg-primary/15"
+                                  : "border-border bg-background hover:border-foreground/25"
                               }`}
                             >
-                              <div className="text-xs font-semibold text-[#F3F0E8]">
+                              <div className="text-xs font-semibold text-foreground">
                                 {meta.label}
                               </div>
-                              <div className="mt-0.5 line-clamp-2 text-[10px] text-[#A6B0A8]">
+                              <div className="mt-0.5 line-clamp-2 text-[10px] text-muted-foreground">
                                 {meta.description}
                               </div>
                             </button>
@@ -531,43 +531,43 @@ export function ActivityConfiguratorModal({
                   )}
 
                   <div>
-                    <label className="mb-1 block text-[11px] font-medium text-[#A6B0A8]">
+                    <label className="mb-1 block text-[11px] font-medium text-muted-foreground">
                       Title
                     </label>
                     <input
                       type="text"
                       value={title}
                       onChange={(e) => setTitle(e.target.value)}
-                      className="w-full rounded-xl border border-white/12 bg-[#101411] px-3 py-2 text-xs text-[#F3F0E8] outline-none focus:border-[#8FAF94]"
+                      className="w-full rounded-xl border border-border bg-background px-3 py-2 text-xs text-foreground outline-none focus:border-primary"
                       placeholder="Activity title"
                     />
                   </div>
 
                   <div className="grid grid-cols-3 gap-2">
                     <div>
-                      <label className="mb-1 block text-[11px] font-medium text-[#A6B0A8]">
+                      <label className="mb-1 block text-[11px] font-medium text-muted-foreground">
                         Subject
                       </label>
                       <input
                         type="text"
                         value={subject}
                         onChange={(e) => setSubject(e.target.value)}
-                        className="w-full rounded-xl border border-white/12 bg-[#101411] px-2.5 py-2 text-xs text-[#F3F0E8] outline-none focus:border-[#8FAF94]"
+                        className="w-full rounded-xl border border-border bg-background px-2.5 py-2 text-xs text-foreground outline-none focus:border-primary"
                       />
                     </div>
                     <div>
-                      <label className="mb-1 block text-[11px] font-medium text-[#A6B0A8]">
+                      <label className="mb-1 block text-[11px] font-medium text-muted-foreground">
                         Grade Band
                       </label>
                       <input
                         type="text"
                         value={gradeBand}
                         onChange={(e) => setGradeBand(e.target.value)}
-                        className="w-full rounded-xl border border-white/12 bg-[#101411] px-2.5 py-2 text-xs text-[#F3F0E8] outline-none focus:border-[#8FAF94]"
+                        className="w-full rounded-xl border border-border bg-background px-2.5 py-2 text-xs text-foreground outline-none focus:border-primary"
                       />
                     </div>
                     <div>
-                      <label className="mb-1 block text-[11px] font-medium text-[#A6B0A8]">
+                      <label className="mb-1 block text-[11px] font-medium text-muted-foreground">
                         Learner Mode
                       </label>
                       <select
@@ -575,7 +575,7 @@ export function ActivityConfiguratorModal({
                         onChange={(e) =>
                           setDensityMode(e.target.value as DensityMode)
                         }
-                        className="w-full rounded-xl border border-white/12 bg-[#101411] px-2 py-2 text-xs text-[#F3F0E8] outline-none focus:border-[#8FAF94]"
+                        className="w-full rounded-xl border border-border bg-background px-2 py-2 text-xs text-foreground outline-none focus:border-primary"
                       >
                         <option value="early_learners">Early Learners</option>
                         <option value="primary">Primary</option>
@@ -588,13 +588,13 @@ export function ActivityConfiguratorModal({
 
                 {/* Type-specific Declarative Schema Editor */}
                 {activityType !== "quick_quiz" && activityType !== "sort_match" ? (
-                  <div className="space-y-3 rounded-xl border border-[#D6C29F]/30 bg-[#101411]/70 p-4">
+                  <div className="space-y-3 rounded-xl border border-ochre/30 bg-background p-4">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div>
-                        <p className="text-xs font-semibold text-[#F3F0E8]">
+                        <p className="text-xs font-semibold text-foreground">
                           {ACTIVITY_TYPE_META[activityType].label} Starter Ready
                         </p>
-                        <p className="mt-0.5 text-[11px] text-[#A6B0A8]">
+                        <p className="mt-0.5 text-[11px] text-muted-foreground">
                           Pre-configured with curated starter items. Switch to Live Preview above to test, or open in the full Activity Studio to customize every slot, pair, or diagram hotspot pin.
                         </p>
                       </div>
@@ -602,7 +602,7 @@ export function ActivityConfiguratorModal({
                         <Link
                           to={`/activities/${loadedActivity.id}`}
                           onClick={onClose}
-                          className="inline-flex items-center gap-1.5 rounded-lg border border-[#8FAF94]/45 bg-[#8FAF94]/16 px-3 py-1.5 text-xs font-semibold text-[#8FAF94] hover:bg-[#8FAF94]/25"
+                          className="inline-flex items-center gap-1.5 rounded-lg border border-primary/45 bg-primary/16 px-3 py-1.5 text-xs font-semibold text-primary hover:bg-primary/25"
                         >
                           Open Full Studio
                           <ExternalLink className="h-3.5 w-3.5" />
@@ -612,9 +612,9 @@ export function ActivityConfiguratorModal({
                   </div>
                 ) : activityType === "quick_quiz" ? (
                   <div className="space-y-4">
-                    <div className="grid gap-3 rounded-xl border border-white/10 bg-[#101411]/65 p-3.5 sm:grid-cols-3">
+                    <div className="grid gap-3 rounded-xl border border-border bg-background p-3.5 sm:grid-cols-3">
                       <div className="sm:col-span-2">
-                        <label className="mb-1 block text-[11px] text-[#A6B0A8]">
+                        <label className="mb-1 block text-[11px] text-muted-foreground">
                           Learner Instructions
                         </label>
                         <input
@@ -626,11 +626,11 @@ export function ActivityConfiguratorModal({
                               instructions: e.target.value,
                             }))
                           }
-                          className="w-full rounded-lg border border-white/12 bg-[#181F1A] px-2.5 py-1.5 text-xs text-[#F3F0E8] outline-none focus:border-[#8FAF94]"
+                          className="w-full rounded-lg border border-border bg-card px-2.5 py-1.5 text-xs text-foreground outline-none focus:border-primary"
                         />
                       </div>
                       <div className="flex flex-col justify-center gap-1.5 text-xs">
-                        <label className="flex cursor-pointer items-center gap-2 text-[#F3F0E8]">
+                        <label className="flex cursor-pointer items-center gap-2 text-foreground">
                           <input
                             type="checkbox"
                             checked={quizConfig.allow_retry}
@@ -640,11 +640,11 @@ export function ActivityConfiguratorModal({
                                 allow_retry: e.target.checked,
                               }))
                             }
-                            className="accent-[#8FAF94]"
+                            className="accent-primary"
                           />
                           Allow retry
                         </label>
-                        <label className="flex cursor-pointer items-center gap-2 text-[#F3F0E8]">
+                        <label className="flex cursor-pointer items-center gap-2 text-foreground">
                           <input
                             type="checkbox"
                             checked={quizConfig.show_immediate_feedback}
@@ -654,7 +654,7 @@ export function ActivityConfiguratorModal({
                                 show_immediate_feedback: e.target.checked,
                               }))
                             }
-                            className="accent-[#8FAF94]"
+                            className="accent-primary"
                           />
                           Show immediate feedback
                         </label>
@@ -665,14 +665,14 @@ export function ActivityConfiguratorModal({
                       {quizConfig.questions.map((q, qIdx) => (
                         <div
                           key={q.id}
-                          className="space-y-2.5 rounded-xl border border-white/12 bg-[#101411]/75 p-3.5"
+                          className="space-y-2.5 rounded-xl border border-border bg-background p-3.5"
                         >
                           <div className="flex items-center justify-between gap-2">
-                            <span className="text-xs font-semibold text-[#D6C29F]">
+                            <span className="text-xs font-semibold text-ochre">
                               Question {qIdx + 1}
                             </span>
                             <div className="flex items-center gap-2">
-                              <label className="flex items-center gap-1.5 text-[11px] text-[#A6B0A8]">
+                              <label className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
                                 Points
                                 <input
                                   type="number"
@@ -693,7 +693,7 @@ export function ActivityConfiguratorModal({
                                       ),
                                     }));
                                   }}
-                                  className="w-16 rounded-lg border border-white/12 bg-[#181F1A] px-2 py-1 text-xs text-[#F3F0E8]"
+                                  className="w-16 rounded-lg border border-border bg-card px-2 py-1 text-xs text-foreground"
                                 />
                               </label>
                               {quizConfig.questions.length > 1 && (
@@ -707,7 +707,7 @@ export function ActivityConfiguratorModal({
                                       ),
                                     }))
                                   }
-                                  className="cursor-pointer rounded-lg border border-white/10 p-1 text-[#A6B0A8] hover:border-[#D47A6A]/50 hover:text-[#D47A6A]"
+                                  className="cursor-pointer rounded-lg border border-border p-1 text-muted-foreground hover:border-destructive/50 hover:text-destructive"
                                   aria-label={`Remove question ${qIdx + 1}`}
                                 >
                                   <Trash2 className="h-3.5 w-3.5" />
@@ -730,7 +730,7 @@ export function ActivityConfiguratorModal({
                               }))
                             }
                             placeholder="Question prompt (supports KaTeX inside $...$)"
-                            className="w-full rounded-lg border border-white/12 bg-[#181F1A] px-3 py-1.5 text-xs text-[#F3F0E8] outline-none focus:border-[#8FAF94]"
+                            className="w-full rounded-lg border border-border bg-card px-3 py-1.5 text-xs text-foreground outline-none focus:border-primary"
                           />
 
                           <div className="grid gap-2 sm:grid-cols-2">
@@ -741,8 +741,8 @@ export function ActivityConfiguratorModal({
                                   key={opt.id}
                                   className={`flex items-center gap-2 rounded-lg border px-2.5 py-1.5 ${
                                     isCorrect
-                                      ? "border-[#8FAF94]/60 bg-[#8FAF94]/12"
-                                      : "border-white/10 bg-[#181F1A]"
+                                      ? "border-primary/60 bg-primary/12"
+                                      : "border-border bg-card"
                                   }`}
                                 >
                                   <input
@@ -760,7 +760,7 @@ export function ActivityConfiguratorModal({
                                       }))
                                     }
                                     title="Mark as correct answer"
-                                    className="cursor-pointer accent-[#8FAF94]"
+                                    className="cursor-pointer accent-primary"
                                   />
                                   <input
                                     type="text"
@@ -783,7 +783,7 @@ export function ActivityConfiguratorModal({
                                       }))
                                     }
                                     placeholder={`Choice ${String.fromCharCode(65 + optIdx)}`}
-                                    className="min-w-0 flex-1 bg-transparent text-xs text-[#F3F0E8] outline-none"
+                                    className="min-w-0 flex-1 bg-transparent text-xs text-foreground outline-none"
                                   />
                                   {q.options.length > 2 && (
                                     <button
@@ -807,7 +807,7 @@ export function ActivityConfiguratorModal({
                                           }),
                                         }))
                                       }
-                                      className="cursor-pointer text-[#A6B0A8] hover:text-[#D47A6A]"
+                                      className="cursor-pointer text-muted-foreground hover:text-destructive"
                                     >
                                       <X className="h-3 w-3" />
                                     </button>
@@ -832,7 +832,7 @@ export function ActivityConfiguratorModal({
                                 }))
                               }
                               placeholder="Optional explanation shown after submission"
-                              className="min-w-0 flex-1 rounded-lg border border-white/10 bg-[#181F1A] px-2.5 py-1 text-[11px] text-[#F3F0E8] outline-none focus:border-[#8FAF94]"
+                              className="min-w-0 flex-1 rounded-lg border border-border bg-card px-2.5 py-1 text-[11px] text-foreground outline-none focus:border-primary"
                             />
                             {q.options.length < 6 && (
                               <button
@@ -856,7 +856,7 @@ export function ActivityConfiguratorModal({
                                     ),
                                   }))
                                 }
-                                className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-white/12 bg-white/5 px-2.5 py-1 text-[11px] text-[#A6B0A8] hover:text-[#F3F0E8]"
+                                className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-border bg-muted/60 px-2.5 py-1 text-[11px] text-muted-foreground hover:text-foreground"
                               >
                                 <Plus className="h-3 w-3" />
                                 Option
@@ -890,7 +890,7 @@ export function ActivityConfiguratorModal({
                             ],
                           }));
                         }}
-                        className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-dashed border-[#8FAF94]/45 bg-[#8FAF94]/8 px-3.5 py-2 text-xs font-medium text-[#8FAF94] hover:bg-[#8FAF94]/15"
+                        className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-dashed border-primary/45 bg-primary/8 px-3.5 py-2 text-xs font-medium text-primary hover:bg-primary/15"
                       >
                         <Plus className="h-3.5 w-3.5" />
                         Add Question
@@ -899,9 +899,9 @@ export function ActivityConfiguratorModal({
                   </div>
                 ) : (
                   <div className="space-y-4">
-                    <div className="grid gap-3 rounded-xl border border-white/10 bg-[#101411]/65 p-3.5 sm:grid-cols-3">
+                    <div className="grid gap-3 rounded-xl border border-border bg-background p-3.5 sm:grid-cols-3">
                       <div className="sm:col-span-2">
-                        <label className="mb-1 block text-[11px] text-[#A6B0A8]">
+                        <label className="mb-1 block text-[11px] text-muted-foreground">
                           Learner Instructions
                         </label>
                         <input
@@ -913,11 +913,11 @@ export function ActivityConfiguratorModal({
                               instructions: e.target.value,
                             }))
                           }
-                          className="w-full rounded-lg border border-white/12 bg-[#181F1A] px-2.5 py-1.5 text-xs text-[#F3F0E8] outline-none focus:border-[#8FAF94]"
+                          className="w-full rounded-lg border border-border bg-card px-2.5 py-1.5 text-xs text-foreground outline-none focus:border-primary"
                         />
                       </div>
                       <div className="flex items-center justify-between gap-2">
-                        <label className="text-[11px] text-[#A6B0A8]">
+                        <label className="text-[11px] text-muted-foreground">
                           Pts / Card
                           <input
                             type="number"
@@ -933,10 +933,10 @@ export function ActivityConfiguratorModal({
                                 ),
                               }))
                             }
-                            className="mt-1 block w-20 rounded-lg border border-white/12 bg-[#181F1A] px-2 py-1 text-xs text-[#F3F0E8]"
+                            className="mt-1 block w-20 rounded-lg border border-border bg-card px-2 py-1 text-xs text-foreground"
                           />
                         </label>
-                        <label className="mt-4 flex cursor-pointer items-center gap-1.5 text-xs text-[#F3F0E8]">
+                        <label className="mt-4 flex cursor-pointer items-center gap-1.5 text-xs text-foreground">
                           <input
                             type="checkbox"
                             checked={sortConfig.allow_retry}
@@ -946,7 +946,7 @@ export function ActivityConfiguratorModal({
                                 allow_retry: e.target.checked,
                               }))
                             }
-                            className="accent-[#8FAF94]"
+                            className="accent-primary"
                           />
                           Allow retry
                         </label>
@@ -954,9 +954,9 @@ export function ActivityConfiguratorModal({
                     </div>
 
                     {/* Target Bins / Categories */}
-                    <div className="space-y-2 rounded-xl border border-white/12 bg-[#101411]/75 p-3.5">
+                    <div className="space-y-2 rounded-xl border border-border bg-background p-3.5">
                       <div className="flex items-center justify-between">
-                        <span className="text-xs font-semibold text-[#D6C29F]">
+                        <span className="text-xs font-semibold text-ochre">
                           Target Categories (PixiJS Drop Bins)
                         </span>
                         {sortConfig.categories.length < 4 && (
@@ -979,7 +979,7 @@ export function ActivityConfiguratorModal({
                                 ],
                               }));
                             }}
-                            className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-white/12 bg-white/5 px-2.5 py-1 text-[11px] text-[#F3F0E8] hover:border-[#8FAF94]/50"
+                            className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-border bg-muted/60 px-2.5 py-1 text-[11px] text-foreground hover:border-primary/50"
                           >
                             <Plus className="h-3 w-3" />
                             Category
@@ -991,7 +991,7 @@ export function ActivityConfiguratorModal({
                         {sortConfig.categories.map((cat) => (
                           <div
                             key={cat.id}
-                            className="flex items-center gap-2 rounded-lg border border-white/10 bg-[#181F1A] px-2.5 py-1.5"
+                            className="flex items-center gap-2 rounded-lg border border-border bg-card px-2.5 py-1.5"
                           >
                             <div className="flex gap-1">
                               {SORT_COLOR_SWATCHES.map((swatch) => (
@@ -1031,7 +1031,7 @@ export function ActivityConfiguratorModal({
                                   ),
                                 }))
                               }
-                              className="min-w-0 flex-1 bg-transparent text-xs text-[#F3F0E8] outline-none"
+                              className="min-w-0 flex-1 bg-transparent text-xs text-foreground outline-none"
                             />
                             {sortConfig.categories.length > 2 && (
                               <button
@@ -1056,7 +1056,7 @@ export function ActivityConfiguratorModal({
                                     };
                                   })
                                 }
-                                className="cursor-pointer text-[#A6B0A8] hover:text-[#D47A6A]"
+                                className="cursor-pointer text-muted-foreground hover:text-destructive"
                               >
                                 <X className="h-3.5 w-3.5" />
                               </button>
@@ -1067,9 +1067,9 @@ export function ActivityConfiguratorModal({
                     </div>
 
                     {/* Draggable Items */}
-                    <div className="space-y-2 rounded-xl border border-white/12 bg-[#101411]/75 p-3.5">
+                    <div className="space-y-2 rounded-xl border border-border bg-background p-3.5">
                       <div className="flex items-center justify-between">
-                        <span className="text-xs font-semibold text-[#8FAF94]">
+                        <span className="text-xs font-semibold text-primary">
                           Draggable Cards ({sortConfig.items.length})
                         </span>
                         <button
@@ -1088,7 +1088,7 @@ export function ActivityConfiguratorModal({
                               ],
                             }))
                           }
-                          className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-white/12 bg-white/5 px-2.5 py-1 text-[11px] text-[#F3F0E8] hover:border-[#8FAF94]/50"
+                          className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-border bg-muted/60 px-2.5 py-1 text-[11px] text-foreground hover:border-primary/50"
                         >
                           <Plus className="h-3 w-3" />
                           Add Card
@@ -1099,7 +1099,7 @@ export function ActivityConfiguratorModal({
                         {sortConfig.items.map((item) => (
                           <div
                             key={item.id}
-                            className="flex flex-wrap items-center gap-2 rounded-lg border border-white/10 bg-[#181F1A] px-2.5 py-1.5"
+                            className="flex flex-wrap items-center gap-2 rounded-lg border border-border bg-card px-2.5 py-1.5"
                           >
                             <input
                               type="text"
@@ -1115,7 +1115,7 @@ export function ActivityConfiguratorModal({
                                 }))
                               }
                               placeholder="Card text"
-                              className="min-w-[160px] flex-1 bg-transparent text-xs text-[#F3F0E8] outline-none"
+                              className="min-w-[160px] flex-1 bg-transparent text-xs text-foreground outline-none"
                             />
                             <select
                               value={item.target_category_id ?? ""}
@@ -1132,7 +1132,7 @@ export function ActivityConfiguratorModal({
                                   ),
                                 }))
                               }
-                              className="rounded-lg border border-white/12 bg-[#101411] px-2 py-1 text-xs text-[#D6C29F] outline-none"
+                              className="rounded-lg border border-border bg-background px-2 py-1 text-xs text-ochre outline-none"
                             >
                               {sortConfig.categories.map((c) => (
                                 <option key={c.id} value={c.id}>
@@ -1151,7 +1151,7 @@ export function ActivityConfiguratorModal({
                                     ),
                                   }))
                                 }
-                                className="cursor-pointer text-[#A6B0A8] hover:text-[#D47A6A]"
+                                className="cursor-pointer text-muted-foreground hover:text-destructive"
                               >
                                 <Trash2 className="h-3.5 w-3.5" />
                               </button>
@@ -1168,16 +1168,16 @@ export function ActivityConfiguratorModal({
 
           {/* Footer Actions */}
           {tab !== "library" && (
-            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/10 bg-[#101411]/70 px-5 py-3.5">
-              <div className="flex items-center gap-1.5 text-[11px] text-[#A6B0A8]">
-                <CheckCircle2 className="h-3.5 w-3.5 text-[#8FAF94]" />
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border bg-background px-5 py-3.5">
+              <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
+                <CheckCircle2 className="h-3.5 w-3.5 text-primary" />
                 Server validates schema & redacts answer keys before learners load runs.
               </div>
               <div className="flex items-center gap-2">
                 <button
                   type="button"
                   onClick={onClose}
-                  className="cursor-pointer rounded-full border border-white/12 px-4 py-1.5 text-xs text-[#A6B0A8] hover:text-[#F3F0E8]"
+                  className="cursor-pointer rounded-full border border-border px-4 py-1.5 text-xs text-muted-foreground hover:text-foreground"
                 >
                   Cancel
                 </button>
@@ -1185,12 +1185,12 @@ export function ActivityConfiguratorModal({
                   type="button"
                   disabled={saving || loading}
                   onClick={() => void handleSave(false)}
-                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-white/18 bg-white/8 px-4 py-1.5 text-xs font-medium text-[#F3F0E8] hover:bg-white/15 disabled:opacity-50"
+                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-border bg-muted/60 px-4 py-1.5 text-xs font-medium text-foreground hover:bg-muted disabled:opacity-50"
                 >
                   {saving ? (
                     <Loader2 className="h-3.5 w-3.5 animate-spin" />
                   ) : (
-                    <Save className="h-3.5 w-3.5 text-[#D6C29F]" />
+                    <Save className="h-3.5 w-3.5 text-ochre" />
                   )}
                   {loadedActivity ? "Save Draft" : "Save Draft & Insert"}
                 </button>
@@ -1198,7 +1198,7 @@ export function ActivityConfiguratorModal({
                   type="button"
                   disabled={saving || loading}
                   onClick={() => void handleSave(true)}
-                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-[#8FAF94] px-4 py-1.5 text-xs font-semibold text-[#101411] hover:bg-[#9ec0a3] disabled:opacity-50"
+                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-primary px-4 py-1.5 text-xs font-semibold text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
                 >
                   {saving ? (
                     <Loader2 className="h-3.5 w-3.5 animate-spin" />

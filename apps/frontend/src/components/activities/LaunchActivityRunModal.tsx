@@ -126,17 +126,17 @@ export function LaunchActivityRunModal({
         role="dialog"
         aria-modal="true"
         aria-labelledby="launch-activity-title"
-        className="fixed inset-0 z-50 flex items-center justify-center bg-[#101411]/75 p-4 backdrop-blur-sm"
+        className="fixed inset-0 z-50 flex items-center justify-center bg-background p-4 backdrop-blur-sm"
       >
-        <div className="flex max-h-[90dvh] w-full max-w-xl flex-col overflow-hidden rounded-2xl border border-[#F3F0E8]/16 bg-[#181F1A]/95 text-[#F3F0E8] backdrop-blur-md">
-          <div className="flex items-center justify-between border-b border-[#F3F0E8]/10 px-5 py-4">
+        <div className="flex max-h-[90dvh] w-full max-w-xl flex-col overflow-hidden rounded-2xl border border-border bg-card/95 text-foreground backdrop-blur-md">
+          <div className="flex items-center justify-between border-b border-border px-5 py-4">
             <div className="min-w-0">
-              <p className="text-[11px] font-semibold tracking-wider text-[#8FAF94] uppercase">
+              <p className="text-[11px] font-semibold tracking-wider text-primary uppercase">
                 Host Live Game
               </p>
               <h2
                 id="launch-activity-title"
-                className="truncate font-display text-lg font-semibold text-[#F3F0E8]"
+                className="truncate font-display text-lg font-semibold text-foreground"
               >
                 {activity.activity.title}
               </h2>
@@ -145,7 +145,7 @@ export function LaunchActivityRunModal({
               type="button"
               onClick={onClose}
               aria-label="Close launch dialog"
-              className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-[#F3F0E8]/12 bg-[#101411]/70 text-[#A6B0A8] hover:text-[#F3F0E8]"
+              className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-border bg-background text-muted-foreground hover:text-foreground"
             >
               <X className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -153,14 +153,14 @@ export function LaunchActivityRunModal({
 
           <div className="space-y-5 overflow-y-auto px-5 py-4">
             {!activity.activity.latest_published_version_id && (
-              <div className="rounded-xl border border-[#D6C29F]/30 bg-[#D6C29F]/10 px-3.5 py-2.5 text-xs text-[#F3F0E8]">
+              <div className="rounded-xl border border-ochre/30 bg-ochre/10 px-3.5 py-2.5 text-xs text-foreground">
                 This activity is currently a draft. Launching will publish Version 1 automatically so learners get an immutable pinned snapshot.
               </div>
             )}
 
             {/* Mode Selector */}
             <div>
-              <p className="mb-2 text-xs font-semibold text-[#A6B0A8]">
+              <p className="mb-2 text-xs font-semibold text-muted-foreground">
                 Select Game Mode
               </p>
               <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
@@ -180,23 +180,23 @@ export function LaunchActivityRunModal({
                       onClick={() => handleSelectMode(mode)}
                       className={`flex cursor-pointer flex-col items-start rounded-xl border p-3 text-left transition-colors ${
                         selected
-                          ? "border-[#8FAF94]/60 bg-[#8FAF94]/16 text-[#F3F0E8]"
-                          : "border-[#F3F0E8]/12 bg-[#101411]/60 text-[#A6B0A8] hover:border-[#F3F0E8]/25 hover:text-[#F3F0E8]"
+                          ? "border-primary/60 bg-primary/16 text-foreground"
+                          : "border-border bg-background text-muted-foreground hover:border-foreground/25 hover:text-foreground"
                       }`}
                     >
                       <div className="flex w-full items-center justify-between gap-2">
                         <ModeIcon
-                          className={`h-4 w-4 ${selected ? "text-[#D6C29F]" : "text-[#8FAF94]"}`}
+                          className={`h-4 w-4 ${selected ? "text-ochre" : "text-primary"}`}
                           aria-hidden="true"
                         />
-                        <span className="rounded-full border border-[#F3F0E8]/12 bg-[#181F1A] px-2 py-0.5 text-[10px] text-[#D6C29F]">
+                        <span className="rounded-full border border-border bg-card px-2 py-0.5 text-[10px] text-ochre">
                           {meta.badge}
                         </span>
                       </div>
-                      <p className="mt-2 text-sm font-semibold text-[#F3F0E8]">
+                      <p className="mt-2 text-sm font-semibold text-foreground">
                         {meta.label}
                       </p>
-                      <p className="mt-0.5 text-[11px] leading-snug text-[#A6B0A8]">
+                      <p className="mt-0.5 text-[11px] leading-snug text-muted-foreground">
                         {meta.description}
                       </p>
                     </button>
@@ -208,17 +208,17 @@ export function LaunchActivityRunModal({
             {/* Pacing */}
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div>
-                <label className="mb-1.5 block text-xs font-semibold text-[#A6B0A8]">
+                <label className="mb-1.5 block text-xs font-semibold text-muted-foreground">
                   Pacing Control
                 </label>
-                <div className="grid grid-cols-2 gap-1.5 rounded-xl border border-[#F3F0E8]/12 bg-[#101411]/70 p-1">
+                <div className="grid grid-cols-2 gap-1.5 rounded-xl border border-border bg-background p-1">
                   <button
                     type="button"
                     onClick={() => setPacingMode("self_paced")}
                     className={`cursor-pointer rounded-lg px-2.5 py-1.5 text-xs font-medium transition-colors ${
                       pacingMode === "self_paced"
-                        ? "bg-[#8FAF94] text-[#101411]"
-                        : "text-[#A6B0A8] hover:text-[#F3F0E8]"
+                        ? "bg-primary text-primary-foreground"
+                        : "text-muted-foreground hover:text-foreground"
                     }`}
                   >
                     Self-Paced
@@ -229,8 +229,8 @@ export function LaunchActivityRunModal({
                     onClick={() => setPacingMode("teacher_paced")}
                     className={`cursor-pointer rounded-lg px-2.5 py-1.5 text-xs font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${
                       pacingMode === "teacher_paced"
-                        ? "bg-[#8FAF94] text-[#101411]"
-                        : "text-[#A6B0A8] hover:text-[#F3F0E8]"
+                        ? "bg-primary text-primary-foreground"
+                        : "text-muted-foreground hover:text-foreground"
                     }`}
                   >
                     Teacher-Paced
@@ -240,7 +240,7 @@ export function LaunchActivityRunModal({
 
               {!isClassic && (
                 <div>
-                  <label className="mb-1.5 block text-xs font-semibold text-[#A6B0A8]">
+                  <label className="mb-1.5 block text-xs font-semibold text-muted-foreground">
                     Per-Question Timer
                   </label>
                   <div className="flex flex-wrap gap-1.5">
@@ -251,8 +251,8 @@ export function LaunchActivityRunModal({
                         onClick={() => setTimeLimitSeconds(preset.seconds)}
                         className={`cursor-pointer rounded-lg border px-2 py-1 text-xs font-medium ${
                           timeLimitSeconds === preset.seconds
-                            ? "border-[#D6C29F]/60 bg-[#D6C29F]/18 text-[#F3F0E8]"
-                            : "border-[#F3F0E8]/12 bg-[#101411]/60 text-[#A6B0A8] hover:text-[#F3F0E8]"
+                            ? "border-ochre/60 bg-ochre/18 text-foreground"
+                            : "border-border bg-background text-muted-foreground hover:text-foreground"
                         }`}
                       >
                         {preset.label}
@@ -265,12 +265,12 @@ export function LaunchActivityRunModal({
 
             {/* Mastery Goal Slider */}
             {gameplayMode === "mastery_summit" && (
-              <div className="rounded-xl border border-[#8FAF94]/28 bg-[#101411]/65 p-3.5">
+              <div className="rounded-xl border border-primary/28 bg-background p-3.5">
                 <div className="flex items-center justify-between text-xs">
-                  <span className="font-semibold text-[#F3F0E8]">
+                  <span className="font-semibold text-foreground">
                     Mastery Summit Goal
                   </span>
-                  <span className="font-semibold text-[#D6C29F]">
+                  <span className="font-semibold text-ochre">
                     {masteryGoal}% accuracy to summit
                   </span>
                 </div>
@@ -281,62 +281,62 @@ export function LaunchActivityRunModal({
                   step={5}
                   value={masteryGoal}
                   onChange={(e) => setMasteryGoal(Number(e.target.value))}
-                  className="mt-2 w-full accent-[#8FAF94]"
+                  className="mt-2 w-full accent-primary"
                 />
-                <p className="mt-1 text-[11px] text-[#A6B0A8]">
+                <p className="mt-1 text-[11px] text-muted-foreground">
                   Missed questions automatically enter each learner&apos;s Spaced Redemption Queue so they can earn mastery and summit the mountain.
                 </p>
               </div>
             )}
 
             {/* Toggles */}
-            <div className="space-y-2 rounded-xl border border-[#F3F0E8]/10 bg-[#101411]/55 p-3.5">
+            <div className="space-y-2 rounded-xl border border-border bg-background p-3.5">
               {!isClassic && (
                 <>
                   <label className="flex cursor-pointer items-center justify-between gap-3 text-xs">
-                    <span className="flex items-center gap-2 text-[#F3F0E8]">
-                      <Zap className="h-3.5 w-3.5 text-[#D6C29F]" aria-hidden="true" />
+                    <span className="flex items-center gap-2 text-foreground">
+                      <Zap className="h-3.5 w-3.5 text-ochre" aria-hidden="true" />
                       Server-validated Power-Ups (50-50, 2x, Shield, +15s)
                     </span>
                     <input
                       type="checkbox"
                       checked={powerupsEnabled}
                       onChange={(e) => setPowerupsEnabled(e.target.checked)}
-                      className="h-4 w-4 accent-[#8FAF94]"
+                      className="h-4 w-4 accent-primary"
                     />
                   </label>
                   <label className="flex cursor-pointer items-center justify-between gap-3 text-xs">
-                    <span className="text-[#F3F0E8]">
+                    <span className="text-foreground">
                       Show live leaderboard &amp; podium
                     </span>
                     <input
                       type="checkbox"
                       checked={showLeaderboard}
                       onChange={(e) => setShowLeaderboard(e.target.checked)}
-                      className="h-4 w-4 accent-[#8FAF94]"
+                      className="h-4 w-4 accent-primary"
                     />
                   </label>
                 </>
               )}
               <label className="flex cursor-pointer items-center justify-between gap-3 text-xs">
-                <span className="text-[#F3F0E8]">
+                <span className="text-foreground">
                   Start immediately (skip waiting lobby)
                 </span>
                 <input
                   type="checkbox"
                   checked={startImmediately}
                   onChange={(e) => setStartImmediately(e.target.checked)}
-                  className="h-4 w-4 accent-[#8FAF94]"
+                  className="h-4 w-4 accent-primary"
                 />
               </label>
             </div>
           </div>
 
-          <div className="flex items-center justify-end gap-2 border-t border-[#F3F0E8]/10 px-5 py-3.5">
+          <div className="flex items-center justify-end gap-2 border-t border-border px-5 py-3.5">
             <button
               type="button"
               onClick={onClose}
-              className="inline-flex min-h-9 cursor-pointer items-center rounded-xl border border-[#F3F0E8]/14 bg-[#101411]/70 px-3.5 py-1.5 text-xs font-medium text-[#A6B0A8] hover:text-[#F3F0E8]"
+              className="inline-flex min-h-9 cursor-pointer items-center rounded-xl border border-border bg-background px-3.5 py-1.5 text-xs font-medium text-muted-foreground hover:text-foreground"
             >
               Cancel
             </button>
@@ -344,7 +344,7 @@ export function LaunchActivityRunModal({
               type="button"
               disabled={launching}
               onClick={() => void handleLaunch()}
-              className="inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-xl bg-[#8FAF94] px-4 py-1.5 text-xs font-semibold text-[#101411] hover:bg-[#A3C2A8] disabled:opacity-60"
+              className="inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-xl bg-primary px-4 py-1.5 text-xs font-semibold text-primary-foreground hover:bg-primary/90 disabled:opacity-60"
             >
               <Play className="h-3.5 w-3.5" aria-hidden="true" />
               {launching ? "Launching..." : "Launch Live Arena"}

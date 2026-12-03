@@ -19,23 +19,23 @@ const STATE_PILL: Record<
 > = {
   ready: {
     label: "Ready",
-    classes: "border-white/15 bg-white/5 text-[#A6B0A8]",
+    classes: "border-border bg-muted/60 text-muted-foreground",
   },
   active: {
     label: "Live",
-    classes: "border-[#8FAF94]/50 bg-[#8FAF94]/18 text-[#8FAF94]",
+    classes: "border-primary/50 bg-primary/18 text-primary",
   },
   paused: {
     label: "Paused",
-    classes: "border-[#D6C29F]/45 bg-[#D6C29F]/15 text-[#D6C29F]",
+    classes: "border-ochre/45 bg-ochre/15 text-ochre",
   },
   ended: {
     label: "Ended",
-    classes: "border-[#D47A6A]/45 bg-[#D47A6A]/15 text-[#D47A6A]",
+    classes: "border-destructive/45 bg-destructive/15 text-destructive",
   },
   reviewing: {
     label: "Reviewing",
-    classes: "border-[#7AAED6]/45 bg-[#7AAED6]/15 text-[#7AAED6]",
+    classes: "border-sky-600/35 dark:border-sky-400/40 bg-sky-500/12 text-sky-700 dark:text-sky-300",
   },
 };
 
@@ -55,12 +55,12 @@ export function ActivityRuntimeHost({
   const meta = ACTIVITY_TYPE_META[activityType] ?? ACTIVITY_TYPE_META.quick_quiz;
 
   return (
-    <div className="flex h-full flex-col overflow-hidden rounded-2xl border border-white/12 bg-[#181F1A]/95 text-[#F3F0E8]">
+    <div className="flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-card/95 text-foreground">
       {/* Runtime Header */}
-      <div className="flex items-center justify-between gap-2 border-b border-white/10 px-3.5 py-2">
+      <div className="flex items-center justify-between gap-2 border-b border-border px-3.5 py-2">
         <div className="min-w-0">
           <div className="flex items-center gap-2">
-            <span className="truncate font-display text-sm font-semibold text-[#F3F0E8]">
+            <span className="truncate font-display text-sm font-semibold text-foreground">
               {title}
             </span>
             <span
@@ -69,14 +69,14 @@ export function ActivityRuntimeHost({
               {pill.label}
             </span>
           </div>
-          <p className="text-[10px] text-[#A6B0A8]">
+          <p className="text-[10px] text-muted-foreground">
             {meta.label} · {meta.engineTag}
             {mode === "preview" ? " · Teacher Preview" : ""}
           </p>
         </div>
 
         {state === "paused" && (
-          <span className="rounded-lg border border-[#D6C29F]/35 bg-[#D6C29F]/10 px-2 py-0.5 text-[10px] text-[#D6C29F]">
+          <span className="rounded-lg border border-ochre/35 bg-ochre/10 px-2 py-0.5 text-[10px] text-ochre">
             Paused by teacher
           </span>
         )}

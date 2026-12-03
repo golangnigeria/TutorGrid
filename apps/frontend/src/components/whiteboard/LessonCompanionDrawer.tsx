@@ -91,17 +91,17 @@ export function LessonCompanionDrawer({
   );
 
   return (
-    <aside className="z-20 flex h-full w-80 shrink-0 flex-col border-r border-white/10 bg-[#181F1A]/94 backdrop-blur-md">
+    <aside className="z-20 flex h-full w-80 shrink-0 flex-col border-r border-border bg-card/94 backdrop-blur-md">
       {/* Header */}
-      <div className="flex items-start justify-between gap-2 border-b border-white/10 px-3.5 py-3">
+      <div className="flex items-start justify-between gap-2 border-b border-border px-3.5 py-3">
         <div className="min-w-0">
           <div className="flex items-center gap-1.5">
-            <BookOpen className="h-3.5 w-3.5 shrink-0 text-[#8FAF94]" />
-            <span className="text-[10px] font-semibold uppercase tracking-wider text-[#8FAF94]">
+            <BookOpen className="h-3.5 w-3.5 shrink-0 text-primary" />
+            <span className="text-[10px] font-semibold uppercase tracking-wider text-primary">
               Lesson Companion · v{pinnedVersionNumber}
             </span>
           </div>
-          <h3 className="mt-1 truncate font-display text-sm font-semibold text-[#F3F0E8]">
+          <h3 className="mt-1 truncate font-display text-sm font-semibold text-foreground">
             {snap?.title || "Pinned Published Lesson"}
           </h3>
         </div>
@@ -109,7 +109,7 @@ export function LessonCompanionDrawer({
           type="button"
           onClick={onClose}
           title="Close Lesson Companion"
-          className="rounded-lg p-1 text-[#A6B0A8] hover:bg-white/10 hover:text-[#F3F0E8]"
+          className="rounded-lg p-1 text-muted-foreground hover:bg-muted/60 hover:text-foreground"
         >
           <X className="h-4 w-4" />
         </button>
@@ -117,11 +117,11 @@ export function LessonCompanionDrawer({
 
       {/* Non-destructive v(N+1) Update Banner */}
       {hasNewerVersion && (
-        <div className="border-b border-[#D6C29F]/30 bg-[#D6C29F]/12 px-3.5 py-2.5 text-xs">
-          <p className="font-medium text-[#F3F0E8]">
+        <div className="border-b border-ochre/30 bg-ochre/12 px-3.5 py-2.5 text-xs">
+          <p className="font-medium text-foreground">
             Version v{latestVersionNumber} is now published
           </p>
-          <p className="mt-0.5 text-[11px] text-[#D6C29F]">
+          <p className="mt-0.5 text-[11px] text-ochre">
             Your board stays pinned to v{pinnedVersionNumber} so edits are never
             overwritten.
           </p>
@@ -129,18 +129,18 @@ export function LessonCompanionDrawer({
             <button
               type="button"
               onClick={onSwitchToLatestVersion}
-              className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-[#D6C29F]/45 bg-[#101411]/80 px-2 py-1 text-[11px] font-medium text-[#F3F0E8] hover:bg-[#101411]"
+              className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-ochre/45 bg-background px-2 py-1 text-[11px] font-medium text-foreground hover:bg-background"
             >
-              <RefreshCw className="h-3 w-3 text-[#D6C29F]" />
+              <RefreshCw className="h-3 w-3 text-ochre" />
               View v{latestVersionNumber}
             </button>
             {canEdit && (
               <button
                 type="button"
                 onClick={onAppendLatestVersionPages}
-                className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-[#8FAF94]/45 bg-[#8FAF94]/20 px-2 py-1 text-[11px] font-medium text-[#F3F0E8] hover:bg-[#8FAF94]/30"
+                className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-primary/45 bg-primary/20 px-2 py-1 text-[11px] font-medium text-foreground hover:bg-primary/30"
               >
-                <ArrowUpRight className="h-3 w-3 text-[#8FAF94]" />
+                <ArrowUpRight className="h-3 w-3 text-primary" />
                 Append v{latestVersionNumber} Pages
               </button>
             )}
@@ -151,11 +151,11 @@ export function LessonCompanionDrawer({
       {/* Body */}
       <div className="flex-1 space-y-3 overflow-y-auto p-3">
         {loading ? (
-          <p className="py-10 text-center text-xs text-[#A6B0A8]">
+          <p className="py-10 text-center text-xs text-muted-foreground">
             Loading pinned lesson snapshot...
           </p>
         ) : !snap ? (
-          <p className="py-8 text-center text-xs text-[#A6B0A8]">
+          <p className="py-8 text-center text-xs text-muted-foreground">
             Pinned snapshot unavailable.
           </p>
         ) : (
@@ -163,11 +163,11 @@ export function LessonCompanionDrawer({
             {/* Objectives & Prep Notes */}
             {((snap.instructional_meta?.learning_objectives?.length ?? 0) > 0 ||
               snap.instructional_meta?.teacher_prep_notes) && (
-              <div className="rounded-xl border border-white/10 bg-[#101411]/65 p-2.5">
+              <div className="rounded-xl border border-border bg-background p-2.5">
                 <button
                   type="button"
                   onClick={() => setShowObjectives((v) => !v)}
-                  className="flex w-full items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-[#D6C29F]"
+                  className="flex w-full items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-ochre"
                 >
                   <span>Objectives &amp; Prep</span>
                   {showObjectives ? (
@@ -177,14 +177,14 @@ export function LessonCompanionDrawer({
                   )}
                 </button>
                 {showObjectives && (
-                  <div className="mt-2 space-y-1.5 text-[11px] text-[#E3E1D8]">
+                  <div className="mt-2 space-y-1.5 text-[11px] text-foreground/90">
                     {snap.instructional_meta.learning_objectives.map(
                       (obj, i) => (
                         <p key={`lo-${i}`}>• {obj}</p>
                       ),
                     )}
                     {snap.instructional_meta.teacher_prep_notes && (
-                      <p className="border-t border-white/8 pt-1.5 italic text-[#D6C29F]">
+                      <p className="border-t border-white/8 pt-1.5 italic text-ochre">
                         Prep: {snap.instructional_meta.teacher_prep_notes}
                       </p>
                     )}
@@ -201,7 +201,7 @@ export function LessonCompanionDrawer({
                 return (
                   <div
                     key={sec.id}
-                    className={`rounded-xl border border-white/10 bg-[#101411]/60 ${
+                    className={`rounded-xl border border-border bg-background ${
                       sec.parent_section_id ? "ml-3" : ""
                     }`}
                   >
@@ -215,10 +215,10 @@ export function LessonCompanionDrawer({
                       }
                       className="flex w-full items-center justify-between gap-2 px-2.5 py-2 text-left"
                     >
-                      <span className="truncate text-xs font-semibold text-[#F3F0E8]">
+                      <span className="truncate text-xs font-semibold text-foreground">
                         {sec.title}
                       </span>
-                      <span className="flex shrink-0 items-center gap-1 text-[10px] text-[#A6B0A8]">
+                      <span className="flex shrink-0 items-center gap-1 text-[10px] text-muted-foreground">
                         {secBlocks.length}
                         {isOpen ? (
                           <ChevronDown className="h-3 w-3" />
@@ -233,14 +233,14 @@ export function LessonCompanionDrawer({
                         {secBlocks.map((blk) => (
                           <div
                             key={blk.id}
-                            className="rounded-lg border border-white/8 bg-[#181F1A]/80 p-2"
+                            className="rounded-lg border border-white/8 bg-card p-2"
                           >
                             <div className="flex items-center justify-between gap-1.5">
                               <span
                                 className={`text-[10px] font-semibold uppercase tracking-wider ${
                                   blk.block_type === "teacher_note"
-                                    ? "text-[#D6C29F]"
-                                    : "text-[#8FAF94]"
+                                    ? "text-ochre"
+                                    : "text-primary"
                                 }`}
                               >
                                 {blockTypeLabel(blk.block_type)}
@@ -250,14 +250,14 @@ export function LessonCompanionDrawer({
                                   type="button"
                                   onClick={() => onSendBlockToPage(blk)}
                                   title="Send this block onto the active whiteboard page"
-                                  className="inline-flex cursor-pointer items-center gap-1 rounded-md border border-[#8FAF94]/35 bg-[#8FAF94]/15 px-1.5 py-0.5 text-[10px] font-medium text-[#F3F0E8] hover:bg-[#8FAF94]/28"
+                                  className="inline-flex cursor-pointer items-center gap-1 rounded-md border border-primary/35 bg-primary/15 px-1.5 py-0.5 text-[10px] font-medium text-foreground hover:bg-primary/28"
                                 >
-                                  <PlusCircle className="h-3 w-3 text-[#8FAF94]" />
+                                  <PlusCircle className="h-3 w-3 text-primary" />
                                   Send
                                 </button>
                               )}
                             </div>
-                            <p className="mt-1 line-clamp-2 text-[11px] text-[#A6B0A8]">
+                            <p className="mt-1 line-clamp-2 text-[11px] text-muted-foreground">
                               {blockPreviewText(blk)}
                             </p>
                           </div>
@@ -273,10 +273,10 @@ export function LessonCompanionDrawer({
       </div>
 
       {/* Footer */}
-      <div className="flex items-center justify-between gap-2 border-t border-white/10 px-3 py-2.5">
+      <div className="flex items-center justify-between gap-2 border-t border-border px-3 py-2.5">
         <Link
           to={`/lessons/${lessonId}`}
-          className="inline-flex items-center gap-1 text-[11px] font-medium text-[#A6B0A8] hover:text-[#F3F0E8]"
+          className="inline-flex items-center gap-1 text-[11px] font-medium text-muted-foreground hover:text-foreground"
         >
           Open Lesson
           <ExternalLink className="h-3 w-3" />
@@ -285,7 +285,7 @@ export function LessonCompanionDrawer({
           <button
             type="button"
             onClick={onOpenImportAnother}
-            className="cursor-pointer rounded-lg border border-white/12 px-2.5 py-1 text-[11px] text-[#F3F0E8] hover:border-[#8FAF94]/45"
+            className="cursor-pointer rounded-lg border border-border px-2.5 py-1 text-[11px] text-foreground hover:border-primary/45"
           >
             Import Another
           </button>

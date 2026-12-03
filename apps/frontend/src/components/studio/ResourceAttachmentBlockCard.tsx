@@ -30,12 +30,12 @@ function formatBytes(bytes: number): string {
 
 function FileIcon({ mime }: { mime: string }) {
   if (mime.startsWith("image/")) {
-    return <FileImage className="h-4 w-4 text-[#8FAF94]" aria-hidden="true" />;
+    return <FileImage className="h-4 w-4 text-primary" aria-hidden="true" />;
   }
   if (mime.includes("presentation") || mime.includes("powerpoint")) {
-    return <FileSpreadsheet className="h-4 w-4 text-[#D6C29F]" aria-hidden="true" />;
+    return <FileSpreadsheet className="h-4 w-4 text-ochre" aria-hidden="true" />;
   }
-  return <FileText className="h-4 w-4 text-[#8FAF94]" aria-hidden="true" />;
+  return <FileText className="h-4 w-4 text-primary" aria-hidden="true" />;
 }
 
 export function ResourceAttachmentBlockCard({
@@ -54,7 +54,7 @@ export function ResourceAttachmentBlockCard({
   const displaySize = availability?.size_bytes || payload.size_bytes || 0;
   const scanStatus = availability?.malware_scan_status ?? "pending";
 
-  // Strictly download via Content-Disposition: attachment — ZERO inline rendering of unscanned files.
+  // Strictly download via Content-Disposition: attachment: ZERO inline rendering of unscanned files.
   const handleDownload = async () => {
     if (!isAvailable) return;
     setDownloading(true);
@@ -75,38 +75,38 @@ export function ResourceAttachmentBlockCard({
   };
 
   return (
-    <div className="rounded-xl border border-[#F3F0E8]/14 bg-[#101411]/75 p-4">
+    <div className="rounded-xl border border-border bg-background p-4">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex min-w-0 items-center gap-3">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#F3F0E8]/12 bg-[#181F1A]">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-border bg-card">
             {isAvailable ? (
               <FileIcon mime={displayMime} />
             ) : (
-              <AlertTriangle className="h-4 w-4 text-[#D97373]" aria-hidden="true" />
+              <AlertTriangle className="h-4 w-4 text-destructive" aria-hidden="true" />
             )}
           </div>
           <div className="min-w-0">
-            <p className="truncate text-sm font-medium text-[#F3F0E8]">{displayFilename}</p>
-            <div className="mt-1 flex flex-wrap items-center gap-2 text-[11px] text-[#A6B0A8]">
+            <p className="truncate text-sm font-medium text-foreground">{displayFilename}</p>
+            <div className="mt-1 flex flex-wrap items-center gap-2 text-[11px] text-muted-foreground">
               {displaySize > 0 && <span>{formatBytes(displaySize)}</span>}
               {!isAvailable ? (
-                <span className="rounded-full border border-[#D97373]/40 bg-[#D97373]/12 px-2 py-0.5 font-medium text-[#F4C2C2]">
+                <span className="rounded-full border border-destructive/40 bg-destructive/12 px-2 py-0.5 font-medium text-destructive">
                   Resource Unavailable
                 </span>
               ) : scanStatus === "infected" ? (
-                <span className="rounded-full border border-[#D97373]/60 bg-[#D97373]/20 px-2 py-0.5 font-semibold text-[#F4C2C2]">
-                  Quarantined — Blocked
+                <span className="rounded-full border border-destructive/60 bg-destructive/20 px-2 py-0.5 font-semibold text-destructive">
+                  Quarantined (Blocked)
                 </span>
               ) : scanStatus === "clean" ? (
-                <span className="rounded-full border border-[#8FAF94]/35 bg-[#8FAF94]/14 px-2 py-0.5 font-medium text-[#8FAF94]">
+                <span className="rounded-full border border-primary/35 bg-primary/14 px-2 py-0.5 font-medium text-primary">
                   Verified Clean
                 </span>
               ) : scanStatus === "skipped" ? (
-                <span className="rounded-full border border-[#D6C29F]/40 bg-[#D6C29F]/12 px-2 py-0.5 font-medium text-[#D6C29F]">
+                <span className="rounded-full border border-ochre/40 bg-ochre/12 px-2 py-0.5 font-medium text-ochre">
                   Scan Skipped · Attachment only
                 </span>
               ) : (
-                <span className="rounded-full border border-[#D6C29F]/30 bg-[#D6C29F]/10 px-2 py-0.5 font-medium text-[#D6C29F]">
+                <span className="rounded-full border border-ochre/30 bg-ochre/10 px-2 py-0.5 font-medium text-ochre">
                   Scanning… · Attachment only
                 </span>
               )}
@@ -119,7 +119,7 @@ export function ResourceAttachmentBlockCard({
             <button
               type="button"
               onClick={onReplaceFile}
-              className="inline-flex min-h-8 cursor-pointer items-center gap-1.5 rounded-lg border border-[#F3F0E8]/16 bg-[#222B24] px-2.5 py-1 text-xs font-medium text-[#E3E1D8] hover:border-[#8FAF94]/45"
+              className="inline-flex min-h-8 cursor-pointer items-center gap-1.5 rounded-lg border border-border bg-secondary px-2.5 py-1 text-xs font-medium text-foreground/90 hover:border-primary/45"
             >
               <RefreshCw className="h-3 w-3" aria-hidden="true" />
               Replace
@@ -129,7 +129,7 @@ export function ResourceAttachmentBlockCard({
             type="button"
             disabled={!isAvailable || downloading || scanStatus === "infected"}
             onClick={() => void handleDownload()}
-            className="inline-flex min-h-8 cursor-pointer items-center gap-1.5 rounded-lg border border-[#8FAF94]/35 bg-[#8FAF94]/14 px-3 py-1 text-xs font-medium text-[#8FAF94] hover:bg-[#8FAF94]/24 disabled:cursor-not-allowed disabled:opacity-45"
+            className="inline-flex min-h-8 cursor-pointer items-center gap-1.5 rounded-lg border border-primary/35 bg-primary/14 px-3 py-1 text-xs font-medium text-primary hover:bg-primary/24 disabled:cursor-not-allowed disabled:opacity-45"
           >
             <Download className="h-3.5 w-3.5" aria-hidden="true" />
             {downloading ? "Preparing..." : "Download"}
@@ -140,7 +140,7 @@ export function ResourceAttachmentBlockCard({
       {editable ? (
         <div className="mt-3 grid gap-2.5 sm:grid-cols-2">
           <div>
-            <label className="block text-[11px] font-medium text-[#A6B0A8]">
+            <label className="block text-[11px] font-medium text-muted-foreground">
               Learner Caption (optional)
             </label>
             <input
@@ -148,11 +148,11 @@ export function ResourceAttachmentBlockCard({
               value={payload.caption}
               onChange={(e) => onChange({ ...payload, caption: e.target.value })}
               placeholder="e.g., Reference diagram for activity 2"
-              className="mt-1 w-full rounded-lg border border-[#F3F0E8]/12 bg-[#181F1A]/90 px-2.5 py-1.5 text-xs text-[#F3F0E8] placeholder:text-[#6E7A70] focus-visible:border-[#8FAF94] focus-visible:outline-none"
+              className="mt-1 w-full rounded-lg border border-border bg-card/90 px-2.5 py-1.5 text-xs text-foreground placeholder:text-muted-foreground focus-visible:border-primary focus-visible:outline-none"
             />
           </div>
           <div>
-            <label className="block text-[11px] font-medium text-[#D6C29F]">
+            <label className="block text-[11px] font-medium text-ochre">
               Teacher Presentation Cue (optional)
             </label>
             <input
@@ -160,19 +160,19 @@ export function ResourceAttachmentBlockCard({
               value={payload.presentation_cue}
               onChange={(e) => onChange({ ...payload, presentation_cue: e.target.value })}
               placeholder="e.g., Open page 3 during demonstration"
-              className="mt-1 w-full rounded-lg border border-[#D6C29F]/22 bg-[#181F1A]/90 px-2.5 py-1.5 text-xs text-[#F3F0E8] placeholder:text-[#6E7A70] focus-visible:border-[#D6C29F] focus-visible:outline-none"
+              className="mt-1 w-full rounded-lg border border-ochre/22 bg-card/90 px-2.5 py-1.5 text-xs text-foreground placeholder:text-muted-foreground focus-visible:border-ochre focus-visible:outline-none"
             />
           </div>
         </div>
       ) : (
         (payload.caption.trim() ||
           (audience !== "learner" && payload.presentation_cue.trim())) && (
-          <div className="mt-3 space-y-1.5 border-t border-[#F3F0E8]/8 pt-2.5 text-xs">
+          <div className="mt-3 space-y-1.5 border-t border-border pt-2.5 text-xs">
             {payload.caption.trim() && (
-              <p className="text-[#E3E1D8]">{payload.caption}</p>
+              <p className="text-foreground/90">{payload.caption}</p>
             )}
             {audience !== "learner" && payload.presentation_cue.trim() && (
-              <p className="rounded-lg border border-[#D6C29F]/25 bg-[#D6C29F]/10 px-2.5 py-1.5 text-[11px] text-[#D6C29F]">
+              <p className="rounded-lg border border-ochre/25 bg-ochre/10 px-2.5 py-1.5 text-[11px] text-ochre">
                 <span className="font-semibold">Teacher Cue:</span> {payload.presentation_cue}
               </p>
             )}

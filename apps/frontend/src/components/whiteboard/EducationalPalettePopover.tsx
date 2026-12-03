@@ -66,20 +66,20 @@ export function EducationalPalettePopover({
   };
 
   return (
-    <div className="pointer-events-auto absolute left-16 top-1/2 z-30 w-[340px] -translate-y-1/2 rounded-2xl border border-white/15 bg-[#181F1A]/96 p-3.5 shadow-xl backdrop-blur-md">
-      <div className="flex items-center justify-between border-b border-white/10 pb-2.5">
+    <div className="pointer-events-auto absolute left-16 top-1/2 z-30 w-[340px] -translate-y-1/2 rounded-2xl border border-border bg-card/96 p-3.5 shadow-xl backdrop-blur-md">
+      <div className="flex items-center justify-between border-b border-border pb-2.5">
         <div>
-          <h3 className="font-display text-sm font-semibold text-[#F3F0E8]">
+          <h3 className="font-display text-sm font-semibold text-foreground">
             Educational Primitives
           </h3>
-          <p className="text-[11px] text-[#A6B0A8]">
-            Typed, editable objects — never flattened drawings
+          <p className="text-[11px] text-muted-foreground">
+            Typed, editable objects, never flattened drawings
           </p>
         </div>
         <button
           type="button"
           onClick={onClose}
-          className="rounded-lg p-1 text-[#A6B0A8] hover:bg-white/10 hover:text-[#F3F0E8]"
+          className="rounded-lg p-1 text-muted-foreground hover:bg-muted/60 hover:text-foreground"
         >
           <X className="h-4 w-4" />
         </button>
@@ -103,8 +103,8 @@ export function EducationalPalettePopover({
             onClick={() => setTab(t.id)}
             className={`rounded-lg border py-1 text-[11px] font-medium transition-colors ${
               tab === t.id
-                ? "border-[#8FAF94]/50 bg-[#8FAF94]/20 text-[#F3F0E8]"
-                : "border-white/10 bg-[#101411]/60 text-[#A6B0A8] hover:text-[#F3F0E8]"
+                ? "border-primary/50 bg-primary/20 text-foreground"
+                : "border-border bg-background text-muted-foreground hover:text-foreground"
             }`}
           >
             {t.label}
@@ -123,14 +123,14 @@ export function EducationalPalettePopover({
                   createMathEquationObject(page, cx, cy, "y = mx + b"),
                 ])
               }
-              className="flex w-full items-center gap-3 rounded-xl border border-white/10 bg-[#101411]/65 p-2.5 text-left hover:border-[#8FAF94]/45"
+              className="flex w-full items-center gap-3 rounded-xl border border-border bg-background p-2.5 text-left hover:border-primary/45"
             >
-              <Sigma className="h-4 w-4 shrink-0 text-[#8FAF94]" />
+              <Sigma className="h-4 w-4 shrink-0 text-primary" />
               <div>
-                <p className="text-xs font-semibold text-[#F3F0E8]">
+                <p className="text-xs font-semibold text-foreground">
                   Math Equation (KaTeX)
                 </p>
-                <p className="text-[11px] text-[#A6B0A8]">
+                <p className="text-[11px] text-muted-foreground">
                   Crisp LaTeX formula editable inline or in Inspector
                 </p>
               </div>
@@ -141,14 +141,14 @@ export function EducationalPalettePopover({
               onClick={() =>
                 insertAndClose([createNumberLineObject(page, cx, cy, "integers")])
               }
-              className="flex w-full items-center gap-3 rounded-xl border border-white/10 bg-[#101411]/65 p-2.5 text-left hover:border-[#8FAF94]/45"
+              className="flex w-full items-center gap-3 rounded-xl border border-border bg-background p-2.5 text-left hover:border-primary/45"
             >
-              <TrendingUp className="h-4 w-4 shrink-0 text-[#D6C29F]" />
+              <TrendingUp className="h-4 w-4 shrink-0 text-ochre" />
               <div>
-                <p className="text-xs font-semibold text-[#F3F0E8]">
+                <p className="text-xs font-semibold text-foreground">
                   Integer Number Line
                 </p>
-                <p className="text-[11px] text-[#A6B0A8]">
+                <p className="text-[11px] text-muted-foreground">
                   Plotted points &amp; directional jump arcs (-5 to 5)
                 </p>
               </div>
@@ -159,14 +159,14 @@ export function EducationalPalettePopover({
               onClick={() =>
                 insertAndClose([createNumberLineObject(page, cx, cy, "fractions")])
               }
-              className="flex w-full items-center gap-3 rounded-xl border border-white/10 bg-[#101411]/65 p-2.5 text-left hover:border-[#8FAF94]/45"
+              className="flex w-full items-center gap-3 rounded-xl border border-border bg-background p-2.5 text-left hover:border-primary/45"
             >
-              <TrendingUp className="h-4 w-4 shrink-0 text-[#8FAF94]" />
+              <TrendingUp className="h-4 w-4 shrink-0 text-primary" />
               <div>
-                <p className="text-xs font-semibold text-[#F3F0E8]">
+                <p className="text-xs font-semibold text-foreground">
                   Fraction Number Line
                 </p>
-                <p className="text-[11px] text-[#A6B0A8]">
+                <p className="text-[11px] text-muted-foreground">
                   Quarters/eighths ticks with fraction jump arcs
                 </p>
               </div>
@@ -177,14 +177,14 @@ export function EducationalPalettePopover({
               onClick={() =>
                 insertAndClose([createCoordinatePlaneObject(page, cx, cy)])
               }
-              className="flex w-full items-center gap-3 rounded-xl border border-white/10 bg-[#101411]/65 p-2.5 text-left hover:border-[#8FAF94]/45"
+              className="flex w-full items-center gap-3 rounded-xl border border-border bg-background p-2.5 text-left hover:border-primary/45"
             >
-              <LineChart className="h-4 w-4 shrink-0 text-[#7AAED6]" />
+              <LineChart className="h-4 w-4 shrink-0 text-sky-700 dark:text-sky-300" />
               <div>
-                <p className="text-xs font-semibold text-[#F3F0E8]">
+                <p className="text-xs font-semibold text-foreground">
                   Coordinate Plane &amp; Function Graph
                 </p>
-                <p className="text-[11px] text-[#A6B0A8]">
+                <p className="text-[11px] text-muted-foreground">
                   Plot points &amp; graph safe math expressions like 2x + 1
                 </p>
               </div>
@@ -199,14 +199,14 @@ export function EducationalPalettePopover({
               onClick={() =>
                 insertAndClose([createGeometryToolObject(page, cx, cy, "ruler")])
               }
-              className="flex w-full items-center gap-3 rounded-xl border border-white/10 bg-[#101411]/65 p-2.5 text-left hover:border-[#8FAF94]/45"
+              className="flex w-full items-center gap-3 rounded-xl border border-border bg-background p-2.5 text-left hover:border-primary/45"
             >
-              <Ruler className="h-4 w-4 shrink-0 text-[#D6C29F]" />
+              <Ruler className="h-4 w-4 shrink-0 text-ochre" />
               <div>
-                <p className="text-xs font-semibold text-[#F3F0E8]">
+                <p className="text-xs font-semibold text-foreground">
                   Measuring Ruler (cm / in)
                 </p>
-                <p className="text-[11px] text-[#A6B0A8]">
+                <p className="text-[11px] text-muted-foreground">
                   Translucent, rotatable straightedge overlay
                 </p>
               </div>
@@ -219,14 +219,14 @@ export function EducationalPalettePopover({
                   createGeometryToolObject(page, cx, cy, "protractor"),
                 ])
               }
-              className="flex w-full items-center gap-3 rounded-xl border border-white/10 bg-[#101411]/65 p-2.5 text-left hover:border-[#8FAF94]/45"
+              className="flex w-full items-center gap-3 rounded-xl border border-border bg-background p-2.5 text-left hover:border-primary/45"
             >
-              <Compass className="h-4 w-4 shrink-0 text-[#8FAF94]" />
+              <Compass className="h-4 w-4 shrink-0 text-primary" />
               <div>
-                <p className="text-xs font-semibold text-[#F3F0E8]">
+                <p className="text-xs font-semibold text-foreground">
                   180° Protractor
                 </p>
-                <p className="text-[11px] text-[#A6B0A8]">
+                <p className="text-[11px] text-muted-foreground">
                   Rotatable angle gauge with live degree ray readout
                 </p>
               </div>
@@ -239,14 +239,14 @@ export function EducationalPalettePopover({
                   createGeometryToolObject(page, cx, cy, "polygon"),
                 ])
               }
-              className="flex w-full items-center gap-3 rounded-xl border border-white/10 bg-[#101411]/65 p-2.5 text-left hover:border-[#8FAF94]/45"
+              className="flex w-full items-center gap-3 rounded-xl border border-border bg-background p-2.5 text-left hover:border-primary/45"
             >
-              <Compass className="h-4 w-4 shrink-0 text-[#7AAED6]" />
+              <Compass className="h-4 w-4 shrink-0 text-sky-700 dark:text-sky-300" />
               <div>
-                <p className="text-xs font-semibold text-[#F3F0E8]">
+                <p className="text-xs font-semibold text-foreground">
                   Interactive Angle Polygon
                 </p>
-                <p className="text-[11px] text-[#A6B0A8]">
+                <p className="text-[11px] text-muted-foreground">
                   Drag vertices on canvas for live angles &amp; side lengths
                 </p>
               </div>
@@ -259,14 +259,14 @@ export function EducationalPalettePopover({
                   createGeometryToolObject(page, cx, cy, "fraction_bar"),
                 ])
               }
-              className="flex w-full items-center gap-3 rounded-xl border border-white/10 bg-[#101411]/65 p-2.5 text-left hover:border-[#8FAF94]/45"
+              className="flex w-full items-center gap-3 rounded-xl border border-border bg-background p-2.5 text-left hover:border-primary/45"
             >
-              <BarChart3 className="h-4 w-4 shrink-0 text-[#E2B55A]" />
+              <BarChart3 className="h-4 w-4 shrink-0 text-ochre" />
               <div>
-                <p className="text-xs font-semibold text-[#F3F0E8]">
+                <p className="text-xs font-semibold text-foreground">
                   Fraction Bar Manipulative
                 </p>
-                <p className="text-[11px] text-[#A6B0A8]">
+                <p className="text-[11px] text-muted-foreground">
                   Click segments directly on canvas to shade parts
                 </p>
               </div>
@@ -284,14 +284,14 @@ export function EducationalPalettePopover({
                 const conn = createSnapBoundConnector(page, a, b);
                 insertAndClose([a, b, conn]);
               }}
-              className="flex w-full items-center gap-3 rounded-xl border border-[#8FAF94]/35 bg-[#8FAF94]/12 p-2.5 text-left hover:bg-[#8FAF94]/20"
+              className="flex w-full items-center gap-3 rounded-xl border border-primary/35 bg-primary/12 p-2.5 text-left hover:bg-primary/20"
             >
-              <GitBranch className="h-4 w-4 shrink-0 text-[#8FAF94]" />
+              <GitBranch className="h-4 w-4 shrink-0 text-primary" />
               <div>
-                <p className="text-xs font-semibold text-[#F3F0E8]">
+                <p className="text-xs font-semibold text-foreground">
                   Connected Flowchart Pair
                 </p>
-                <p className="text-[11px] text-[#A6B0A8]">
+                <p className="text-[11px] text-muted-foreground">
                   2 diagram nodes with snap-bound auto-following arrow
                 </p>
               </div>
@@ -314,7 +314,7 @@ export function EducationalPalettePopover({
                       createDiagramNodeObject(page, cx, cy, item.kind),
                     ])
                   }
-                  className="rounded-xl border border-white/10 bg-[#101411]/65 px-2.5 py-2 text-left text-xs font-medium text-[#F3F0E8] hover:border-[#8FAF94]/45"
+                  className="rounded-xl border border-border bg-background px-2.5 py-2 text-left text-xs font-medium text-foreground hover:border-primary/45"
                 >
                   {item.label}
                 </button>
@@ -327,9 +327,9 @@ export function EducationalPalettePopover({
                 onClick={() =>
                   insertAndClose([createChartObject(page, cx, cy, "bar")])
                 }
-                className="flex flex-col items-center gap-1 rounded-xl border border-white/10 bg-[#101411]/65 py-2 text-[11px] font-medium text-[#F3F0E8] hover:border-[#8FAF94]/45"
+                className="flex flex-col items-center gap-1 rounded-xl border border-border bg-background py-2 text-[11px] font-medium text-foreground hover:border-primary/45"
               >
-                <BarChart3 className="h-4 w-4 text-[#8FAF94]" />
+                <BarChart3 className="h-4 w-4 text-primary" />
                 Bar Chart
               </button>
               <button
@@ -337,9 +337,9 @@ export function EducationalPalettePopover({
                 onClick={() =>
                   insertAndClose([createChartObject(page, cx, cy, "line")])
                 }
-                className="flex flex-col items-center gap-1 rounded-xl border border-white/10 bg-[#101411]/65 py-2 text-[11px] font-medium text-[#F3F0E8] hover:border-[#8FAF94]/45"
+                className="flex flex-col items-center gap-1 rounded-xl border border-border bg-background py-2 text-[11px] font-medium text-foreground hover:border-primary/45"
               >
-                <LineChart className="h-4 w-4 text-[#7AAED6]" />
+                <LineChart className="h-4 w-4 text-sky-700 dark:text-sky-300" />
                 Line Chart
               </button>
               <button
@@ -347,9 +347,9 @@ export function EducationalPalettePopover({
                 onClick={() =>
                   insertAndClose([createChartObject(page, cx, cy, "pie")])
                 }
-                className="flex flex-col items-center gap-1 rounded-xl border border-white/10 bg-[#101411]/65 py-2 text-[11px] font-medium text-[#F3F0E8] hover:border-[#8FAF94]/45"
+                className="flex flex-col items-center gap-1 rounded-xl border border-border bg-background py-2 text-[11px] font-medium text-foreground hover:border-primary/45"
               >
-                <PieChart className="h-4 w-4 text-[#D6C29F]" />
+                <PieChart className="h-4 w-4 text-ochre" />
                 Pie Chart
               </button>
             </div>
@@ -370,14 +370,14 @@ export function EducationalPalettePopover({
                   ),
                 ])
               }
-              className="flex w-full items-center gap-3 rounded-xl border border-white/10 bg-[#101411]/65 p-3 text-left hover:border-[#8FAF94]/45"
+              className="flex w-full items-center gap-3 rounded-xl border border-border bg-background p-3 text-left hover:border-primary/45"
             >
-              <BookOpen className="h-4 w-4 shrink-0 text-[#D6C29F]" />
+              <BookOpen className="h-4 w-4 shrink-0 text-ochre" />
               <div>
-                <p className="text-xs font-semibold text-[#F3F0E8]">
+                <p className="text-xs font-semibold text-foreground">
                   Grammar &amp; Syllable Tiles
                 </p>
-                <p className="text-[11px] text-[#A6B0A8]">
+                <p className="text-[11px] text-muted-foreground">
                   NLP part-of-speech badges, syllable splits &amp; Web Speech
                   read-aloud
                 </p>
@@ -396,14 +396,14 @@ export function EducationalPalettePopover({
                   ),
                 ])
               }
-              className="flex w-full items-center gap-3 rounded-xl border border-white/10 bg-[#101411]/65 p-3 text-left hover:border-[#8FAF94]/45"
+              className="flex w-full items-center gap-3 rounded-xl border border-border bg-background p-3 text-left hover:border-primary/45"
             >
-              <BookOpen className="h-4 w-4 shrink-0 text-[#8FAF94]" />
+              <BookOpen className="h-4 w-4 shrink-0 text-primary" />
               <div>
-                <p className="text-xs font-semibold text-[#F3F0E8]">
+                <p className="text-xs font-semibold text-foreground">
                   Science Vocabulary Breakdown
                 </p>
-                <p className="text-[11px] text-[#A6B0A8]">
+                <p className="text-[11px] text-muted-foreground">
                   Multi-syllable decoding with audio pronunciation
                 </p>
               </div>
@@ -421,10 +421,10 @@ export function EducationalPalettePopover({
                 onClick={() =>
                   insertAndClose([createStickerObject(page, cx, cy, item.id)])
                 }
-                className="flex flex-col items-center gap-1 rounded-xl border border-white/10 bg-[#101411]/65 p-2 transition-colors hover:border-[#D6C29F]/55 hover:bg-white/5"
+                className="flex flex-col items-center gap-1 rounded-xl border border-border bg-background p-2 transition-colors hover:border-ochre/55 hover:bg-muted/60"
               >
                 <span className="text-2xl leading-none">{item.emoji}</span>
-                <span className="w-full truncate text-center text-[10px] text-[#A6B0A8]">
+                <span className="w-full truncate text-center text-[10px] text-muted-foreground">
                   {item.label}
                 </span>
               </button>
@@ -441,14 +441,14 @@ export function EducationalPalettePopover({
                   onClose();
                   onOpenResourcePicker();
                 }}
-                className="flex w-full cursor-pointer items-center gap-3 rounded-xl border border-[#D6C29F]/25 bg-[#101411]/65 p-3 text-left hover:border-[#D6C29F]/60"
+                className="flex w-full cursor-pointer items-center gap-3 rounded-xl border border-ochre/25 bg-background p-3 text-left hover:border-ochre/60"
               >
-                <Paperclip className="h-4 w-4 shrink-0 text-[#D6C29F]" />
+                <Paperclip className="h-4 w-4 shrink-0 text-ochre" />
                 <div>
-                  <p className="text-xs font-semibold text-[#F3F0E8]">
+                  <p className="text-xs font-semibold text-foreground">
                     Attach Reference File (Backblaze B2)
                   </p>
-                  <p className="text-[11px] text-[#A6B0A8]">
+                  <p className="text-[11px] text-muted-foreground">
                     Embed PDF, PPTX, or image from Resource Library (read-only)
                   </p>
                 </div>

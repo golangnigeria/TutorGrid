@@ -92,7 +92,7 @@ export function RichTextBlockEditor({
 
   if (!editor) {
     return (
-      <div className="min-h-24 rounded-xl border border-[#F3F0E8]/10 bg-[#101411]/65 p-4 text-xs text-[#A6B0A8]">
+      <div className="min-h-24 rounded-xl border border-border bg-background p-4 text-xs text-muted-foreground">
         Loading editor...
       </div>
     );
@@ -140,17 +140,17 @@ export function RichTextBlockEditor({
   const toolbarBtnClass = (active: boolean) =>
     `inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-md border text-xs transition-colors ${
       active
-        ? "border-[#8FAF94]/50 bg-[#8FAF94]/20 text-[#F3F0E8]"
-        : "border-transparent text-[#A6B0A8] hover:border-[#F3F0E8]/14 hover:bg-[#222B24] hover:text-[#F3F0E8]"
+        ? "border-primary/50 bg-primary/20 text-foreground"
+        : "border-transparent text-muted-foreground hover:border-foreground/25 hover:bg-secondary hover:text-foreground"
     }`;
 
   return (
-    <div className="rounded-xl border border-[#F3F0E8]/12 bg-[#101411]/72">
+    <div className="rounded-xl border border-border bg-background">
       {editable && (
         <div
           role="toolbar"
           aria-label="Rich text formatting"
-          className="flex flex-wrap items-center gap-1 border-b border-[#F3F0E8]/10 px-2.5 py-1.5"
+          className="flex flex-wrap items-center gap-1 border-b border-border px-2.5 py-1.5"
         >
           <button
             type="button"
@@ -168,7 +168,7 @@ export function RichTextBlockEditor({
           >
             <Heading3 className="h-3.5 w-3.5" aria-hidden="true" />
           </button>
-          <span className="mx-1 h-4 w-px bg-[#F3F0E8]/12" aria-hidden="true" />
+          <span className="mx-1 h-4 w-px bg-foreground/12" aria-hidden="true" />
           <button
             type="button"
             title="Bold"
@@ -209,7 +209,7 @@ export function RichTextBlockEditor({
           >
             <Code className="h-3.5 w-3.5" aria-hidden="true" />
           </button>
-          <span className="mx-1 h-4 w-px bg-[#F3F0E8]/12" aria-hidden="true" />
+          <span className="mx-1 h-4 w-px bg-foreground/12" aria-hidden="true" />
           <button
             type="button"
             title="Bullet list"
@@ -248,7 +248,7 @@ export function RichTextBlockEditor({
       {editable && linkOpen && (
         <form
           onSubmit={handleApplyLink}
-          className="flex flex-wrap items-center gap-1.5 border-b border-[#F3F0E8]/10 bg-[#181F1A]/90 px-2.5 py-2"
+          className="flex flex-wrap items-center gap-1.5 border-b border-border bg-card/90 px-2.5 py-2"
         >
           <input
             type="text"
@@ -257,12 +257,12 @@ export function RichTextBlockEditor({
             value={linkUrl}
             onChange={(e) => setLinkUrl(e.target.value)}
             placeholder="https://example.org"
-            className="min-h-7 flex-1 rounded-lg border border-[#F3F0E8]/14 bg-[#101411] px-2.5 py-1 text-xs text-[#F3F0E8] placeholder:text-[#6E7A70] focus-visible:border-[#8FAF94] focus-visible:outline-none"
+            className="min-h-7 flex-1 rounded-lg border border-border bg-background px-2.5 py-1 text-xs text-foreground placeholder:text-muted-foreground focus-visible:border-primary focus-visible:outline-none"
           />
           <button
             type="submit"
             title="Apply link"
-            className="inline-flex h-7 cursor-pointer items-center gap-1 rounded-lg bg-[#8FAF94] px-2.5 text-[11px] font-semibold text-[#101411] hover:bg-[#A3C2A8]"
+            className="inline-flex h-7 cursor-pointer items-center gap-1 rounded-lg bg-primary px-2.5 text-[11px] font-semibold text-primary-foreground hover:bg-primary/90"
           >
             <Check className="h-3 w-3" aria-hidden="true" />
             Apply
@@ -272,7 +272,7 @@ export function RichTextBlockEditor({
               type="button"
               title="Remove link"
               onClick={handleUnsetLink}
-              className="inline-flex h-7 cursor-pointer items-center gap-1 rounded-lg border border-[#D97373]/35 bg-[#D97373]/14 px-2 text-[11px] text-[#F4C2C2] hover:bg-[#D97373]/24"
+              className="inline-flex h-7 cursor-pointer items-center gap-1 rounded-lg border border-destructive/35 bg-destructive/14 px-2 text-[11px] text-destructive hover:bg-destructive/24"
             >
               <Unlink className="h-3 w-3" aria-hidden="true" />
             </button>
@@ -281,7 +281,7 @@ export function RichTextBlockEditor({
             type="button"
             title="Cancel"
             onClick={() => setLinkOpen(false)}
-            className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg border border-[#F3F0E8]/14 text-[#A6B0A8] hover:text-[#F3F0E8]"
+            className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg border border-border text-muted-foreground hover:text-foreground"
           >
             <X className="h-3 w-3" aria-hidden="true" />
           </button>

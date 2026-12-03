@@ -14,7 +14,7 @@ const CONTROLS = [
   {
     icon: Database,
     title: "PostgreSQL FORCE Row-Level Security",
-    body: "Every tenant-scoped table runs under PostgreSQL FORCE ROW LEVEL SECURITY using a non-owner, NOBYPASSRLS application role. Tenant context is derived exclusively server-side from verified memberships — never from client-supplied headers.",
+    body: "Every tenant-scoped table runs under PostgreSQL FORCE ROW LEVEL SECURITY using a non-owner, NOBYPASSRLS application role. Tenant context is derived exclusively server-side from verified memberships, never from client-supplied headers.",
   },
   {
     icon: KeyRound,
@@ -45,60 +45,61 @@ const CONTROLS = [
 
 export function SecurityPage() {
   return (
-    <div className="space-y-8 py-4 sm:py-6">
-      <motion.section
-        initial={{ opacity: 0, y: 10 }}
-        animate={{ opacity: 1, y: 0 }}
-        className="rounded-2xl border border-[#F3F0E8]/14 bg-[#181F1A]/86 p-6 backdrop-blur-md sm:p-8"
-      >
-        <span className="inline-flex items-center gap-1.5 rounded-full border border-[#8FAF94]/35 bg-[#8FAF94]/12 px-3 py-1 text-xs font-medium text-[#8FAF94]">
-          <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
-          Defense-in-Depth Architecture
-        </span>
-        <h1 className="mt-4 font-display text-3xl font-semibold tracking-tight text-[#F3F0E8] sm:text-4xl">
-          Built for tenant isolation and classroom safety from day one.
-        </h1>
-        <p className="mt-3 max-w-2xl text-sm leading-relaxed text-[#A6B0A8] sm:text-base">
-          Classrooms involve teachers, young learners, and private curriculum materials. Security on
-          TutorGrid is enforced at the database, API, storage, and runtime boundaries — never as
-          frontend-only checks.
-        </p>
-      </motion.section>
-
-      <section className="grid gap-5 md:grid-cols-2">
-        {CONTROLS.map((ctrl) => {
-          const Icon = ctrl.icon;
-          return (
-            <div
-              key={ctrl.title}
-              className="rounded-2xl border border-[#F3F0E8]/14 bg-[#181F1A]/84 p-6 backdrop-blur-md"
-            >
-              <Icon className="h-5 w-5 text-[#D6C29F]" aria-hidden="true" />
-              <h2 className="mt-3 font-display text-lg font-semibold text-[#F3F0E8]">
-                {ctrl.title}
-              </h2>
-              <p className="mt-2 text-xs leading-relaxed text-[#A6B0A8]">{ctrl.body}</p>
-            </div>
-          );
-        })}
-      </section>
-
-      <section className="flex flex-col items-start justify-between gap-4 rounded-2xl border border-[#F3F0E8]/14 bg-[#181F1A]/84 p-6 backdrop-blur-md sm:flex-row sm:items-center">
-        <div>
-          <h2 className="font-display text-lg font-semibold text-[#F3F0E8]">
-            Security questionnaire or vulnerability report?
-          </h2>
-          <p className="mt-1 text-xs text-[#A6B0A8]">
-            Contact our engineering team directly via our encrypted inquiry inbox.
-          </p>
-        </div>
-        <Link
-          to="/contact?type=general"
-          className="inline-flex min-h-10 shrink-0 items-center rounded-xl border border-[#F3F0E8]/18 bg-[#222B24] px-4 py-2 text-xs font-medium text-[#F3F0E8] transition-colors hover:border-[#D6C29F]/45"
+    <div className="tg-grid-bg">
+      <div className="mx-auto max-w-6xl space-y-12 px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
+        <motion.section
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="max-w-3xl"
         >
-          Contact Security Team
-        </Link>
-      </section>
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-accent px-3 py-1 text-xs font-semibold text-accent-foreground">
+            <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
+            Defense-in-Depth Architecture
+          </span>
+          <h1 className="mt-4 font-display text-4xl font-extrabold tracking-[-0.03em] text-foreground sm:text-5xl">
+            Built for tenant isolation and classroom safety from day one.
+          </h1>
+          <p className="mt-4 text-base leading-relaxed text-muted-foreground">
+            Classrooms involve teachers, young learners, and private curriculum materials. Security
+            on TutorGrid is enforced at the database, API, storage, and runtime boundaries, never
+            as frontend-only checks.
+          </p>
+        </motion.section>
+
+        <section className="grid gap-6 md:grid-cols-2">
+          {CONTROLS.map((ctrl) => {
+            const Icon = ctrl.icon;
+            return (
+              <div key={ctrl.title} className="tg-card rounded-2xl p-6 sm:p-7">
+                <div className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-ochre/12 text-ochre">
+                  <Icon className="h-5 w-5" aria-hidden="true" />
+                </div>
+                <h2 className="mt-4 font-display text-lg font-bold text-foreground">
+                  {ctrl.title}
+                </h2>
+                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{ctrl.body}</p>
+              </div>
+            );
+          })}
+        </section>
+
+        <section className="tg-card flex flex-col items-start justify-between gap-4 rounded-2xl p-6 sm:flex-row sm:items-center sm:p-7">
+          <div>
+            <h2 className="font-display text-xl font-bold text-foreground">
+              Security questionnaire or vulnerability report?
+            </h2>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Contact our engineering team directly via our monitored inquiry inbox.
+            </p>
+          </div>
+          <Link
+            to="/contact?type=general"
+            className="inline-flex min-h-11 shrink-0 items-center rounded-xl border border-border bg-background px-5 py-2.5 text-sm font-semibold text-foreground hover:bg-muted"
+          >
+            Contact Security Team
+          </Link>
+        </section>
+      </div>
 
       <PublicFooter />
     </div>

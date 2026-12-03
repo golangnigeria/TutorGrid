@@ -126,19 +126,19 @@ function SubtopicChipEditor({
   };
 
   return (
-    <div className="rounded-xl border border-[#F3F0E8]/14 bg-[#101411]/85 p-2 focus-within:border-[#8FAF94]">
+    <div className="rounded-xl border border-border bg-background p-2 focus-within:border-primary">
       <div className="flex flex-wrap gap-1.5">
         {subtopics.map((tag, idx) => (
           <span
             key={`${tag}-${idx}`}
-            className="inline-flex items-center gap-1 rounded-full border border-[#8FAF94]/35 bg-[#8FAF94]/14 px-2 py-0.5 text-[11px] font-medium text-[#E3E1D8]"
+            className="inline-flex items-center gap-1 rounded-full border border-primary/35 bg-primary/14 px-2 py-0.5 text-[11px] font-medium text-foreground/90"
           >
             {tag}
             <button
               type="button"
               aria-label={`Remove subtopic ${tag}`}
               onClick={() => onChange(subtopics.filter((_, i) => i !== idx))}
-              className="cursor-pointer text-[#A6B0A8] hover:text-[#F4C2C2]"
+              className="cursor-pointer text-muted-foreground hover:text-destructive"
             >
               <X className="h-2.5 w-2.5" aria-hidden="true" />
             </button>
@@ -151,7 +151,7 @@ function SubtopicChipEditor({
           onKeyDown={handleKeyDown}
           onBlur={commitDraft}
           placeholder={subtopics.length === 0 ? "Type subtopic & press Enter..." : "Add..."}
-          className="min-w-[110px] flex-1 bg-transparent px-1 py-0.5 text-xs text-[#F3F0E8] placeholder:text-[#6E7A70] focus:outline-none"
+          className="min-w-[110px] flex-1 bg-transparent px-1 py-0.5 text-xs text-foreground placeholder:text-muted-foreground focus:outline-none"
         />
       </div>
     </div>
@@ -180,12 +180,12 @@ function EnterListEditor({
 
   return (
     <div className="space-y-1.5">
-      <label className="block text-[11px] font-medium text-[#E3E1D8]">{label}</label>
+      <label className="block text-[11px] font-medium text-foreground/90">{label}</label>
       {values.length > 0 && (
         <ul className="space-y-1">
           {values.map((val, idx) => (
             <li key={idx} className="group flex items-center gap-1.5">
-              <span className="text-[10px] font-semibold text-[#8FAF94]">{idx + 1}.</span>
+              <span className="text-[10px] font-semibold text-primary">{idx + 1}.</span>
               <input
                 type="text"
                 value={val}
@@ -194,13 +194,13 @@ function EnterListEditor({
                   next[idx] = e.target.value;
                   onChange(next);
                 }}
-                className="w-full rounded-lg border border-[#F3F0E8]/10 bg-[#101411]/75 px-2 py-1 text-xs text-[#F3F0E8] focus-visible:border-[#8FAF94] focus-visible:outline-none"
+                className="w-full rounded-lg border border-border bg-background px-2 py-1 text-xs text-foreground focus-visible:border-primary focus-visible:outline-none"
               />
               <button
                 type="button"
                 aria-label={`Remove ${label} item ${idx + 1}`}
                 onClick={() => onChange(values.filter((_, i) => i !== idx))}
-                className="inline-flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-md text-[#A6B0A8] hover:bg-[#D97373]/16 hover:text-[#F4C2C2]"
+                className="inline-flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-md text-muted-foreground hover:bg-destructive/16 hover:text-destructive"
               >
                 <Trash2 className="h-3 w-3" aria-hidden="true" />
               </button>
@@ -221,14 +221,14 @@ function EnterListEditor({
             }
           }}
           placeholder={placeholder}
-          className="w-full rounded-lg border border-dashed border-[#F3F0E8]/16 bg-[#101411]/60 px-2.5 py-1.5 text-xs text-[#F3F0E8] placeholder:text-[#6E7A70] focus-visible:border-[#8FAF94] focus-visible:outline-none"
+          className="w-full rounded-lg border border-dashed border-border bg-background px-2.5 py-1.5 text-xs text-foreground placeholder:text-muted-foreground focus-visible:border-primary focus-visible:outline-none"
         />
         <button
           type="button"
           onClick={addDraft}
           disabled={!draft.trim()}
           title={`Add to ${label}`}
-          className="inline-flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-[#8FAF94]/35 bg-[#8FAF94]/14 text-[#8FAF94] hover:bg-[#8FAF94]/24 disabled:opacity-40"
+          className="inline-flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-primary/35 bg-primary/14 text-primary hover:bg-primary/24 disabled:opacity-40"
         >
           <Plus className="h-3.5 w-3.5" aria-hidden="true" />
         </button>
@@ -266,18 +266,18 @@ function AccordionCard({
 }) {
   const dotClass = filled
     ? accent === "sand"
-      ? "bg-[#D6C29F]"
-      : "bg-[#8FAF94]"
-    : "border border-[#F3F0E8]/24 bg-transparent";
+      ? "bg-ochre"
+      : "bg-primary"
+    : "border border-border bg-transparent";
 
   return (
     <div
       className={`overflow-hidden rounded-xl border transition-colors ${
         editing
           ? accent === "sand"
-            ? "border-[#D6C29F]/45 bg-[#121714]/95"
-            : "border-[#8FAF94]/45 bg-[#121714]/95"
-          : "border-[#F3F0E8]/11 bg-[#101411]/60"
+            ? "border-ochre/45 bg-card"
+            : "border-primary/45 bg-card"
+          : "border-border bg-background"
       }`}
     >
       <div className="flex items-center justify-between gap-2 px-3 py-2.5">
@@ -288,10 +288,10 @@ function AccordionCard({
           className="flex min-w-0 flex-1 cursor-pointer items-center gap-2 text-left"
         >
           <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${dotClass}`} aria-hidden="true" />
-          <span className={accent === "sand" ? "text-[#D6C29F]" : "text-[#8FAF94]"}>{icon}</span>
-          <span className="truncate text-xs font-semibold text-[#F3F0E8]">{title}</span>
+          <span className={accent === "sand" ? "text-ochre" : "text-primary"}>{icon}</span>
+          <span className="truncate text-xs font-semibold text-foreground">{title}</span>
           {badge && (
-            <span className="rounded-full border border-[#F3F0E8]/12 bg-[#181F1A] px-1.5 py-0.5 text-[10px] font-medium text-[#A6B0A8]">
+            <span className="rounded-full border border-border bg-card px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground">
               {badge}
             </span>
           )}
@@ -303,7 +303,7 @@ function AccordionCard({
               <button
                 type="button"
                 onClick={onDoneEdit}
-                className="inline-flex h-6 cursor-pointer items-center gap-1 rounded-md bg-[#8FAF94] px-2 text-[11px] font-semibold text-[#101411] hover:bg-[#A3C2A8]"
+                className="inline-flex h-6 cursor-pointer items-center gap-1 rounded-md bg-primary px-2 text-[11px] font-semibold text-primary-foreground hover:bg-primary/90"
               >
                 <Check className="h-3 w-3" aria-hidden="true" />
                 Done
@@ -313,7 +313,7 @@ function AccordionCard({
                 <button
                   type="button"
                   onClick={onStartEdit}
-                  className="inline-flex h-6 cursor-pointer items-center gap-1 rounded-md border border-[#F3F0E8]/12 bg-[#181F1A] px-2 text-[11px] font-medium text-[#A6B0A8] hover:border-[#8FAF94]/40 hover:text-[#F3F0E8]"
+                  className="inline-flex h-6 cursor-pointer items-center gap-1 rounded-md border border-border bg-card px-2 text-[11px] font-medium text-muted-foreground hover:border-primary/40 hover:text-foreground"
                 >
                   <Pencil className="h-2.5 w-2.5" aria-hidden="true" />
                   Edit
@@ -325,7 +325,7 @@ function AccordionCard({
             type="button"
             onClick={onToggleExpand}
             aria-label={expanded ? `Collapse ${title}` : `Expand ${title}`}
-            className="inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-md text-[#A6B0A8] hover:bg-[#222B24] hover:text-[#F3F0E8]"
+            className="inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-md text-muted-foreground hover:bg-secondary hover:text-foreground"
           >
             <ChevronDown
               className={`h-3.5 w-3.5 transition-transform duration-200 ${
@@ -346,7 +346,7 @@ function AccordionCard({
             transition={{ duration: 0.18, ease: "easeOut" }}
             className="overflow-hidden"
           >
-            <div className="border-t border-[#F3F0E8]/10 px-3 py-3">{children}</div>
+            <div className="border-t border-border px-3 py-3">{children}</div>
           </motion.div>
         )}
       </AnimatePresence>
@@ -477,7 +477,7 @@ export function LessonMetadataInspector({
   ].filter(Boolean).length;
 
   const inspectorBody = (
-    <div className="flex h-full flex-col rounded-2xl border border-[#F3F0E8]/14 bg-[#181F1A]/90 backdrop-blur-md">
+    <div className="flex h-full flex-col rounded-2xl border border-border bg-card/90 backdrop-blur-md">
       {/* Shared non-restrictive datalists (free-text always permitted) */}
       <datalist id="tg-subject-list">
         {SUBJECT_SUGGESTIONS.map((s) => (
@@ -501,11 +501,11 @@ export function LessonMetadataInspector({
       </datalist>
 
       {/* Inspector Header */}
-      <div className="flex items-start justify-between gap-2 border-b border-[#F3F0E8]/10 px-3.5 py-3">
+      <div className="flex items-start justify-between gap-2 border-b border-border px-3.5 py-3">
         <div>
           <div className="flex items-center gap-2">
-            <h2 className="font-display text-sm font-semibold text-[#F3F0E8]">Lesson Inspector</h2>
-            <span className="rounded-full border border-[#8FAF94]/30 bg-[#8FAF94]/12 px-2 py-0.5 text-[10px] font-medium text-[#8FAF94]">
+            <h2 className="font-display text-sm font-semibold text-foreground">Lesson Inspector</h2>
+            <span className="rounded-full border border-primary/30 bg-primary/12 px-2 py-0.5 text-[10px] font-medium text-primary">
               {completedGroups}/4 planned
             </span>
           </div>
@@ -514,7 +514,7 @@ export function LessonMetadataInspector({
               <span
                 key={i}
                 className={`h-1 flex-1 rounded-full transition-colors ${
-                  done ? "bg-[#8FAF94]" : "bg-[#F3F0E8]/12"
+                  done ? "bg-primary" : "bg-foreground/12"
                 }`}
               />
             ))}
@@ -529,7 +529,7 @@ export function LessonMetadataInspector({
           }}
           title="Hide inspector"
           aria-label="Hide lesson inspector"
-          className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg border border-[#F3F0E8]/12 text-[#A6B0A8] hover:bg-[#222B24] hover:text-[#F3F0E8]"
+          className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg border border-border text-muted-foreground hover:bg-secondary hover:text-foreground"
         >
           <PanelRightClose className="h-3.5 w-3.5" aria-hidden="true" />
         </button>
@@ -552,51 +552,51 @@ export function LessonMetadataInspector({
           {editingCard === "overview" ? (
             <div className="space-y-3">
               <div>
-                <label className="block text-[11px] font-medium text-[#E3E1D8]">Description</label>
+                <label className="block text-[11px] font-medium text-foreground/90">Description</label>
                 <textarea
                   rows={2}
                   value={lesson.description}
                   onChange={(e) => onChangeLesson({ description: e.target.value })}
                   placeholder="What will learners explore and achieve?"
-                  className="mt-1 w-full rounded-xl border border-[#F3F0E8]/14 bg-[#101411]/85 px-2.5 py-1.5 text-xs text-[#F3F0E8] placeholder:text-[#6E7A70] focus-visible:border-[#8FAF94] focus-visible:outline-none"
+                  className="mt-1 w-full rounded-xl border border-border bg-background px-2.5 py-1.5 text-xs text-foreground placeholder:text-muted-foreground focus-visible:border-primary focus-visible:outline-none"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-2">
                 <div>
-                  <label className="block text-[11px] font-medium text-[#E3E1D8]">Subject</label>
+                  <label className="block text-[11px] font-medium text-foreground/90">Subject</label>
                   <input
                     type="text"
                     list="tg-subject-list"
                     value={lesson.subject}
                     onChange={(e) => onChangeLesson({ subject: e.target.value })}
                     placeholder="English Language Arts"
-                    className="mt-1 w-full rounded-lg border border-[#F3F0E8]/14 bg-[#101411]/85 px-2.5 py-1.5 text-xs text-[#F3F0E8] focus-visible:border-[#8FAF94] focus-visible:outline-none"
+                    className="mt-1 w-full rounded-lg border border-border bg-background px-2.5 py-1.5 text-xs text-foreground focus-visible:border-primary focus-visible:outline-none"
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-medium text-[#E3E1D8]">Grade</label>
+                  <label className="block text-[11px] font-medium text-foreground/90">Grade</label>
                   <input
                     type="text"
                     list="tg-grade-list"
                     value={lesson.grade_band}
                     onChange={(e) => onChangeLesson({ grade_band: e.target.value })}
                     placeholder="Grade 1"
-                    className="mt-1 w-full rounded-lg border border-[#F3F0E8]/14 bg-[#101411]/85 px-2.5 py-1.5 text-xs text-[#F3F0E8] focus-visible:border-[#8FAF94] focus-visible:outline-none"
+                    className="mt-1 w-full rounded-lg border border-border bg-background px-2.5 py-1.5 text-xs text-foreground focus-visible:border-primary focus-visible:outline-none"
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-medium text-[#E3E1D8]">Age Range</label>
+                  <label className="block text-[11px] font-medium text-foreground/90">Age Range</label>
                   <input
                     type="text"
                     value={lesson.age_range}
                     onChange={(e) => onChangeLesson({ age_range: e.target.value })}
                     placeholder="6-7"
-                    className="mt-1 w-full rounded-lg border border-[#F3F0E8]/14 bg-[#101411]/85 px-2.5 py-1.5 text-xs text-[#F3F0E8] focus-visible:border-[#8FAF94] focus-visible:outline-none"
+                    className="mt-1 w-full rounded-lg border border-border bg-background px-2.5 py-1.5 text-xs text-foreground focus-visible:border-primary focus-visible:outline-none"
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-medium text-[#E3E1D8]">
+                  <label className="block text-[11px] font-medium text-foreground/90">
                     Duration (min)
                   </label>
                   <input
@@ -611,24 +611,24 @@ export function LessonMetadataInspector({
                       });
                     }}
                     placeholder="35"
-                    className="mt-1 w-full rounded-lg border border-[#F3F0E8]/14 bg-[#101411]/85 px-2.5 py-1.5 text-xs text-[#F3F0E8] focus-visible:border-[#8FAF94] focus-visible:outline-none"
+                    className="mt-1 w-full rounded-lg border border-border bg-background px-2.5 py-1.5 text-xs text-foreground focus-visible:border-primary focus-visible:outline-none"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-[11px] font-medium text-[#E3E1D8]">Topic</label>
+                <label className="block text-[11px] font-medium text-foreground/90">Topic</label>
                 <input
                   type="text"
                   value={lesson.topic}
                   onChange={(e) => onChangeLesson({ topic: e.target.value })}
                   placeholder="Phonics & Decoding"
-                  className="mt-1 w-full rounded-lg border border-[#F3F0E8]/14 bg-[#101411]/85 px-2.5 py-1.5 text-xs text-[#F3F0E8] focus-visible:border-[#8FAF94] focus-visible:outline-none"
+                  className="mt-1 w-full rounded-lg border border-border bg-background px-2.5 py-1.5 text-xs text-foreground focus-visible:border-primary focus-visible:outline-none"
                 />
               </div>
 
               <div>
-                <label className="mb-1 block text-[11px] font-medium text-[#E3E1D8]">
+                <label className="mb-1 block text-[11px] font-medium text-foreground/90">
                   Subtopics
                 </label>
                 <SubtopicChipEditor
@@ -638,7 +638,7 @@ export function LessonMetadataInspector({
               </div>
 
               <div>
-                <label className="block text-[11px] font-medium text-[#E3E1D8]">
+                <label className="block text-[11px] font-medium text-foreground/90">
                   Age-Appropriate Density
                 </label>
                 <div className="mt-1.5 grid grid-cols-2 gap-1.5">
@@ -651,12 +651,12 @@ export function LessonMetadataInspector({
                         onClick={() => onChangeLesson({ density_mode: opt.value as DensityMode })}
                         className={`cursor-pointer rounded-lg border px-2 py-1.5 text-left transition-colors ${
                           selected
-                            ? "border-[#8FAF94]/60 bg-[#8FAF94]/18 text-[#F3F0E8]"
-                            : "border-[#F3F0E8]/12 bg-[#101411]/70 text-[#A6B0A8] hover:border-[#F3F0E8]/24"
+                            ? "border-primary/60 bg-primary/18 text-foreground"
+                            : "border-border bg-background text-muted-foreground hover:border-foreground/25"
                         }`}
                       >
                         <p className="text-[11px] font-semibold leading-tight">{opt.label}</p>
-                        <p className="text-[10px] text-[#A6B0A8]">{opt.subtitle}</p>
+                        <p className="text-[10px] text-muted-foreground">{opt.subtitle}</p>
                       </button>
                     );
                   })}
@@ -666,13 +666,13 @@ export function LessonMetadataInspector({
           ) : (
             <div className="space-y-2.5">
               {lesson.description.trim() ? (
-                <p className="text-xs leading-relaxed text-[#E3E1D8]">{lesson.description}</p>
+                <p className="text-xs leading-relaxed text-foreground/90">{lesson.description}</p>
               ) : (
                 editable && (
                   <button
                     type="button"
                     onClick={() => handleStartEdit("overview")}
-                    className="inline-flex cursor-pointer items-center gap-1 text-xs font-medium text-[#8FAF94] hover:text-[#A3C2A8]"
+                    className="inline-flex cursor-pointer items-center gap-1 text-xs font-medium text-primary hover:text-primary"
                   >
                     <Plus className="h-3.5 w-3.5" aria-hidden="true" />
                     Add lesson description &amp; details
@@ -682,51 +682,51 @@ export function LessonMetadataInspector({
 
               <div className="flex flex-wrap gap-1.5">
                 {lesson.subject && (
-                  <span className="inline-flex items-center rounded-full border border-[#8FAF94]/35 bg-[#8FAF94]/14 px-2 py-0.5 text-[11px] font-medium text-[#8FAF94]">
+                  <span className="inline-flex items-center rounded-full border border-primary/35 bg-primary/14 px-2 py-0.5 text-[11px] font-medium text-primary">
                     {lesson.subject}
                   </span>
                 )}
                 {lesson.grade_band && (
-                  <span className="inline-flex items-center rounded-full border border-[#F3F0E8]/14 bg-[#181F1A] px-2 py-0.5 text-[11px] text-[#F3F0E8]">
+                  <span className="inline-flex items-center rounded-full border border-border bg-card px-2 py-0.5 text-[11px] text-foreground">
                     {lesson.grade_band}
                   </span>
                 )}
                 {lesson.age_range && (
-                  <span className="inline-flex items-center rounded-full border border-[#F3F0E8]/12 bg-[#181F1A] px-2 py-0.5 text-[11px] text-[#A6B0A8]">
+                  <span className="inline-flex items-center rounded-full border border-border bg-card px-2 py-0.5 text-[11px] text-muted-foreground">
                     Ages {lesson.age_range}
                   </span>
                 )}
                 {typeof lesson.estimated_duration_minutes === "number" &&
                   lesson.estimated_duration_minutes > 0 && (
-                    <span className="inline-flex items-center gap-1 rounded-full border border-[#F3F0E8]/12 bg-[#181F1A] px-2 py-0.5 text-[11px] text-[#A6B0A8]">
+                    <span className="inline-flex items-center gap-1 rounded-full border border-border bg-card px-2 py-0.5 text-[11px] text-muted-foreground">
                       <Clock className="h-2.5 w-2.5" aria-hidden="true" />
                       {lesson.estimated_duration_minutes} min
                     </span>
                   )}
               </div>
 
-              <div className="rounded-lg border border-[#F3F0E8]/10 bg-[#181F1A]/75 px-2.5 py-2 text-[11px]">
+              <div className="rounded-lg border border-border bg-card px-2.5 py-2 text-[11px]">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-[#7E8A80]">Density</span>
-                  <span className="font-medium text-[#E3E1D8]">
+                  <span className="text-muted-foreground">Density</span>
+                  <span className="font-medium text-foreground/90">
                     {densityModeLabel(lesson.density_mode)}
                   </span>
                 </div>
                 {lesson.topic && (
                   <div className="mt-1 flex items-center justify-between gap-2">
-                    <span className="text-[#7E8A80]">Topic</span>
-                    <span className="truncate font-medium text-[#F3F0E8]">{lesson.topic}</span>
+                    <span className="text-muted-foreground">Topic</span>
+                    <span className="truncate font-medium text-foreground">{lesson.topic}</span>
                   </div>
                 )}
               </div>
 
               {lesson.subtopics.length > 0 && (
                 <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
-                  <Tag className="h-3 w-3 text-[#7E8A80]" aria-hidden="true" />
+                  <Tag className="h-3 w-3 text-muted-foreground" aria-hidden="true" />
                   {lesson.subtopics.map((tag, i) => (
                     <span
                       key={`${tag}-${i}`}
-                      className="rounded-full border border-[#F3F0E8]/12 bg-[#181F1A] px-2 py-0.5 text-[10px] text-[#C7CFC8]"
+                      className="rounded-full border border-border bg-card px-2 py-0.5 text-[10px] text-muted-foreground"
                     >
                       {tag}
                     </span>
@@ -771,7 +771,7 @@ export function LessonMetadataInspector({
                 onChange={(next) => updateMeta({ prerequisites: next })}
               />
               <div>
-                <label className="block text-[11px] font-medium text-[#E3E1D8]">
+                <label className="block text-[11px] font-medium text-foreground/90">
                   Teaching Methodology
                 </label>
                 <input
@@ -780,7 +780,7 @@ export function LessonMetadataInspector({
                   value={meta.teaching_methodology}
                   onChange={(e) => updateMeta({ teaching_methodology: e.target.value })}
                   placeholder="e.g., Explicit Phonics (I Do, We Do, You Do)"
-                  className="mt-1 w-full rounded-lg border border-[#F3F0E8]/14 bg-[#101411]/85 px-2.5 py-1.5 text-xs text-[#F3F0E8] focus-visible:border-[#8FAF94] focus-visible:outline-none"
+                  className="mt-1 w-full rounded-lg border border-border bg-background px-2.5 py-1.5 text-xs text-foreground focus-visible:border-primary focus-visible:outline-none"
                 />
               </div>
               <EnterListEditor
@@ -795,20 +795,20 @@ export function LessonMetadataInspector({
               <button
                 type="button"
                 onClick={() => handleStartEdit("pedagogy")}
-                className="flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-dashed border-[#8FAF94]/35 bg-[#8FAF94]/8 px-3 py-2.5 text-xs font-medium text-[#8FAF94] hover:bg-[#8FAF94]/16"
+                className="flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-dashed border-primary/35 bg-primary/8 px-3 py-2.5 text-xs font-medium text-primary hover:bg-primary/16"
               >
                 <Plus className="h-3.5 w-3.5" aria-hidden="true" />
                 Add objectives, outcomes &amp; methodology
               </button>
             ) : (
-              <p className="text-xs text-[#7E8A80]">No learning design notes added.</p>
+              <p className="text-xs text-muted-foreground">No learning design notes added.</p>
             )
           ) : (
             <div className="space-y-3 text-xs">
               {meta.teaching_methodology.trim() && (
                 <div className="flex items-center gap-1.5">
-                  <Layers className="h-3 w-3 shrink-0 text-[#8FAF94]" aria-hidden="true" />
-                  <span className="rounded-full border border-[#8FAF94]/30 bg-[#8FAF94]/12 px-2 py-0.5 text-[11px] font-medium text-[#E3E1D8]">
+                  <Layers className="h-3 w-3 shrink-0 text-primary" aria-hidden="true" />
+                  <span className="rounded-full border border-primary/30 bg-primary/12 px-2 py-0.5 text-[11px] font-medium text-foreground/90">
                     {meta.teaching_methodology}
                   </span>
                 </div>
@@ -816,13 +816,13 @@ export function LessonMetadataInspector({
 
               {meta.learning_objectives.length > 0 && (
                 <div>
-                  <p className="text-[10px] font-semibold uppercase tracking-wide text-[#8FAF94]">
+                  <p className="text-[10px] font-semibold uppercase tracking-wide text-primary">
                     Learning Objectives
                   </p>
-                  <ul className="mt-1 space-y-1 text-[#E3E1D8]">
+                  <ul className="mt-1 space-y-1 text-foreground/90">
                     {meta.learning_objectives.map((item, i) => (
                       <li key={i} className="flex gap-1.5 leading-snug">
-                        <span className="text-[#8FAF94]">•</span>
+                        <span className="text-primary">•</span>
                         <span>{item}</span>
                       </li>
                     ))}
@@ -832,13 +832,13 @@ export function LessonMetadataInspector({
 
               {meta.expected_outcomes.length > 0 && (
                 <div>
-                  <p className="text-[10px] font-semibold uppercase tracking-wide text-[#A6B0A8]">
+                  <p className="text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
                     Expected Outcomes
                   </p>
-                  <ul className="mt-1 space-y-1 text-[#C7CFC8]">
+                  <ul className="mt-1 space-y-1 text-muted-foreground">
                     {meta.expected_outcomes.map((item, i) => (
                       <li key={i} className="flex gap-1.5 leading-snug">
-                        <span className="text-[#A6B0A8]">•</span>
+                        <span className="text-muted-foreground">•</span>
                         <span>{item}</span>
                       </li>
                     ))}
@@ -848,14 +848,14 @@ export function LessonMetadataInspector({
 
               {meta.prerequisites.length > 0 && (
                 <div>
-                  <p className="text-[10px] font-semibold uppercase tracking-wide text-[#A6B0A8]">
+                  <p className="text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
                     Prerequisites
                   </p>
                   <div className="mt-1 flex flex-wrap gap-1">
                     {meta.prerequisites.map((item, i) => (
                       <span
                         key={i}
-                        className="rounded-lg border border-[#F3F0E8]/10 bg-[#181F1A] px-2 py-0.5 text-[11px] text-[#C7CFC8]"
+                        className="rounded-lg border border-border bg-card px-2 py-0.5 text-[11px] text-muted-foreground"
                       >
                         {item}
                       </span>
@@ -866,13 +866,13 @@ export function LessonMetadataInspector({
 
               {meta.assessment_criteria.length > 0 && (
                 <div>
-                  <p className="text-[10px] font-semibold uppercase tracking-wide text-[#A6B0A8]">
+                  <p className="text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
                     Assessment Criteria
                   </p>
-                  <ul className="mt-1 space-y-1 text-[#C7CFC8]">
+                  <ul className="mt-1 space-y-1 text-muted-foreground">
                     {meta.assessment_criteria.map((item, i) => (
                       <li key={i} className="flex gap-1.5 leading-snug">
-                        <span className="text-[#D6C29F]">•</span>
+                        <span className="text-ochre">•</span>
                         <span>{item}</span>
                       </li>
                     ))}
@@ -901,7 +901,7 @@ export function LessonMetadataInspector({
               {meta.curriculum_mappings.map((cm, idx) => (
                 <div
                   key={idx}
-                  className="space-y-1.5 rounded-lg border border-[#F3F0E8]/12 bg-[#181F1A]/85 p-2"
+                  className="space-y-1.5 rounded-lg border border-border bg-card p-2"
                 >
                   <div className="flex items-center gap-1.5">
                     <input
@@ -910,14 +910,14 @@ export function LessonMetadataInspector({
                       value={cm.framework}
                       onChange={(e) => updateCurriculum(idx, { framework: e.target.value })}
                       placeholder="Framework"
-                      className="w-1/2 rounded-md border border-[#F3F0E8]/12 bg-[#101411] px-2 py-1 text-[11px] text-[#F3F0E8] focus-visible:border-[#8FAF94] focus-visible:outline-none"
+                      className="w-1/2 rounded-md border border-border bg-background px-2 py-1 text-[11px] text-foreground focus-visible:border-primary focus-visible:outline-none"
                     />
                     <input
                       type="text"
                       value={cm.code}
                       onChange={(e) => updateCurriculum(idx, { code: e.target.value })}
                       placeholder="Code"
-                      className="w-1/2 rounded-md border border-[#F3F0E8]/12 bg-[#101411] px-2 py-1 font-mono text-[11px] text-[#F3F0E8] focus-visible:border-[#8FAF94] focus-visible:outline-none"
+                      className="w-1/2 rounded-md border border-border bg-background px-2 py-1 font-mono text-[11px] text-foreground focus-visible:border-primary focus-visible:outline-none"
                     />
                     <button
                       type="button"
@@ -927,7 +927,7 @@ export function LessonMetadataInspector({
                           curriculum_mappings: meta.curriculum_mappings.filter((_, i) => i !== idx),
                         })
                       }
-                      className="inline-flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded text-[#F4C2C2] hover:bg-[#D97373]/16"
+                      className="inline-flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded text-destructive hover:bg-destructive/16"
                     >
                       <Trash2 className="h-3 w-3" aria-hidden="true" />
                     </button>
@@ -937,14 +937,14 @@ export function LessonMetadataInspector({
                     value={cm.label}
                     onChange={(e) => updateCurriculum(idx, { label: e.target.value })}
                     placeholder="Standard description"
-                    className="w-full rounded-md border border-[#F3F0E8]/12 bg-[#101411] px-2 py-1 text-[11px] text-[#F3F0E8] focus-visible:border-[#8FAF94] focus-visible:outline-none"
+                    className="w-full rounded-md border border-border bg-background px-2 py-1 text-[11px] text-foreground focus-visible:border-primary focus-visible:outline-none"
                   />
                 </div>
               ))}
 
               {/* Quick-add new standard */}
-              <div className="space-y-1.5 rounded-lg border border-dashed border-[#8FAF94]/35 bg-[#101411]/65 p-2">
-                <p className="text-[10px] font-semibold uppercase tracking-wide text-[#8FAF94]">
+              <div className="space-y-1.5 rounded-lg border border-dashed border-primary/35 bg-background p-2">
+                <p className="text-[10px] font-semibold uppercase tracking-wide text-primary">
                   Add Standard
                 </p>
                 <div className="grid grid-cols-2 gap-1.5">
@@ -954,14 +954,14 @@ export function LessonMetadataInspector({
                     value={newStdFramework}
                     onChange={(e) => setNewStdFramework(e.target.value)}
                     placeholder="CCSS, IB, NERDC..."
-                    className="rounded-md border border-[#F3F0E8]/12 bg-[#181F1A] px-2 py-1 text-[11px] text-[#F3F0E8] focus-visible:border-[#8FAF94] focus-visible:outline-none"
+                    className="rounded-md border border-border bg-card px-2 py-1 text-[11px] text-foreground focus-visible:border-primary focus-visible:outline-none"
                   />
                   <input
                     type="text"
                     value={newStdCode}
                     onChange={(e) => setNewStdCode(e.target.value)}
                     placeholder="RF.1.2.B"
-                    className="rounded-md border border-[#F3F0E8]/12 bg-[#181F1A] px-2 py-1 font-mono text-[11px] text-[#F3F0E8] focus-visible:border-[#8FAF94] focus-visible:outline-none"
+                    className="rounded-md border border-border bg-card px-2 py-1 font-mono text-[11px] text-foreground focus-visible:border-primary focus-visible:outline-none"
                   />
                 </div>
                 <div className="flex items-center gap-1.5">
@@ -976,13 +976,13 @@ export function LessonMetadataInspector({
                       }
                     }}
                     placeholder="Standard description..."
-                    className="flex-1 rounded-md border border-[#F3F0E8]/12 bg-[#181F1A] px-2 py-1 text-[11px] text-[#F3F0E8] focus-visible:border-[#8FAF94] focus-visible:outline-none"
+                    className="flex-1 rounded-md border border-border bg-card px-2 py-1 text-[11px] text-foreground focus-visible:border-primary focus-visible:outline-none"
                   />
                   <button
                     type="button"
                     onClick={handleAddStandard}
                     disabled={!newStdFramework.trim() && !newStdCode.trim() && !newStdLabel.trim()}
-                    className="inline-flex h-6 cursor-pointer items-center gap-1 rounded-md bg-[#8FAF94]/20 px-2 text-[11px] font-semibold text-[#8FAF94] hover:bg-[#8FAF94]/30 disabled:opacity-40"
+                    className="inline-flex h-6 cursor-pointer items-center gap-1 rounded-md bg-primary/20 px-2 text-[11px] font-semibold text-primary hover:bg-primary/30 disabled:opacity-40"
                   >
                     <Plus className="h-3 w-3" aria-hidden="true" />
                     Add
@@ -995,35 +995,35 @@ export function LessonMetadataInspector({
               <button
                 type="button"
                 onClick={() => handleStartEdit("standards")}
-                className="flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-dashed border-[#8FAF94]/35 bg-[#8FAF94]/8 px-3 py-2.5 text-xs font-medium text-[#8FAF94] hover:bg-[#8FAF94]/16"
+                className="flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-dashed border-primary/35 bg-primary/8 px-3 py-2.5 text-xs font-medium text-primary hover:bg-primary/16"
               >
                 <Plus className="h-3.5 w-3.5" aria-hidden="true" />
                 Map curriculum standards
               </button>
             ) : (
-              <p className="text-xs text-[#7E8A80]">No curriculum standards mapped.</p>
+              <p className="text-xs text-muted-foreground">No curriculum standards mapped.</p>
             )
           ) : (
             <div className="space-y-2">
               {meta.curriculum_mappings.map((cm, idx) => (
                 <div
                   key={idx}
-                  className="rounded-lg border border-[#F3F0E8]/10 bg-[#181F1A]/85 p-2.5"
+                  className="rounded-lg border border-border bg-card p-2.5"
                 >
                   <div className="flex flex-wrap items-center gap-1.5">
                     {cm.framework && (
-                      <span className="rounded bg-[#8FAF94]/18 px-1.5 py-0.5 text-[10px] font-semibold text-[#8FAF94]">
+                      <span className="rounded bg-primary/18 px-1.5 py-0.5 text-[10px] font-semibold text-primary">
                         {cm.framework}
                       </span>
                     )}
                     {cm.code && (
-                      <span className="rounded border border-[#F3F0E8]/12 bg-[#101411] px-1.5 py-0.5 font-mono text-[10px] text-[#D6C29F]">
+                      <span className="rounded border border-border bg-background px-1.5 py-0.5 font-mono text-[10px] text-ochre">
                         {cm.code}
                       </span>
                     )}
                   </div>
                   {cm.label && (
-                    <p className="mt-1 text-[11px] leading-snug text-[#E3E1D8]">{cm.label}</p>
+                    <p className="mt-1 text-[11px] leading-snug text-foreground/90">{cm.label}</p>
                   )}
                 </div>
               ))}
@@ -1052,16 +1052,16 @@ export function LessonMetadataInspector({
                 value={meta.teacher_prep_notes}
                 onChange={(e) => updateMeta({ teacher_prep_notes: e.target.value })}
                 placeholder="Materials to print, pacing tips, differentiation cues..."
-                className="w-full rounded-xl border border-[#D6C29F]/30 bg-[#101411]/85 px-2.5 py-2 text-xs leading-relaxed text-[#F3F0E8] placeholder:text-[#6E7A70] focus-visible:border-[#D6C29F] focus-visible:outline-none"
+                className="w-full rounded-xl border border-ochre/30 bg-background px-2.5 py-2 text-xs leading-relaxed text-foreground placeholder:text-muted-foreground focus-visible:border-ochre focus-visible:outline-none"
               />
-              <p className="text-[10px] text-[#D6C29F]/85">
-                Visible only to teachers &amp; admins — hidden from learners in preview and live
+              <p className="text-[10px] text-ochre">
+                Visible only to teachers &amp; admins (hidden from learners in preview and live)
                 classrooms.
               </p>
             </div>
           ) : prepFilled ? (
-            <div className="rounded-lg border border-[#D6C29F]/22 bg-[#D6C29F]/6 p-2.5">
-              <p className="whitespace-pre-wrap text-xs leading-relaxed text-[#E3E1D8]">
+            <div className="rounded-lg border border-ochre/22 bg-ochre/6 p-2.5">
+              <p className="whitespace-pre-wrap text-xs leading-relaxed text-foreground/90">
                 {meta.teacher_prep_notes}
               </p>
             </div>
@@ -1069,13 +1069,13 @@ export function LessonMetadataInspector({
             <button
               type="button"
               onClick={() => handleStartEdit("prep")}
-              className="flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-dashed border-[#D6C29F]/35 bg-[#D6C29F]/8 px-3 py-2.5 text-xs font-medium text-[#D6C29F] hover:bg-[#D6C29F]/15"
+              className="flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-dashed border-ochre/35 bg-ochre/8 px-3 py-2.5 text-xs font-medium text-ochre hover:bg-ochre/15"
             >
               <Plus className="h-3.5 w-3.5" aria-hidden="true" />
               Add private prep notes
             </button>
           ) : (
-            <p className="text-xs text-[#7E8A80]">No teacher prep notes.</p>
+            <p className="text-xs text-muted-foreground">No teacher prep notes.</p>
           )}
         </AccordionCard>
       </div>
@@ -1092,13 +1092,13 @@ export function LessonMetadataInspector({
         {inspectorBody}
       </aside>
 
-      {/* Tablet / Mobile Slide-Over Sheet (<xl) — portaled to document.body */}
+      {/* Tablet / Mobile Slide-Over Sheet (<xl): portaled to document.body */}
       <OverlayPortal>
         <div
           role="dialog"
           aria-modal="true"
           aria-label="Lesson metadata inspector"
-          className="fixed inset-0 z-50 flex justify-end bg-[#101411]/72 p-3 backdrop-blur-xs xl:hidden"
+          className="fixed inset-0 z-50 flex justify-end bg-background p-3 backdrop-blur-xs xl:hidden"
           onClick={(e) => {
             if (e.target === e.currentTarget) {
               if (editingCard) onFlushSave();

@@ -56,7 +56,7 @@ const statusTabs: Array<{ id: StatusFilter; label: string }> = [
 
 function formatCompactDate(iso: string): string {
   const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return "—";
+  if (Number.isNaN(d.getTime())) return "-";
   const diffMs = Date.now() - d.getTime();
   const diffMins = Math.floor(diffMs / 60000);
   if (diffMins >= 0 && diffMins < 1) return "Just now";
@@ -149,9 +149,9 @@ export function LessonsLibraryView({ me }: LessonsLibraryViewProps) {
 
   if (!activeMembership) {
     return (
-      <section className="rounded-2xl border border-[#F3F0E8]/14 bg-[#181F1A]/82 p-6 backdrop-blur-md">
-        <h1 className="font-display text-2xl font-semibold text-[#F3F0E8]">Lessons</h1>
-        <p className="mt-2 text-sm text-[#A6B0A8]">
+      <section className="rounded-2xl border border-border bg-card p-6 backdrop-blur-md">
+        <h1 className="font-display text-2xl font-semibold text-foreground">Lessons</h1>
+        <p className="mt-2 text-sm text-muted-foreground">
           Select an active Teaching Space in the top-left workspace pill to author lessons.
         </p>
       </section>
@@ -160,14 +160,14 @@ export function LessonsLibraryView({ me }: LessonsLibraryViewProps) {
 
   if (isLearner) {
     return (
-      <section className="mx-auto max-w-xl rounded-2xl border border-[#D6C29F]/30 bg-[#181F1A]/84 p-6 backdrop-blur-md">
-        <div className="flex items-center gap-2.5 text-[#D6C29F]">
+      <section className="mx-auto max-w-xl rounded-2xl border border-ochre/30 bg-card p-6 backdrop-blur-md">
+        <div className="flex items-center gap-2.5 text-ochre">
           <ShieldAlert className="h-5 w-5" aria-hidden="true" />
-          <h1 className="font-display text-xl font-semibold text-[#F3F0E8]">
+          <h1 className="font-display text-xl font-semibold text-foreground">
             Teacher &amp; Admin Studio Only
           </h1>
         </div>
-        <p className="mt-2 text-sm leading-relaxed text-[#A6B0A8]">
+        <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
           Lesson Studio authoring is restricted to teachers and organization admins. Published
           lessons will be delivered directly inside your live classrooms.
         </p>
@@ -269,11 +269,11 @@ export function LessonsLibraryView({ me }: LessonsLibraryViewProps) {
       {/* Slim Page Title Row */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex min-w-0 items-center gap-2.5">
-          <h1 className="font-display text-xl font-semibold tracking-tight text-[#F3F0E8] sm:text-2xl">
+          <h1 className="font-display text-xl font-semibold tracking-tight text-foreground sm:text-2xl">
             Lessons
           </h1>
           {listState === "loaded" && (
-            <span className="rounded-full border border-[#F3F0E8]/14 bg-[#181F1A]/82 px-2 py-0.5 text-[11px] font-medium tabular-nums text-[#A6B0A8]">
+            <span className="rounded-full border border-border bg-card px-2 py-0.5 text-[11px] font-medium tabular-nums text-muted-foreground">
               {lessons.length}
             </span>
           )}
@@ -284,16 +284,16 @@ export function LessonsLibraryView({ me }: LessonsLibraryViewProps) {
             whileTap={{ scale: 0.985 }}
             type="button"
             onClick={() => setTemplateGalleryOpen(true)}
-            className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-xl border border-[#F3F0E8]/16 bg-[#181F1A]/85 px-3 text-xs font-medium text-[#F3F0E8] backdrop-blur-md transition-colors hover:border-[#8FAF94]/50 hover:text-[#8FAF94]"
+            className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-xl border border-border bg-card px-3 text-xs font-medium text-foreground backdrop-blur-md transition-colors hover:border-primary/50 hover:text-primary"
           >
-            <LayoutTemplate className="h-3.5 w-3.5 text-[#D6C29F]" aria-hidden="true" />
+            <LayoutTemplate className="h-3.5 w-3.5 text-ochre" aria-hidden="true" />
             <span>From Template</span>
           </motion.button>
           <motion.button
             whileTap={{ scale: 0.985 }}
             type="button"
             onClick={() => setCreateOpen(true)}
-            className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-xl bg-[#8FAF94] px-3 text-xs font-semibold text-[#101411] transition-colors hover:bg-[#A3C2A8]"
+            className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-xl bg-primary px-3 text-xs font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
           >
             <Plus className="h-3.5 w-3.5" aria-hidden="true" />
             <span>New Lesson</span>
@@ -302,10 +302,10 @@ export function LessonsLibraryView({ me }: LessonsLibraryViewProps) {
       </div>
 
       {/* Unified Table Card (GitHub Issues / Linear Style) */}
-      <section className="overflow-hidden rounded-2xl border border-[#F3F0E8]/14 bg-[#181F1A]/84 backdrop-blur-md">
+      <section className="overflow-hidden rounded-2xl border border-border bg-card backdrop-blur-md">
         {/* Docked Filter Strip */}
-        <div className="flex flex-col gap-2.5 border-b border-[#F3F0E8]/10 bg-[#141A16]/75 px-3.5 py-2.5 md:flex-row md:items-center md:justify-between">
-          <div className="flex flex-wrap items-center gap-0.5 rounded-xl border border-[#F3F0E8]/10 bg-[#101411]/70 p-0.5">
+        <div className="flex flex-col gap-2.5 border-b border-border bg-muted/75 px-3.5 py-2.5 md:flex-row md:items-center md:justify-between">
+          <div className="flex flex-wrap items-center gap-0.5 rounded-xl border border-border bg-background p-0.5">
             {statusTabs.map((tab) => {
               const active = statusFilter === tab.id;
               return (
@@ -315,8 +315,8 @@ export function LessonsLibraryView({ me }: LessonsLibraryViewProps) {
                   onClick={() => setStatusFilter(tab.id)}
                   className={`cursor-pointer rounded-lg px-2.5 py-1 text-[11px] font-medium transition-colors ${
                     active
-                      ? "bg-[#8FAF94]/20 text-[#F3F0E8]"
-                      : "text-[#A6B0A8] hover:text-[#F3F0E8]"
+                      ? "bg-primary/20 text-foreground"
+                      : "text-muted-foreground hover:text-foreground"
                   }`}
                 >
                   {tab.label}
@@ -328,7 +328,7 @@ export function LessonsLibraryView({ me }: LessonsLibraryViewProps) {
           <div className="flex flex-wrap items-center gap-2">
             <div className="relative flex-1 sm:w-52 sm:flex-none">
               <Search
-                className="pointer-events-none absolute top-1/2 left-2.5 h-3.5 w-3.5 -translate-y-1/2 text-[#7E8A80]"
+                className="pointer-events-none absolute top-1/2 left-2.5 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground"
                 aria-hidden="true"
               />
               <input
@@ -337,7 +337,7 @@ export function LessonsLibraryView({ me }: LessonsLibraryViewProps) {
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Search lessons..."
-                className="h-8 w-full rounded-lg border border-[#F3F0E8]/12 bg-[#101411]/85 py-1 pr-2.5 pl-8 text-xs text-[#F3F0E8] placeholder:text-[#7E8A80] focus-visible:border-[#8FAF94] focus-visible:outline-none"
+                className="h-8 w-full rounded-lg border border-border bg-background py-1 pr-2.5 pl-8 text-xs text-foreground placeholder:text-muted-foreground focus-visible:border-primary focus-visible:outline-none"
               />
             </div>
 
@@ -347,14 +347,14 @@ export function LessonsLibraryView({ me }: LessonsLibraryViewProps) {
                   type="button"
                   className={`inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg border px-2.5 text-xs font-medium transition-colors ${
                     activeExtraFilterCount > 0
-                      ? "border-[#8FAF94]/50 bg-[#8FAF94]/14 text-[#F3F0E8]"
-                      : "border-[#F3F0E8]/12 bg-[#101411]/85 text-[#A6B0A8] hover:border-[#F3F0E8]/24 hover:text-[#F3F0E8]"
+                      ? "border-primary/50 bg-primary/14 text-foreground"
+                      : "border-border bg-background text-muted-foreground hover:border-foreground/25 hover:text-foreground"
                   }`}
                 >
-                  <Filter className="h-3.5 w-3.5 text-[#8FAF94]" aria-hidden="true" />
+                  <Filter className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
                   <span>Filter</span>
                   {activeExtraFilterCount > 0 && (
-                    <span className="inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-[#8FAF94] px-1 text-[10px] font-semibold text-[#101411]">
+                    <span className="inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-semibold text-primary-foreground">
                       {activeExtraFilterCount}
                     </span>
                   )}
@@ -363,10 +363,10 @@ export function LessonsLibraryView({ me }: LessonsLibraryViewProps) {
               <PopoverContent
                 align="end"
                 sideOffset={8}
-                className="w-72 rounded-xl border border-[#F3F0E8]/14 bg-[#1A221C]/96 p-3.5 text-[#F3F0E8] shadow-none backdrop-blur-md"
+                className="w-72 rounded-xl border border-border bg-popover p-3.5 text-foreground shadow-none backdrop-blur-md"
               >
                 <div className="flex items-center justify-between">
-                  <span className="text-[11px] font-semibold uppercase tracking-wider text-[#A6B0A8]">
+                  <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
                     Filter Lessons
                   </span>
                   {activeExtraFilterCount > 0 && (
@@ -376,7 +376,7 @@ export function LessonsLibraryView({ me }: LessonsLibraryViewProps) {
                         setSubjectFilter("");
                         setGradeFilter("");
                       }}
-                      className="cursor-pointer text-[11px] font-medium text-[#8FAF94] hover:underline"
+                      className="cursor-pointer text-[11px] font-medium text-primary hover:underline"
                     >
                       Reset
                     </button>
@@ -387,7 +387,7 @@ export function LessonsLibraryView({ me }: LessonsLibraryViewProps) {
                   <div>
                     <label
                       htmlFor="lessons-filter-subject"
-                      className="block text-[11px] font-medium text-[#E3E1D8]"
+                      className="block text-[11px] font-medium text-foreground/90"
                     >
                       Subject
                     </label>
@@ -397,7 +397,7 @@ export function LessonsLibraryView({ me }: LessonsLibraryViewProps) {
                       value={subjectFilter}
                       onChange={(e) => setSubjectFilter(e.target.value)}
                       placeholder="e.g., Mathematics"
-                      className="mt-1 h-8 w-full rounded-lg border border-[#F3F0E8]/14 bg-[#101411]/85 px-2.5 text-xs text-[#F3F0E8] placeholder:text-[#6E7A70] focus-visible:border-[#8FAF94] focus-visible:outline-none"
+                      className="mt-1 h-8 w-full rounded-lg border border-border bg-background px-2.5 text-xs text-foreground placeholder:text-muted-foreground focus-visible:border-primary focus-visible:outline-none"
                     />
                     {knownSubjects.length > 0 && (
                       <div className="mt-1.5 flex flex-wrap gap-1">
@@ -408,8 +408,8 @@ export function LessonsLibraryView({ me }: LessonsLibraryViewProps) {
                             onClick={() => setSubjectFilter(subjectFilter === sub ? "" : sub)}
                             className={`cursor-pointer rounded-full border px-2 py-0.5 text-[10px] transition-colors ${
                               subjectFilter === sub
-                                ? "border-[#8FAF94]/60 bg-[#8FAF94]/18 text-[#F3F0E8]"
-                                : "border-[#F3F0E8]/12 bg-[#101411]/65 text-[#A6B0A8] hover:text-[#F3F0E8]"
+                                ? "border-primary/60 bg-primary/18 text-foreground"
+                                : "border-border bg-background text-muted-foreground hover:text-foreground"
                             }`}
                           >
                             {sub}
@@ -422,7 +422,7 @@ export function LessonsLibraryView({ me }: LessonsLibraryViewProps) {
                   <div>
                     <label
                       htmlFor="lessons-filter-grade"
-                      className="block text-[11px] font-medium text-[#E3E1D8]"
+                      className="block text-[11px] font-medium text-foreground/90"
                     >
                       Grade / Level
                     </label>
@@ -432,7 +432,7 @@ export function LessonsLibraryView({ me }: LessonsLibraryViewProps) {
                       value={gradeFilter}
                       onChange={(e) => setGradeFilter(e.target.value)}
                       placeholder="e.g., Grades 3-5"
-                      className="mt-1 h-8 w-full rounded-lg border border-[#F3F0E8]/14 bg-[#101411]/85 px-2.5 text-xs text-[#F3F0E8] placeholder:text-[#6E7A70] focus-visible:border-[#8FAF94] focus-visible:outline-none"
+                      className="mt-1 h-8 w-full rounded-lg border border-border bg-background px-2.5 text-xs text-foreground placeholder:text-muted-foreground focus-visible:border-primary focus-visible:outline-none"
                     />
                     {knownGrades.length > 0 && (
                       <div className="mt-1.5 flex flex-wrap gap-1">
@@ -443,8 +443,8 @@ export function LessonsLibraryView({ me }: LessonsLibraryViewProps) {
                             onClick={() => setGradeFilter(gradeFilter === g ? "" : g)}
                             className={`cursor-pointer rounded-full border px-2 py-0.5 text-[10px] transition-colors ${
                               gradeFilter === g
-                                ? "border-[#8FAF94]/60 bg-[#8FAF94]/18 text-[#F3F0E8]"
-                                : "border-[#F3F0E8]/12 bg-[#101411]/65 text-[#A6B0A8] hover:text-[#F3F0E8]"
+                                ? "border-primary/60 bg-primary/18 text-foreground"
+                                : "border-border bg-background text-muted-foreground hover:text-foreground"
                             }`}
                           >
                             {g}
@@ -460,26 +460,26 @@ export function LessonsLibraryView({ me }: LessonsLibraryViewProps) {
             {activeExtraFilterCount > 0 && (
               <div className="flex flex-wrap items-center gap-1">
                 {subjectFilter.trim() && (
-                  <span className="inline-flex items-center gap-1 rounded-full border border-[#8FAF94]/35 bg-[#8FAF94]/12 px-2 py-0.5 text-[10px] text-[#8FAF94]">
+                  <span className="inline-flex items-center gap-1 rounded-full border border-primary/35 bg-primary/12 px-2 py-0.5 text-[10px] text-primary">
                     {subjectFilter.trim()}
                     <button
                       type="button"
                       aria-label="Clear subject filter"
                       onClick={() => setSubjectFilter("")}
-                      className="cursor-pointer hover:text-[#F3F0E8]"
+                      className="cursor-pointer hover:text-foreground"
                     >
                       <X className="h-2.5 w-2.5" aria-hidden="true" />
                     </button>
                   </span>
                 )}
                 {gradeFilter.trim() && (
-                  <span className="inline-flex items-center gap-1 rounded-full border border-[#D6C29F]/35 bg-[#D6C29F]/12 px-2 py-0.5 text-[10px] text-[#D6C29F]">
+                  <span className="inline-flex items-center gap-1 rounded-full border border-ochre/35 bg-ochre/12 px-2 py-0.5 text-[10px] text-ochre">
                     {gradeFilter.trim()}
                     <button
                       type="button"
                       aria-label="Clear grade filter"
                       onClick={() => setGradeFilter("")}
-                      className="cursor-pointer hover:text-[#F3F0E8]"
+                      className="cursor-pointer hover:text-foreground"
                     >
                       <X className="h-2.5 w-2.5" aria-hidden="true" />
                     </button>
@@ -493,7 +493,7 @@ export function LessonsLibraryView({ me }: LessonsLibraryViewProps) {
         {/* Desktop Column Headers */}
         <div
           aria-hidden="true"
-          className="hidden border-b border-[#F3F0E8]/8 bg-[#101411]/45 px-4 py-2 text-[10px] font-semibold uppercase tracking-wider text-[#7E8A80] md:grid md:grid-cols-[minmax(0,1fr)_175px_124px_66px_88px_104px] md:items-center md:gap-3"
+          className="hidden border-b border-border bg-background px-4 py-2 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground md:grid md:grid-cols-[minmax(0,1fr)_175px_124px_66px_88px_104px] md:items-center md:gap-3"
         >
           <span>Lesson</span>
           <span>Subject / Grade</span>
@@ -507,9 +507,9 @@ export function LessonsLibraryView({ me }: LessonsLibraryViewProps) {
         {listState === "loading" && (
           <div
             role="status"
-            className="flex items-center justify-center gap-2.5 px-4 py-12 text-xs text-[#A6B0A8]"
+            className="flex items-center justify-center gap-2.5 px-4 py-12 text-xs text-muted-foreground"
           >
-            <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#8FAF94]" />
+            <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-primary" />
             Loading lessons...
           </div>
         )}
@@ -518,7 +518,7 @@ export function LessonsLibraryView({ me }: LessonsLibraryViewProps) {
           <div className="p-4">
             <p
               role="alert"
-              className="rounded-xl border border-[#D97373]/40 bg-[#101411]/85 px-4 py-3 text-xs text-[#F4C2C2]"
+              className="rounded-xl border border-destructive/40 bg-background px-4 py-3 text-xs text-destructive"
             >
               {listError}
             </p>
@@ -527,9 +527,9 @@ export function LessonsLibraryView({ me }: LessonsLibraryViewProps) {
 
         {listState === "loaded" && lessons.length === 0 && (
           <div className="px-4 py-12 text-center">
-            <BookOpen className="mx-auto h-5 w-5 text-[#7E8A80]" aria-hidden="true" />
-            <p className="mt-2.5 text-sm font-medium text-[#F3F0E8]">No lessons found</p>
-            <p className="mt-1 text-xs text-[#A6B0A8]">
+            <BookOpen className="mx-auto h-5 w-5 text-muted-foreground" aria-hidden="true" />
+            <p className="mt-2.5 text-sm font-medium text-foreground">No lessons found</p>
+            <p className="mt-1 text-xs text-muted-foreground">
               {hasAnyFilter
                 ? "Try clearing your search or status filters."
                 : "Create a blank lesson or start from a Pre-K–12 instructional blueprint."}
@@ -539,7 +539,7 @@ export function LessonsLibraryView({ me }: LessonsLibraryViewProps) {
                 <button
                   type="button"
                   onClick={handleClearFilters}
-                  className="inline-flex h-8 cursor-pointer items-center rounded-lg border border-[#F3F0E8]/16 bg-[#222B24] px-3 text-xs font-medium text-[#F3F0E8] hover:border-[#8FAF94]/45"
+                  className="inline-flex h-8 cursor-pointer items-center rounded-lg border border-border bg-secondary px-3 text-xs font-medium text-foreground hover:border-primary/45"
                 >
                   Clear Filters
                 </button>
@@ -548,15 +548,15 @@ export function LessonsLibraryView({ me }: LessonsLibraryViewProps) {
                   <button
                     type="button"
                     onClick={() => setTemplateGalleryOpen(true)}
-                    className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg border border-[#F3F0E8]/16 bg-[#222B24] px-3 text-xs font-medium text-[#F3F0E8] hover:border-[#8FAF94]/45"
+                    className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg border border-border bg-secondary px-3 text-xs font-medium text-foreground hover:border-primary/45"
                   >
-                    <LayoutTemplate className="h-3.5 w-3.5 text-[#D6C29F]" aria-hidden="true" />
+                    <LayoutTemplate className="h-3.5 w-3.5 text-ochre" aria-hidden="true" />
                     Browse Templates
                   </button>
                   <button
                     type="button"
                     onClick={() => setCreateOpen(true)}
-                    className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg bg-[#8FAF94] px-3 text-xs font-semibold text-[#101411] hover:bg-[#A3C2A8]"
+                    className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg bg-primary px-3 text-xs font-semibold text-primary-foreground hover:bg-primary/90"
                   >
                     <Plus className="h-3.5 w-3.5" aria-hidden="true" />
                     New Lesson
@@ -569,7 +569,7 @@ export function LessonsLibraryView({ me }: LessonsLibraryViewProps) {
 
         {/* High-Density Single-Line Lesson Rows */}
         {listState === "loaded" && lessons.length > 0 && (
-          <ul className="divide-y divide-[#F3F0E8]/8">
+          <ul className="divide-y divide-border">
             {lessons.map((item) => {
               const l = item.lesson;
               const isPublished = l.latest_published_version_number > 0;
@@ -580,14 +580,14 @@ export function LessonsLibraryView({ me }: LessonsLibraryViewProps) {
               return (
                 <li
                   key={l.id}
-                  className="group transition-colors hover:bg-[#222B24]/55"
+                  className="group transition-colors hover:bg-secondary"
                 >
                   <div className="flex flex-col gap-2 px-4 py-2.5 md:grid md:min-h-[48px] md:grid-cols-[minmax(0,1fr)_175px_124px_66px_88px_104px] md:items-center md:gap-3 md:py-2">
                     {/* Col 1: Lesson Title */}
                     <div className="flex min-w-0 items-center justify-between gap-2 md:justify-start">
                       <Link
                         to={`/lessons/${l.id}`}
-                        className="truncate text-sm font-medium text-[#F3F0E8] transition-colors hover:text-[#8FAF94]"
+                        className="truncate text-sm font-medium text-foreground transition-colors hover:text-primary"
                       >
                         {l.title}
                       </Link>
@@ -596,7 +596,7 @@ export function LessonsLibraryView({ me }: LessonsLibraryViewProps) {
                       <div className="flex shrink-0 items-center gap-1.5 md:hidden">
                         <Link
                           to={`/lessons/${l.id}`}
-                          className="inline-flex h-7 items-center gap-1 rounded-lg border border-[#8FAF94]/35 bg-[#8FAF94]/12 px-2.5 text-[11px] font-medium text-[#8FAF94]"
+                          className="inline-flex h-7 items-center gap-1 rounded-lg border border-primary/35 bg-primary/12 px-2.5 text-[11px] font-medium text-primary"
                         >
                           {item.can_edit ? "Open" : "View"}
                         </Link>
@@ -612,48 +612,48 @@ export function LessonsLibraryView({ me }: LessonsLibraryViewProps) {
                     {/* Col 2: Subject / Grade */}
                     <div className="hidden min-w-0 items-center gap-1.5 text-xs md:flex">
                       {l.subject.trim() ? (
-                        <span className="truncate text-[#C7CFC8]">
-                          <span className="text-[#8FAF94]">{l.subject.trim()}</span>
+                        <span className="truncate text-muted-foreground">
+                          <span className="text-primary">{l.subject.trim()}</span>
                           {l.grade_band.trim() && (
-                            <span className="text-[#7E8A80]"> · {l.grade_band.trim()}</span>
+                            <span className="text-muted-foreground"> · {l.grade_band.trim()}</span>
                           )}
                         </span>
                       ) : l.grade_band.trim() ? (
-                        <span className="truncate text-[#A6B0A8]">{l.grade_band.trim()}</span>
+                        <span className="truncate text-muted-foreground">{l.grade_band.trim()}</span>
                       ) : (
-                        <span className="text-[#6E7A70]">—</span>
+                        <span className="text-muted-foreground">-</span>
                       )}
                     </div>
 
                     {/* Col 3: Status / Version */}
                     <div className="hidden items-center md:flex">
                       {l.status === "archived" ? (
-                        <span className="inline-flex items-center rounded-full border border-[#F3F0E8]/12 bg-[#101411]/70 px-2 py-0.5 text-[10px] font-medium text-[#7E8A80]">
+                        <span className="inline-flex items-center rounded-full border border-border bg-background px-2 py-0.5 text-[10px] font-medium text-muted-foreground">
                           Archived
                         </span>
                       ) : isPublished ? (
-                        <span className="inline-flex items-center gap-1 rounded-full border border-[#8FAF94]/35 bg-[#8FAF94]/12 px-2 py-0.5 text-[10px] font-semibold text-[#8FAF94]">
+                        <span className="inline-flex items-center gap-1 rounded-full border border-primary/35 bg-primary/12 px-2 py-0.5 text-[10px] font-semibold text-primary">
                           Published · v{l.latest_published_version_number}
                         </span>
                       ) : (
-                        <span className="inline-flex items-center rounded-full border border-[#D6C29F]/28 bg-[#D6C29F]/10 px-2 py-0.5 text-[10px] font-medium text-[#D6C29F]">
+                        <span className="inline-flex items-center rounded-full border border-ochre/28 bg-ochre/10 px-2 py-0.5 text-[10px] font-medium text-ochre">
                           Draft
                         </span>
                       )}
                     </div>
 
                     {/* Col 4: Duration */}
-                    <div className="hidden items-center text-xs tabular-nums text-[#A6B0A8] md:flex">
+                    <div className="hidden items-center text-xs tabular-nums text-muted-foreground md:flex">
                       {typeof l.estimated_duration_minutes === "number" &&
                       l.estimated_duration_minutes > 0 ? (
                         <span>{l.estimated_duration_minutes}m</span>
                       ) : (
-                        <span className="text-[#6E7A70]">—</span>
+                        <span className="text-muted-foreground">-</span>
                       )}
                     </div>
 
                     {/* Col 5: Updated */}
-                    <div className="hidden items-center text-[11px] tabular-nums text-[#7E8A80] md:flex">
+                    <div className="hidden items-center text-[11px] tabular-nums text-muted-foreground md:flex">
                       {formatCompactDate(l.updated_at)}
                     </div>
 
@@ -661,7 +661,7 @@ export function LessonsLibraryView({ me }: LessonsLibraryViewProps) {
                     <div className="hidden shrink-0 items-center justify-end gap-1.5 md:flex">
                       <Link
                         to={`/lessons/${l.id}`}
-                        className="inline-flex h-7 items-center gap-1 rounded-lg border border-[#8FAF94]/35 bg-[#8FAF94]/12 px-2.5 text-[11px] font-medium text-[#8FAF94] transition-colors hover:bg-[#8FAF94]/22"
+                        className="inline-flex h-7 items-center gap-1 rounded-lg border border-primary/35 bg-primary/12 px-2.5 text-[11px] font-medium text-primary transition-colors hover:bg-primary/22"
                       >
                         <span>{item.can_edit ? "Open" : "View"}</span>
                         <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
@@ -675,17 +675,17 @@ export function LessonsLibraryView({ me }: LessonsLibraryViewProps) {
                     </div>
 
                     {/* Mobile Metadata Sub-Row (<md) */}
-                    <div className="flex flex-wrap items-center gap-2 text-[11px] text-[#A6B0A8] md:hidden">
+                    <div className="flex flex-wrap items-center gap-2 text-[11px] text-muted-foreground md:hidden">
                       {l.status === "archived" ? (
-                        <span className="rounded-full border border-[#F3F0E8]/12 bg-[#101411]/70 px-2 py-0.5 text-[10px] text-[#7E8A80]">
+                        <span className="rounded-full border border-border bg-background px-2 py-0.5 text-[10px] text-muted-foreground">
                           Archived
                         </span>
                       ) : isPublished ? (
-                        <span className="rounded-full border border-[#8FAF94]/35 bg-[#8FAF94]/12 px-2 py-0.5 text-[10px] font-semibold text-[#8FAF94]">
+                        <span className="rounded-full border border-primary/35 bg-primary/12 px-2 py-0.5 text-[10px] font-semibold text-primary">
                           Published · v{l.latest_published_version_number}
                         </span>
                       ) : (
-                        <span className="rounded-full border border-[#D6C29F]/28 bg-[#D6C29F]/10 px-2 py-0.5 text-[10px] text-[#D6C29F]">
+                        <span className="rounded-full border border-ochre/28 bg-ochre/10 px-2 py-0.5 text-[10px] text-ochre">
                           Draft
                         </span>
                       )}
@@ -697,7 +697,7 @@ export function LessonsLibraryView({ me }: LessonsLibraryViewProps) {
                             {l.estimated_duration_minutes}m
                           </span>
                         )}
-                      <span className="text-[#7E8A80]">{formatCompactDate(l.updated_at)}</span>
+                      <span className="text-muted-foreground">{formatCompactDate(l.updated_at)}</span>
                     </div>
                   </div>
                 </li>
@@ -715,15 +715,15 @@ export function LessonsLibraryView({ me }: LessonsLibraryViewProps) {
             aria-modal="true"
             aria-labelledby="delete-lesson-title"
             aria-describedby="delete-lesson-desc"
-            className="fixed inset-0 z-50 flex items-center justify-center bg-[#101411]/78 p-4 backdrop-blur-sm"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-background p-4 backdrop-blur-sm"
           >
-            <div className="w-full max-w-md rounded-2xl border border-[#D97373]/35 bg-[#181F1A] p-6">
+            <div className="w-full max-w-md rounded-2xl border border-destructive/35 bg-card p-6">
               <div className="flex items-start justify-between gap-3">
-                <div className="flex items-center gap-2.5 text-[#F4C2C2]">
+                <div className="flex items-center gap-2.5 text-destructive">
                   <Trash2 className="h-5 w-5 shrink-0" aria-hidden="true" />
                   <h2
                     id="delete-lesson-title"
-                    className="font-display text-lg font-semibold text-[#F3F0E8]"
+                    className="font-display text-lg font-semibold text-foreground"
                   >
                     Delete Unpublished Draft
                   </h2>
@@ -733,15 +733,15 @@ export function LessonsLibraryView({ me }: LessonsLibraryViewProps) {
                   aria-label="Close delete confirmation"
                   disabled={deleting}
                   onClick={() => setDeleteTarget(null)}
-                  className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-[#F3F0E8]/14 text-[#A6B0A8] hover:bg-[#222B24] hover:text-[#F3F0E8] disabled:opacity-50"
+                  className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-border text-muted-foreground hover:bg-secondary hover:text-foreground disabled:opacity-50"
                 >
                   <X className="h-4 w-4" aria-hidden="true" />
                 </button>
               </div>
 
-              <p id="delete-lesson-desc" className="mt-3 text-sm leading-relaxed text-[#A6B0A8]">
+              <p id="delete-lesson-desc" className="mt-3 text-sm leading-relaxed text-muted-foreground">
                 Permanently delete draft{" "}
-                <span className="font-medium text-[#F3F0E8]">
+                <span className="font-medium text-foreground">
                   &ldquo;{deleteTarget.lesson.title}&rdquo;
                 </span>
                 ? This action removes all sections and blocks in this draft and cannot be undone.
@@ -752,7 +752,7 @@ export function LessonsLibraryView({ me }: LessonsLibraryViewProps) {
                   type="button"
                   disabled={deleting}
                   onClick={() => setDeleteTarget(null)}
-                  className="min-h-9 cursor-pointer rounded-xl border border-[#F3F0E8]/14 px-4 py-1.5 text-xs font-medium text-[#A6B0A8] hover:text-[#F3F0E8] disabled:opacity-50"
+                  className="min-h-9 cursor-pointer rounded-xl border border-border px-4 py-1.5 text-xs font-medium text-muted-foreground hover:text-foreground disabled:opacity-50"
                 >
                   Cancel
                 </button>
@@ -760,7 +760,7 @@ export function LessonsLibraryView({ me }: LessonsLibraryViewProps) {
                   type="button"
                   disabled={deleting}
                   onClick={() => void handleConfirmDelete()}
-                  className="min-h-9 cursor-pointer rounded-xl border border-[#D97373]/50 bg-[#D97373]/22 px-4 py-1.5 text-xs font-semibold text-[#F4C2C2] transition-colors hover:bg-[#D97373]/32 disabled:opacity-50"
+                  className="min-h-9 cursor-pointer rounded-xl border border-destructive/50 bg-destructive/22 px-4 py-1.5 text-xs font-semibold text-destructive transition-colors hover:bg-destructive/32 disabled:opacity-50"
                 >
                   {deleting ? "Deleting..." : "Delete Draft"}
                 </button>
@@ -777,16 +777,16 @@ export function LessonsLibraryView({ me }: LessonsLibraryViewProps) {
             role="dialog"
             aria-modal="true"
             aria-labelledby="create-lesson-title"
-            className="fixed inset-0 z-50 flex items-center justify-center bg-[#101411]/78 p-4 backdrop-blur-sm"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-background p-4 backdrop-blur-sm"
           >
             <form
               onSubmit={(e) => void handleCreateSubmit(e)}
-              className="w-full max-w-lg rounded-2xl border border-[#F3F0E8]/16 bg-[#181F1A] p-6"
+              className="w-full max-w-lg rounded-2xl border border-border bg-card p-6"
             >
               <div className="flex items-center justify-between">
                 <h2
                   id="create-lesson-title"
-                  className="font-display text-lg font-semibold text-[#F3F0E8]"
+                  className="font-display text-lg font-semibold text-foreground"
                 >
                   Create New Lesson
                 </h2>
@@ -794,7 +794,7 @@ export function LessonsLibraryView({ me }: LessonsLibraryViewProps) {
                   type="button"
                   aria-label="Close create lesson modal"
                   onClick={() => setCreateOpen(false)}
-                  className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-[#F3F0E8]/14 text-[#A6B0A8] hover:bg-[#222B24] hover:text-[#F3F0E8]"
+                  className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-border text-muted-foreground hover:bg-secondary hover:text-foreground"
                 >
                   <X className="h-4 w-4" aria-hidden="true" />
                 </button>
@@ -802,7 +802,7 @@ export function LessonsLibraryView({ me }: LessonsLibraryViewProps) {
 
               <div className="mt-4 space-y-3.5">
                 <div>
-                  <label className="block text-xs font-medium text-[#E3E1D8]">
+                  <label className="block text-xs font-medium text-foreground/90">
                     Lesson Title *
                   </label>
                   <input
@@ -811,23 +811,23 @@ export function LessonsLibraryView({ me }: LessonsLibraryViewProps) {
                     value={title}
                     onChange={(e) => setTitle(e.target.value)}
                     placeholder="e.g., Equivalent Fractions & Visual Models"
-                    className="mt-1 w-full rounded-xl border border-[#F3F0E8]/16 bg-[#101411]/85 px-3 py-2 text-sm text-[#F3F0E8] placeholder:text-[#6E7A70] focus-visible:border-[#8FAF94] focus-visible:outline-none"
+                    className="mt-1 w-full rounded-xl border border-border bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus-visible:border-primary focus-visible:outline-none"
                   />
                 </div>
 
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-xs font-medium text-[#E3E1D8]">Subject</label>
+                    <label className="block text-xs font-medium text-foreground/90">Subject</label>
                     <input
                       type="text"
                       value={subject}
                       onChange={(e) => setSubject(e.target.value)}
                       placeholder="Mathematics"
-                      className="mt-1 w-full rounded-xl border border-[#F3F0E8]/16 bg-[#101411]/85 px-3 py-2 text-xs text-[#F3F0E8] focus-visible:border-[#8FAF94] focus-visible:outline-none"
+                      className="mt-1 w-full rounded-xl border border-border bg-background px-3 py-2 text-xs text-foreground focus-visible:border-primary focus-visible:outline-none"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-medium text-[#E3E1D8]">
+                    <label className="block text-xs font-medium text-foreground/90">
                       Grade / Level
                     </label>
                     <input
@@ -835,24 +835,24 @@ export function LessonsLibraryView({ me }: LessonsLibraryViewProps) {
                       value={gradeBand}
                       onChange={(e) => setGradeBand(e.target.value)}
                       placeholder="Grades 3-5"
-                      className="mt-1 w-full rounded-xl border border-[#F3F0E8]/16 bg-[#101411]/85 px-3 py-2 text-xs text-[#F3F0E8] focus-visible:border-[#8FAF94] focus-visible:outline-none"
+                      className="mt-1 w-full rounded-xl border border-border bg-background px-3 py-2 text-xs text-foreground focus-visible:border-primary focus-visible:outline-none"
                     />
                   </div>
                 </div>
 
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-xs font-medium text-[#E3E1D8]">Topic</label>
+                    <label className="block text-xs font-medium text-foreground/90">Topic</label>
                     <input
                       type="text"
                       value={topic}
                       onChange={(e) => setTopic(e.target.value)}
                       placeholder="Fractions"
-                      className="mt-1 w-full rounded-xl border border-[#F3F0E8]/16 bg-[#101411]/85 px-3 py-2 text-xs text-[#F3F0E8] focus-visible:border-[#8FAF94] focus-visible:outline-none"
+                      className="mt-1 w-full rounded-xl border border-border bg-background px-3 py-2 text-xs text-foreground focus-visible:border-primary focus-visible:outline-none"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-medium text-[#E3E1D8]">
+                    <label className="block text-xs font-medium text-foreground/90">
                       Estimated Duration (min)
                     </label>
                     <input
@@ -861,13 +861,13 @@ export function LessonsLibraryView({ me }: LessonsLibraryViewProps) {
                       max={1440}
                       value={duration}
                       onChange={(e) => setDuration(e.target.value)}
-                      className="mt-1 w-full rounded-xl border border-[#F3F0E8]/16 bg-[#101411]/85 px-3 py-2 text-xs text-[#F3F0E8] focus-visible:border-[#8FAF94] focus-visible:outline-none"
+                      className="mt-1 w-full rounded-xl border border-border bg-background px-3 py-2 text-xs text-foreground focus-visible:border-primary focus-visible:outline-none"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium text-[#E3E1D8]">
+                  <label className="block text-xs font-medium text-foreground/90">
                     Age-Appropriate Density Mode
                   </label>
                   <div className="mt-1.5 grid grid-cols-2 gap-2">
@@ -878,12 +878,12 @@ export function LessonsLibraryView({ me }: LessonsLibraryViewProps) {
                         onClick={() => setDensityMode(opt.value)}
                         className={`cursor-pointer rounded-xl border p-2 text-left transition-colors ${
                           densityMode === opt.value
-                            ? "border-[#8FAF94]/60 bg-[#8FAF94]/16 text-[#F3F0E8]"
-                            : "border-[#F3F0E8]/12 bg-[#101411]/70 text-[#A6B0A8] hover:border-[#F3F0E8]/24"
+                            ? "border-primary/60 bg-primary/16 text-foreground"
+                            : "border-border bg-background text-muted-foreground hover:border-foreground/25"
                         }`}
                       >
                         <p className="text-xs font-semibold">{opt.label}</p>
-                        <p className="text-[10px] text-[#A6B0A8]">{opt.subtitle}</p>
+                        <p className="text-[10px] text-muted-foreground">{opt.subtitle}</p>
                       </button>
                     ))}
                   </div>
@@ -894,14 +894,14 @@ export function LessonsLibraryView({ me }: LessonsLibraryViewProps) {
                 <button
                   type="button"
                   onClick={() => setCreateOpen(false)}
-                  className="min-h-9 cursor-pointer rounded-xl border border-[#F3F0E8]/14 px-4 py-1.5 text-xs font-medium text-[#A6B0A8] hover:text-[#F3F0E8]"
+                  className="min-h-9 cursor-pointer rounded-xl border border-border px-4 py-1.5 text-xs font-medium text-muted-foreground hover:text-foreground"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={creating}
-                  className="min-h-9 cursor-pointer rounded-xl bg-[#8FAF94] px-4 py-1.5 text-xs font-semibold text-[#101411] hover:bg-[#A3C2A8] disabled:opacity-60"
+                  className="min-h-9 cursor-pointer rounded-xl bg-primary px-4 py-1.5 text-xs font-semibold text-primary-foreground hover:bg-primary/90 disabled:opacity-60"
                 >
                   {creating ? "Creating..." : "Create & Open Studio"}
                 </button>
@@ -942,27 +942,27 @@ function LessonRowMenu({
         <button
           type="button"
           aria-label={`Actions for ${l.title}`}
-          className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg border border-[#F3F0E8]/12 bg-[#101411]/70 text-[#A6B0A8] transition-colors hover:border-[#F3F0E8]/26 hover:text-[#F3F0E8]"
+          className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg border border-border bg-background text-muted-foreground transition-colors hover:border-foreground/25 hover:text-foreground"
         >
           <MoreHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
         </button>
       </DropdownMenuTrigger>
       <DropdownMenuContent
         align="end"
-        className="w-48 rounded-xl border border-[#F3F0E8]/14 bg-[#1A221C]/96 p-1.5 text-[#F3F0E8] shadow-none backdrop-blur-md"
+        className="w-48 rounded-xl border border-border bg-popover p-1.5 text-foreground shadow-none backdrop-blur-md"
       >
         <DropdownMenuItem
           onSelect={onDuplicate}
-          className="flex cursor-pointer items-center gap-2 rounded-lg px-2.5 py-1.5 text-xs text-[#F3F0E8] focus:bg-[#222B24]"
+          className="flex cursor-pointer items-center gap-2 rounded-lg px-2.5 py-1.5 text-xs text-foreground focus:bg-secondary"
         >
-          <Copy className="h-3.5 w-3.5 text-[#A6B0A8]" aria-hidden="true" />
+          <Copy className="h-3.5 w-3.5 text-muted-foreground" aria-hidden="true" />
           Duplicate Lesson
         </DropdownMenuItem>
 
         {item.can_edit && (
           <DropdownMenuItem
             onSelect={onArchiveToggle}
-            className="flex cursor-pointer items-center gap-2 rounded-lg px-2.5 py-1.5 text-xs text-[#D6C29F] focus:bg-[#D6C29F]/12 focus:text-[#D6C29F]"
+            className="flex cursor-pointer items-center gap-2 rounded-lg px-2.5 py-1.5 text-xs text-ochre focus:bg-ochre/12 focus:text-ochre"
           >
             {l.status === "archived" ? (
               <>
@@ -980,10 +980,10 @@ function LessonRowMenu({
 
         {canDeleteDraft && (
           <>
-            <DropdownMenuSeparator className="my-1 bg-[#F3F0E8]/10" />
+            <DropdownMenuSeparator className="my-1 bg-foreground/10" />
             <DropdownMenuItem
               onSelect={onRequestDelete}
-              className="flex cursor-pointer items-center gap-2 rounded-lg px-2.5 py-1.5 text-xs text-[#F4C2C2] focus:bg-[#D97373]/16 focus:text-[#F4C2C2]"
+              className="flex cursor-pointer items-center gap-2 rounded-lg px-2.5 py-1.5 text-xs text-destructive focus:bg-destructive/16 focus:text-destructive"
             >
               <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
               Delete Draft

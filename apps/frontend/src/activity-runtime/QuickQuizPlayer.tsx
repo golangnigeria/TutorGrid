@@ -130,13 +130,13 @@ export function QuickQuizPlayer({
   };
 
   return (
-    <div className="flex h-full flex-col justify-between gap-3 overflow-y-auto p-3.5 text-[#F3F0E8]">
+    <div className="flex h-full flex-col justify-between gap-3 overflow-y-auto p-3.5 text-foreground">
       <div className="space-y-3">
         {config.instructions && (
-          <div className="flex items-center justify-between gap-2 rounded-xl border border-white/10 bg-[#101411]/65 px-3 py-2 text-xs text-[#A6B0A8]">
+          <div className="flex items-center justify-between gap-2 rounded-xl border border-border bg-background px-3 py-2 text-xs text-muted-foreground">
             <span>{config.instructions}</span>
             {Boolean(config.time_limit_seconds) && (
-              <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-[#D6C29F]/35 bg-[#D6C29F]/12 px-2 py-0.5 text-[11px] font-medium tabular-nums text-[#D6C29F]">
+              <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-ochre/35 bg-ochre/12 px-2 py-0.5 text-[11px] font-medium tabular-nums text-ochre">
                 <Clock className="h-3 w-3" />
                 {Math.floor(remainingSec / 60)}:
                 {String(remainingSec % 60).padStart(2, "0")}
@@ -152,20 +152,20 @@ export function QuickQuizPlayer({
           return (
             <div
               key={q.id}
-              className="rounded-xl border border-white/10 bg-[#101411]/75 p-3"
+              className="rounded-xl border border-border bg-background p-3"
             >
               <div className="flex items-start justify-between gap-2">
                 <p
-                  className={`font-medium text-[#F3F0E8] ${
+                  className={`font-medium text-foreground ${
                     isYoung ? "text-sm leading-relaxed" : "text-xs leading-relaxed"
                   }`}
                 >
-                  <span className="mr-1.5 font-semibold text-[#8FAF94]">
+                  <span className="mr-1.5 font-semibold text-primary">
                     {qIdx + 1}.
                   </span>
                   <InlineMathText text={q.prompt} />
                 </p>
-                <span className="shrink-0 text-[10px] tabular-nums text-[#A6B0A8]">
+                <span className="shrink-0 text-[10px] tabular-nums text-muted-foreground">
                   {q.points} pts
                 </span>
               </div>
@@ -194,20 +194,20 @@ export function QuickQuizPlayer({
                         isYoung ? "py-2.5 text-sm" : "py-2 text-xs"
                       } ${
                         revealCorrect
-                          ? "border-[#8FAF94] bg-[#8FAF94]/22 text-[#F3F0E8]"
+                          ? "border-primary bg-primary/22 text-foreground"
                           : revealWrong
-                            ? "border-[#D47A6A] bg-[#D47A6A]/20 text-[#F3F0E8]"
+                            ? "border-destructive bg-destructive/20 text-foreground"
                             : selected
-                              ? "border-[#D6C29F] bg-[#D6C29F]/18 text-[#F3F0E8]"
-                              : "border-white/10 bg-[#181F1A]/85 text-[#D8DDD8] hover:border-[#8FAF94]/45"
+                              ? "border-ochre bg-ochre/18 text-foreground"
+                              : "border-border bg-card text-foreground hover:border-primary/45"
                       }`}
                     >
                       <InlineMathText text={opt.label} />
                       {revealCorrect && (
-                        <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-[#8FAF94]" />
+                        <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-primary" />
                       )}
                       {revealWrong && (
-                        <XCircle className="h-3.5 w-3.5 shrink-0 text-[#D47A6A]" />
+                        <XCircle className="h-3.5 w-3.5 shrink-0 text-destructive" />
                       )}
                     </button>
                   );
@@ -218,8 +218,8 @@ export function QuickQuizPlayer({
                 <p
                   className={`mt-2 rounded-lg border px-2.5 py-1.5 text-[11px] ${
                     isQCorrect
-                      ? "border-[#8FAF94]/30 bg-[#8FAF94]/10 text-[#C9E4CE]"
-                      : "border-[#D6C29F]/30 bg-[#D6C29F]/10 text-[#D6C29F]"
+                      ? "border-primary/30 bg-primary/10 text-primary"
+                      : "border-ochre/30 bg-ochre/10 text-ochre"
                   }`}
                 >
                   <InlineMathText text={q.explanation} />
@@ -231,15 +231,15 @@ export function QuickQuizPlayer({
       </div>
 
       {/* Footer Actions & Result Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/10 pt-2.5">
-        <div className="text-xs text-[#A6B0A8]">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-2.5">
+        <div className="text-xs text-muted-foreground">
           {mode === "preview" && previewSubmitted ? (
-            <span className="font-semibold text-[#8FAF94]">
+            <span className="font-semibold text-primary">
               Preview Score: {previewResult.score} / {previewResult.maxScore} (
               {previewResult.correctCount}/{previewResult.totalCount})
             </span>
           ) : latestResponse ? (
-            <span className="font-semibold text-[#8FAF94]">
+            <span className="font-semibold text-primary">
               Submitted Score: {latestResponse.score} /{" "}
               {latestResponse.max_score} · Attempt #{latestResponse.attempt_number}
             </span>
@@ -255,7 +255,7 @@ export function QuickQuizPlayer({
             <button
               type="button"
               onClick={handleReset}
-              className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-white/12 bg-[#101411]/70 px-2.5 py-1.5 text-[11px] text-[#A6B0A8] hover:text-[#F3F0E8]"
+              className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-border bg-background px-2.5 py-1.5 text-[11px] text-muted-foreground hover:text-foreground"
             >
               <RotateCcw className="h-3 w-3" />
               Reset
@@ -266,7 +266,7 @@ export function QuickQuizPlayer({
               type="button"
               disabled={isDisabled || Object.keys(answers).length === 0}
               onClick={handleSubmit}
-              className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-[#8FAF94] px-3 py-1.5 text-xs font-semibold text-[#101411] transition-colors hover:bg-[#A3C2A8] disabled:opacity-45"
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground transition-colors hover:bg-primary/90 disabled:opacity-45"
             >
               <Send className="h-3.5 w-3.5" />
               {submitting ? "Checking..." : "Submit Check"}

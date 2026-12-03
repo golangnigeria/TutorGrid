@@ -90,13 +90,13 @@ export function OnboardingView({ user, onCompleted }: OnboardingViewProps) {
       className="mx-auto max-w-3xl space-y-6"
     >
       <div>
-        <span className="inline-flex items-center rounded-full border border-[#D6C29F]/35 bg-[#181F1A]/78 px-2.5 py-1 text-[11px] font-medium text-[#D6C29F] backdrop-blur-md">
+        <span className="inline-flex items-center rounded-full border border-ochre/35 bg-card px-2.5 py-1 text-[11px] font-medium text-ochre backdrop-blur-md">
           Workspace Setup
         </span>
-        <h1 className="mt-3 font-display text-3xl font-semibold tracking-tight text-[#F3F0E8]">
+        <h1 className="mt-3 font-display text-3xl font-semibold tracking-tight text-foreground">
           Welcome, {user.display_name}
         </h1>
-        <p className="mt-1.5 text-sm text-[#D6DDD7]">
+        <p className="mt-1.5 text-sm text-muted-foreground">
           {pendingInvites.length > 0
             ? "Accept your pending invitation below or create your own Teaching Space."
             : "Create your own Teaching Space, or open an invitation email sent to your address to join an existing organization."}
@@ -106,45 +106,45 @@ export function OnboardingView({ user, onCompleted }: OnboardingViewProps) {
       {errorMessage && (
         <p
           role="alert"
-          className="rounded-xl border border-[#D97373]/40 bg-[#181F1A]/90 px-4 py-3 text-sm text-[#F4C2C2] backdrop-blur-md"
+          className="rounded-xl border border-destructive/40 bg-card/90 px-4 py-3 text-sm text-destructive backdrop-blur-md"
         >
           {errorMessage}
         </p>
       )}
 
       <div className="grid gap-6 md:grid-cols-2">
-        <div className="flex flex-col justify-between rounded-2xl border border-[#F3F0E8]/14 bg-[#181F1A]/82 p-6 backdrop-blur-md">
+        <div className="flex flex-col justify-between rounded-2xl border border-border bg-card p-6 backdrop-blur-md">
           <div>
             <div className="flex items-center gap-2.5">
-              <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#D6C29F]/35 bg-[#D6C29F]/12 text-[#D6C29F]">
+              <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-ochre/35 bg-ochre/12 text-ochre">
                 <MailCheck className="h-4 w-4" aria-hidden="true" />
               </div>
-              <h2 className="font-display text-lg font-semibold text-[#F3F0E8]">
+              <h2 className="font-display text-lg font-semibold text-foreground">
                 {pendingInvites.length > 0 ? "Pending Invitations" : "Joining an Organization?"}
               </h2>
             </div>
 
             {loadingInvites ? (
-              <p className="mt-4 text-xs text-[#A6B0A8]">Checking invitations for {user.email}...</p>
+              <p className="mt-4 text-xs text-muted-foreground">Checking invitations for {user.email}...</p>
             ) : pendingInvites.length > 0 ? (
               <ul className="mt-4 space-y-3">
                 {pendingInvites.map((inv) => (
                   <li
                     key={inv.id}
-                    className="rounded-xl border border-[#8FAF94]/30 bg-[#101411]/80 p-4"
+                    className="rounded-xl border border-primary/30 bg-background p-4"
                   >
-                    <p className="font-display text-base font-semibold text-[#F3F0E8]">
+                    <p className="font-display text-base font-semibold text-foreground">
                       {inv.tenant_name}
                     </p>
-                    <p className="mt-0.5 text-xs text-[#A6B0A8]">
-                      Role: <span className="font-medium text-[#8FAF94]">{inv.role}</span>
+                    <p className="mt-0.5 text-xs text-muted-foreground">
+                      Role: <span className="font-medium text-primary">{inv.role}</span>
                     </p>
                     <motion.button
                       whileTap={{ scale: 0.985 }}
                       type="button"
                       disabled={acceptingId !== null}
                       onClick={() => void handleAccept(inv)}
-                      className="mt-3 inline-flex min-h-10 w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-[#8FAF94] px-4 py-2 text-xs font-semibold text-[#101411] transition-colors hover:bg-[#A3C2A8] disabled:opacity-60"
+                      className="mt-3 inline-flex min-h-10 w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-primary px-4 py-2 text-xs font-semibold text-primary-foreground transition-colors hover:bg-primary/90 disabled:opacity-60"
                     >
                       <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
                       {acceptingId === inv.id ? "Joining..." : `Accept & Join ${inv.tenant_name}`}
@@ -154,42 +154,42 @@ export function OnboardingView({ user, onCompleted }: OnboardingViewProps) {
               </ul>
             ) : (
               <>
-                <p className="mt-3 text-sm leading-relaxed text-[#A6B0A8]">
+                <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
                   Ask your organization admin to send an invitation to{" "}
-                  <span className="font-medium text-[#F3F0E8]">{user.email}</span>.
+                  <span className="font-medium text-foreground">{user.email}</span>.
                 </p>
-                <p className="mt-3 text-xs leading-relaxed text-[#A6B0A8]">
+                <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
                   Any invitation sent to this address will appear right here automatically, or you can
-                  click <strong className="text-[#F3F0E8]">Accept Invitation</strong> in your email.
+                  click <strong className="text-foreground">Accept Invitation</strong> in your email.
                 </p>
               </>
             )}
           </div>
 
-          <div className="mt-6 rounded-xl border border-[#F3F0E8]/10 bg-[#101411]/70 px-4 py-3 text-xs text-[#A6B0A8]">
-            Signed in as <span className="text-[#F3F0E8]">{user.email}</span>
+          <div className="mt-6 rounded-xl border border-border bg-background px-4 py-3 text-xs text-muted-foreground">
+            Signed in as <span className="text-foreground">{user.email}</span>
           </div>
         </div>
 
         <form
           onSubmit={(e) => void handleCreate(e)}
-          className="rounded-2xl border border-[#F3F0E8]/14 bg-[#181F1A]/82 p-6 backdrop-blur-md"
+          className="rounded-2xl border border-border bg-card p-6 backdrop-blur-md"
         >
           <div className="flex items-center gap-2.5">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#8FAF94]/35 bg-[#8FAF94]/12 text-[#8FAF94]">
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-primary/35 bg-primary/12 text-primary">
               <Building2 className="h-4 w-4" aria-hidden="true" />
             </div>
-            <h2 className="font-display text-lg font-semibold text-[#F3F0E8]">
+            <h2 className="font-display text-lg font-semibold text-foreground">
               Create a Teaching Space
             </h2>
           </div>
-          <p className="mt-2 text-xs leading-relaxed text-[#A6B0A8]">
+          <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
             For independent tutors or tutoring organizations.
           </p>
 
           <div className="mt-5 space-y-4">
             <div>
-              <label htmlFor="tenant-name" className="block text-xs font-medium text-[#E3E1D8]">
+              <label htmlFor="tenant-name" className="block text-xs font-medium text-foreground/90">
                 Space Name
               </label>
               <input
@@ -201,12 +201,12 @@ export function OnboardingView({ user, onCompleted }: OnboardingViewProps) {
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="e.g. Ada's Math Studio"
-                className="mt-1.5 min-h-11 w-full rounded-xl border border-[#F3F0E8]/16 bg-[#101411]/85 px-3.5 py-2 text-sm text-[#F3F0E8] placeholder:text-[#7E8A80] focus-visible:border-[#8FAF94] focus-visible:outline-2 focus-visible:outline-[#8FAF94]/40"
+                className="mt-1.5 min-h-11 w-full rounded-xl border border-border bg-background px-3.5 py-2 text-sm text-foreground placeholder:text-muted-foreground focus-visible:border-primary focus-visible:outline-2 focus-visible:outline-ring"
               />
             </div>
 
             <div>
-              <label htmlFor="tenant-slug" className="block text-xs font-medium text-[#E3E1D8]">
+              <label htmlFor="tenant-slug" className="block text-xs font-medium text-foreground/90">
                 Workspace Slug
               </label>
               <input
@@ -218,7 +218,7 @@ export function OnboardingView({ user, onCompleted }: OnboardingViewProps) {
                 value={slug}
                 onChange={(e) => setSlug(e.target.value.toLowerCase())}
                 placeholder="e.g. adas-math-studio"
-                className="mt-1.5 min-h-11 w-full rounded-xl border border-[#F3F0E8]/16 bg-[#101411]/85 px-3.5 py-2 text-sm text-[#F3F0E8] placeholder:text-[#7E8A80] focus-visible:border-[#8FAF94] focus-visible:outline-2 focus-visible:outline-[#8FAF94]/40"
+                className="mt-1.5 min-h-11 w-full rounded-xl border border-border bg-background px-3.5 py-2 text-sm text-foreground placeholder:text-muted-foreground focus-visible:border-primary focus-visible:outline-2 focus-visible:outline-ring"
               />
             </div>
 
@@ -226,7 +226,7 @@ export function OnboardingView({ user, onCompleted }: OnboardingViewProps) {
               whileTap={{ scale: 0.985 }}
               type="submit"
               disabled={submitting}
-              className="inline-flex min-h-11 w-full cursor-pointer items-center justify-center rounded-xl bg-[#8FAF94] px-4 py-2 text-sm font-semibold text-[#101411] transition-colors hover:bg-[#A3C2A8] disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D6C29F]"
+              className="inline-flex min-h-11 w-full cursor-pointer items-center justify-center rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90 disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
             >
               {submitting ? "Creating..." : "Create Teaching Space"}
             </motion.button>

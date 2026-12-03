@@ -31,6 +31,7 @@ import type {
 } from "@/whiteboard/core/commands";
 import { sortByOrderKey } from "@/whiteboard/core/fractionalIndex";
 import {
+  adaptObjectsForCanvasTheme,
   gridForTemplate,
   WHITEBOARD_COLOR_SWATCHES,
   WHITEBOARD_PAGE_TEMPLATES,
@@ -292,16 +293,16 @@ export function WhiteboardInspector({
   const isUnderline = derived.textDecoration === "underline";
 
   return (
-    <aside className="flex h-full w-76 shrink-0 flex-col border-l border-white/10 bg-[#181F1A]/94 backdrop-blur-md">
+    <aside className="flex h-full w-76 shrink-0 flex-col border-l border-border bg-card/94 backdrop-blur-md">
       {/* Tab Header */}
-      <div className="flex items-center gap-1 border-b border-white/10 p-2">
+      <div className="flex items-center gap-1 border-b border-border p-2">
         <button
           type="button"
           onClick={() => setTab("style")}
           className={`flex flex-1 items-center justify-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium transition-colors ${
             tab === "style"
-              ? "bg-[#8FAF94]/20 text-[#F3F0E8] border border-[#8FAF94]/35"
-              : "text-[#A6B0A8] hover:text-[#F3F0E8] border border-transparent"
+              ? "bg-primary/20 text-foreground border border-primary/35"
+              : "text-muted-foreground hover:text-foreground border border-transparent"
           }`}
         >
           <SlidersHorizontal className="h-3.5 w-3.5" />
@@ -312,8 +313,8 @@ export function WhiteboardInspector({
           onClick={() => setTab("page")}
           className={`flex flex-1 items-center justify-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium transition-colors ${
             tab === "page"
-              ? "bg-[#8FAF94]/20 text-[#F3F0E8] border border-[#8FAF94]/35"
-              : "text-[#A6B0A8] hover:text-[#F3F0E8] border border-transparent"
+              ? "bg-primary/20 text-foreground border border-primary/35"
+              : "text-muted-foreground hover:text-foreground border border-transparent"
           }`}
         >
           <Layers className="h-3.5 w-3.5" />
@@ -328,9 +329,9 @@ export function WhiteboardInspector({
             {/* Live Geometry Inspector (synced live with canvas drag/resize/rotate) */}
             {primary && (
               <div className="space-y-1.5">
-                <div className="flex items-center justify-between text-[11px] font-medium uppercase tracking-wider text-[#A6B0A8]">
+                <div className="flex items-center justify-between text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
                   <span>Transform</span>
-                  <span className="text-[10px] capitalize text-[#8FAF94]">
+                  <span className="text-[10px] capitalize text-primary">
                     {primary.type.replace(/_/g, " ")}
                   </span>
                 </div>
@@ -345,7 +346,7 @@ export function WhiteboardInspector({
                     ] as const
                   ).map((g) => (
                     <label key={g.key} className="space-y-0.5">
-                      <span className="block text-center text-[9px] text-[#A6B0A8]">
+                      <span className="block text-center text-[9px] text-muted-foreground">
                         {g.label}
                       </span>
                       <input
@@ -355,7 +356,7 @@ export function WhiteboardInspector({
                         onChange={(e) =>
                           updatePrimaryGeometry(g.key, e.target.value)
                         }
-                        className="w-full rounded border border-white/12 bg-[#101411] px-1 py-0.5 text-center text-[11px] tabular-nums text-[#F3F0E8] outline-none focus:border-[#8FAF94]"
+                        className="w-full rounded border border-border bg-background px-1 py-0.5 text-center text-[11px] tabular-nums text-foreground outline-none focus:border-primary"
                       />
                     </label>
                   ))}
@@ -366,9 +367,9 @@ export function WhiteboardInspector({
             {/* Style Mode: Clean vs RoughJS Sketch */}
             {derived.supportsSketchMode && (
               <div className="space-y-1.5">
-                <div className="flex items-center justify-between text-[11px] font-medium uppercase tracking-wider text-[#A6B0A8]">
+                <div className="flex items-center justify-between text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
                   <span>Visual Style</span>
-                  <span className="text-[10px] text-[#D6C29F]">RoughJS</span>
+                  <span className="text-[10px] text-ochre">RoughJS</span>
                 </div>
                 <div className="grid grid-cols-2 gap-1.5">
                   {(["clean", "sketch"] as WhiteboardStyleMode[]).map((mode) => {
@@ -381,8 +382,8 @@ export function WhiteboardInspector({
                         onClick={() => applyUnifiedPatch({ styleMode: mode })}
                         className={`rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-colors ${
                           active
-                            ? "border-[#8FAF94]/50 bg-[#8FAF94]/20 text-[#F3F0E8]"
-                            : "border-white/10 bg-[#101411]/60 text-[#A6B0A8] hover:text-[#F3F0E8]"
+                            ? "border-primary/50 bg-primary/20 text-foreground"
+                            : "border-border bg-background text-muted-foreground hover:text-foreground"
                         }`}
                       >
                         {mode === "clean" ? "Clean Crisp" : "Hand Sketch"}
@@ -395,7 +396,7 @@ export function WhiteboardInspector({
 
             {/* Stroke / Ink Color Swatches (live-synced to derived.strokeColor) */}
             <div className="space-y-1.5">
-              <span className="text-[11px] font-medium uppercase tracking-wider text-[#A6B0A8]">
+              <span className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
                 {primary?.type === "text" || primary?.type === "math_equation"
                   ? "Text / Ink Color"
                   : "Stroke / Accent Color"}
@@ -413,7 +414,7 @@ export function WhiteboardInspector({
                       style={{ backgroundColor: sw.hex }}
                       className={`h-6 w-6 rounded-full border transition-transform ${
                         active
-                          ? "scale-110 border-[#D6C29F] ring-2 ring-[#8FAF94]/50"
+                          ? "scale-110 border-ochre ring-2 ring-primary"
                           : "border-white/25 hover:scale-105"
                       }`}
                     />
@@ -425,7 +426,7 @@ export function WhiteboardInspector({
             {/* Fill Color Swatches (live-synced to derived.fillColor) */}
             {derived.supportsFill && (
               <div className="space-y-1.5">
-                <span className="text-[11px] font-medium uppercase tracking-wider text-[#A6B0A8]">
+                <span className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
                   Fill / Background
                 </span>
                 <div className="flex flex-wrap items-center gap-1.5">
@@ -438,8 +439,8 @@ export function WhiteboardInspector({
                     }
                     className={`h-6 rounded-md border px-2 text-[10px] font-medium ${
                       derived.fillColor === "transparent"
-                        ? "border-[#8FAF94] bg-[#8FAF94]/20 text-[#F3F0E8]"
-                        : "border-white/15 bg-[#101411]/60 text-[#A6B0A8]"
+                        ? "border-primary bg-primary/20 text-foreground"
+                        : "border-border bg-background text-muted-foreground"
                     }`}
                   >
                     None
@@ -454,7 +455,7 @@ export function WhiteboardInspector({
                       style={{ backgroundColor: sw.hex }}
                       className={`h-6 w-6 rounded-full border transition-transform ${
                         derived.fillColor === sw.hex
-                          ? "scale-110 border-[#D6C29F] ring-2 ring-[#8FAF94]/50"
+                          ? "scale-110 border-ochre ring-2 ring-primary"
                           : "border-white/25 hover:scale-105"
                       }`}
                     />
@@ -467,11 +468,11 @@ export function WhiteboardInspector({
             {derived.supportsStrokeWidth && (
               <div className="space-y-2">
                 <div className="space-y-1">
-                  <div className="flex items-center justify-between text-[11px] text-[#A6B0A8]">
+                  <div className="flex items-center justify-between text-[11px] text-muted-foreground">
                     <span className="font-medium uppercase tracking-wider">
                       Stroke Weight
                     </span>
-                    <span className="tabular-nums text-[#F3F0E8]">
+                    <span className="tabular-nums text-foreground">
                       {derived.strokeWidth}px
                     </span>
                   </div>
@@ -485,7 +486,7 @@ export function WhiteboardInspector({
                     onChange={(e) =>
                       applyUnifiedPatch({ strokeWidth: Number(e.target.value) })
                     }
-                    className="w-full accent-[#8FAF94]"
+                    className="w-full accent-primary"
                   />
                 </div>
 
@@ -499,8 +500,8 @@ export function WhiteboardInspector({
                         onClick={() => applyUnifiedPatch({ strokeDash: d.id })}
                         className={`rounded-md border py-1 text-[11px] ${
                           derived.strokeDash === d.id
-                            ? "border-[#8FAF94]/50 bg-[#8FAF94]/20 text-[#F3F0E8]"
-                            : "border-white/10 bg-[#101411]/50 text-[#A6B0A8]"
+                            ? "border-primary/50 bg-primary/20 text-foreground"
+                            : "border-border bg-background text-muted-foreground"
                         }`}
                       >
                         {d.label}
@@ -514,7 +515,7 @@ export function WhiteboardInspector({
             {/* Shape Kind Picker */}
             {(!primary || primary.type === "shape") && (
               <div className="space-y-1.5">
-                <span className="text-[11px] font-medium uppercase tracking-wider text-[#A6B0A8]">
+                <span className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
                   Shape Geometry
                 </span>
                 <div className="grid grid-cols-4 gap-1">
@@ -539,8 +540,8 @@ export function WhiteboardInspector({
                         }}
                         className={`rounded-md border px-1.5 py-1 text-[11px] transition-colors ${
                           active
-                            ? "border-[#8FAF94]/50 bg-[#8FAF94]/20 text-[#F3F0E8]"
-                            : "border-white/10 bg-[#101411]/50 text-[#A6B0A8] hover:text-[#F3F0E8]"
+                            ? "border-primary/50 bg-primary/20 text-foreground"
+                            : "border-border bg-background text-muted-foreground hover:text-foreground"
                         }`}
                       >
                         {opt.label}
@@ -554,7 +555,7 @@ export function WhiteboardInspector({
             {/* Connector Endpoints & Routing */}
             {derived.supportsConnector && (
               <div className="space-y-2">
-                <span className="text-[11px] font-medium uppercase tracking-wider text-[#A6B0A8]">
+                <span className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
                   Connector Style
                 </span>
                 <div className="grid grid-cols-3 gap-1">
@@ -566,8 +567,8 @@ export function WhiteboardInspector({
                       onClick={() => applyUnifiedPatch({ lineKind: opt.id })}
                       className={`rounded-md border px-2 py-1 text-[11px] ${
                         derived.lineKind === opt.id
-                          ? "border-[#8FAF94]/50 bg-[#8FAF94]/20 text-[#F3F0E8]"
-                          : "border-white/10 bg-[#101411]/50 text-[#A6B0A8]"
+                          ? "border-primary/50 bg-primary/20 text-foreground"
+                          : "border-border bg-background text-muted-foreground"
                       }`}
                     >
                       {opt.label}
@@ -583,8 +584,8 @@ export function WhiteboardInspector({
                       onClick={() => applyUnifiedPatch({ lineRouting: opt.id })}
                       className={`rounded-md border px-2 py-1 text-[11px] ${
                         derived.lineRouting === opt.id
-                          ? "border-[#8FAF94]/50 bg-[#8FAF94]/20 text-[#F3F0E8]"
-                          : "border-white/10 bg-[#101411]/50 text-[#A6B0A8]"
+                          ? "border-primary/50 bg-primary/20 text-foreground"
+                          : "border-border bg-background text-muted-foreground"
                       }`}
                     >
                       {opt.label}
@@ -596,8 +597,8 @@ export function WhiteboardInspector({
 
             {/* Unified Typography (Text, Shapes, Diagram Nodes & Educational Primitives) */}
             {derived.supportsTypography && (
-              <div className="space-y-2 border-t border-white/10 pt-3">
-                <span className="text-[11px] font-medium uppercase tracking-wider text-[#A6B0A8]">
+              <div className="space-y-2 border-t border-border pt-3">
+                <span className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
                   Typography
                 </span>
 
@@ -613,8 +614,8 @@ export function WhiteboardInspector({
                         onClick={() => applyUnifiedPatch({ fontFamily: ff })}
                         className={`truncate rounded-md border px-1.5 py-1 text-[11px] ${
                           derived.fontFamily === ff
-                            ? "border-[#8FAF94]/50 bg-[#8FAF94]/20 text-[#F3F0E8]"
-                            : "border-white/10 bg-[#101411]/50 text-[#A6B0A8]"
+                            ? "border-primary/50 bg-primary/20 text-foreground"
+                            : "border-border bg-background text-muted-foreground"
                         }`}
                       >
                         {ff === "JetBrains Mono" ? "Mono" : ff}
@@ -633,8 +634,8 @@ export function WhiteboardInspector({
                     }
                     className={`flex items-center justify-center gap-1 rounded-md border py-1 text-[11px] ${
                       isBold
-                        ? "border-[#8FAF94]/50 bg-[#8FAF94]/20 text-[#F3F0E8]"
-                        : "border-white/10 bg-[#101411]/50 text-[#A6B0A8]"
+                        ? "border-primary/50 bg-primary/20 text-foreground"
+                        : "border-border bg-background text-muted-foreground"
                     }`}
                   >
                     <Bold className="h-3 w-3" /> Bold
@@ -649,8 +650,8 @@ export function WhiteboardInspector({
                     }
                     className={`flex items-center justify-center gap-1 rounded-md border py-1 text-[11px] ${
                       isItalic
-                        ? "border-[#8FAF94]/50 bg-[#8FAF94]/20 text-[#F3F0E8]"
-                        : "border-white/10 bg-[#101411]/50 text-[#A6B0A8]"
+                        ? "border-primary/50 bg-primary/20 text-foreground"
+                        : "border-border bg-background text-muted-foreground"
                     }`}
                   >
                     <Italic className="h-3 w-3" /> Italic
@@ -667,8 +668,8 @@ export function WhiteboardInspector({
                     }
                     className={`flex items-center justify-center gap-1 rounded-md border py-1 text-[11px] disabled:opacity-35 ${
                       isUnderline
-                        ? "border-[#8FAF94]/50 bg-[#8FAF94]/20 text-[#F3F0E8]"
-                        : "border-white/10 bg-[#101411]/50 text-[#A6B0A8]"
+                        ? "border-primary/50 bg-primary/20 text-foreground"
+                        : "border-border bg-background text-muted-foreground"
                     }`}
                   >
                     <Underline className="h-3 w-3" /> Under
@@ -677,7 +678,7 @@ export function WhiteboardInspector({
 
                 {derived.supportsFontSize && (
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs text-[#A6B0A8]">Size</span>
+                    <span className="text-xs text-muted-foreground">Size</span>
                     <input
                       type="range"
                       min={12}
@@ -687,9 +688,9 @@ export function WhiteboardInspector({
                       onChange={(e) =>
                         applyUnifiedPatch({ fontSize: Number(e.target.value) })
                       }
-                      className="flex-1 accent-[#8FAF94]"
+                      className="flex-1 accent-primary"
                     />
-                    <span className="w-8 text-right text-xs tabular-nums text-[#F3F0E8]">
+                    <span className="w-8 text-right text-xs tabular-nums text-foreground">
                       {derived.fontSize}
                     </span>
                   </div>
@@ -705,8 +706,8 @@ export function WhiteboardInspector({
                         onClick={() => applyUnifiedPatch({ textAlign: al })}
                         className={`rounded-md border py-1 text-[11px] capitalize ${
                           derived.textAlign === al
-                            ? "border-[#8FAF94]/50 bg-[#8FAF94]/20 text-[#F3F0E8]"
-                            : "border-white/10 bg-[#101411]/50 text-[#A6B0A8]"
+                            ? "border-primary/50 bg-primary/20 text-foreground"
+                            : "border-border bg-background text-muted-foreground"
                         }`}
                       >
                         {al}
@@ -730,9 +731,9 @@ export function WhiteboardInspector({
 
             {/* Selected Object Actions: Opacity, Arrange, Align, Group, Lock, Delete */}
             {selectedObjects.length > 0 && (
-              <div className="space-y-3 border-t border-white/10 pt-3">
+              <div className="space-y-3 border-t border-border pt-3">
                 <div className="flex items-center justify-between">
-                  <span className="text-[11px] font-medium uppercase tracking-wider text-[#A6B0A8]">
+                  <span className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
                     Selection ({selectedObjects.length})
                   </span>
                   <div className="flex items-center gap-1">
@@ -748,10 +749,10 @@ export function WhiteboardInspector({
                           patch: { locked: !anyLocked },
                         })
                       }
-                      className="rounded-md border border-white/10 bg-[#101411]/60 p-1.5 text-[#A6B0A8] hover:text-[#F3F0E8]"
+                      className="rounded-md border border-border bg-background p-1.5 text-muted-foreground hover:text-foreground"
                     >
                       {anyLocked ? (
-                        <Unlock className="h-3.5 w-3.5 text-[#D6C29F]" />
+                        <Unlock className="h-3.5 w-3.5 text-ochre" />
                       ) : (
                         <Lock className="h-3.5 w-3.5" />
                       )}
@@ -761,7 +762,7 @@ export function WhiteboardInspector({
                       title="Duplicate (Ctrl+D)"
                       disabled={readOnly}
                       onClick={onDuplicateSelected}
-                      className="rounded-md border border-white/10 bg-[#101411]/60 p-1.5 text-[#A6B0A8] hover:text-[#F3F0E8]"
+                      className="rounded-md border border-border bg-background p-1.5 text-muted-foreground hover:text-foreground"
                     >
                       <Copy className="h-3.5 w-3.5" />
                     </button>
@@ -779,7 +780,7 @@ export function WhiteboardInspector({
                         });
                         onSelectIds([]);
                       }}
-                      className="rounded-md border border-white/10 bg-[#101411]/60 p-1.5 text-[#D47A6A] hover:bg-[#D47A6A]/15 disabled:opacity-40"
+                      className="rounded-md border border-border bg-background p-1.5 text-destructive hover:bg-destructive/15 disabled:opacity-40"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                     </button>
@@ -788,7 +789,7 @@ export function WhiteboardInspector({
 
                 {/* Opacity */}
                 <div className="flex items-center gap-2">
-                  <span className="text-xs text-[#A6B0A8]">Opacity</span>
+                  <span className="text-xs text-muted-foreground">Opacity</span>
                   <input
                     type="range"
                     min={0.1}
@@ -806,9 +807,9 @@ export function WhiteboardInspector({
                         patch: { opacity: Number(e.target.value) },
                       })
                     }
-                    className="flex-1 accent-[#8FAF94]"
+                    className="flex-1 accent-primary"
                   />
-                  <span className="w-9 text-right text-xs tabular-nums text-[#F3F0E8]">
+                  <span className="w-9 text-right text-xs tabular-nums text-foreground">
                     {Math.round(
                       (primary?.opacity ?? selectedObjects[0]?.opacity ?? 1) * 100,
                     )}
@@ -818,7 +819,7 @@ export function WhiteboardInspector({
 
                 {/* Z-Order */}
                 <div className="space-y-1">
-                  <span className="text-[11px] text-[#A6B0A8]">Layer Order</span>
+                  <span className="text-[11px] text-muted-foreground">Layer Order</span>
                   <div className="grid grid-cols-4 gap-1">
                     {(
                       [
@@ -834,7 +835,7 @@ export function WhiteboardInspector({
                         title={item.title}
                         disabled={readOnly}
                         onClick={() => handleZOrder(item.dir)}
-                        className="flex items-center justify-center rounded-md border border-white/10 bg-[#101411]/60 py-1.5 text-[#A6B0A8] hover:text-[#F3F0E8]"
+                        className="flex items-center justify-center rounded-md border border-border bg-background py-1.5 text-muted-foreground hover:text-foreground"
                       >
                         <item.icon className="h-3.5 w-3.5" />
                       </button>
@@ -846,7 +847,7 @@ export function WhiteboardInspector({
                 {selectedObjects.length >= 2 && (
                   <>
                     <div className="space-y-1">
-                      <span className="text-[11px] text-[#A6B0A8]">Align Selection</span>
+                      <span className="text-[11px] text-muted-foreground">Align Selection</span>
                       <div className="grid grid-cols-6 gap-1">
                         {(
                           [
@@ -864,7 +865,7 @@ export function WhiteboardInspector({
                             title={al.title}
                             disabled={readOnly}
                             onClick={() => handleAlign(al.axis)}
-                            className="flex items-center justify-center rounded-md border border-white/10 bg-[#101411]/60 py-1.5 text-[#A6B0A8] hover:text-[#F3F0E8]"
+                            className="flex items-center justify-center rounded-md border border-border bg-background py-1.5 text-muted-foreground hover:text-foreground"
                           >
                             <al.icon className="h-3.5 w-3.5" />
                           </button>
@@ -893,9 +894,9 @@ export function WhiteboardInspector({
                             });
                             onSelectIds([conn.id]);
                           }}
-                          className="flex w-full items-center justify-center gap-1.5 rounded-lg border border-[#8FAF94]/40 bg-[#8FAF94]/15 px-2.5 py-1.5 text-xs font-medium text-[#F3F0E8] hover:bg-[#8FAF94]/25"
+                          className="flex w-full items-center justify-center gap-1.5 rounded-lg border border-primary/40 bg-primary/15 px-2.5 py-1.5 text-xs font-medium text-foreground hover:bg-primary/25"
                         >
-                          <GitBranch className="h-3.5 w-3.5 text-[#8FAF94]" />
+                          <GitBranch className="h-3.5 w-3.5 text-primary" />
                           Connect with Snap Arrow
                         </button>
                       )}
@@ -912,7 +913,7 @@ export function WhiteboardInspector({
                               group_id: activeGroupId,
                             })
                           }
-                          className="flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-white/15 bg-[#101411]/70 px-2.5 py-1.5 text-xs text-[#F3F0E8] hover:border-[#8FAF94]/50"
+                          className="flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-border bg-background px-2.5 py-1.5 text-xs text-foreground hover:border-primary/50"
                         >
                           <Ungroup className="h-3.5 w-3.5" />
                           Ungroup
@@ -928,7 +929,7 @@ export function WhiteboardInspector({
                               object_ids: selectedIds,
                             })
                           }
-                          className="flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-white/15 bg-[#101411]/70 px-2.5 py-1.5 text-xs text-[#F3F0E8] hover:border-[#8FAF94]/50"
+                          className="flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-border bg-background px-2.5 py-1.5 text-xs text-foreground hover:border-primary/50"
                         >
                           <GroupIcon className="h-3.5 w-3.5" />
                           Group ({selectedObjects.length})
@@ -939,9 +940,9 @@ export function WhiteboardInspector({
                 )}
 
                 {/* Classroom Object Permissions */}
-                <div className="space-y-1.5 border-t border-white/10 pt-3">
-                  <div className="flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-wider text-[#A6B0A8]">
-                    <ShieldCheck className="h-3.5 w-3.5 text-[#8FAF94]" />
+                <div className="space-y-1.5 border-t border-border pt-3">
+                  <div className="flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
+                    <ShieldCheck className="h-3.5 w-3.5 text-primary" />
                     <span>Classroom Permissions</span>
                   </div>
                   {(
@@ -958,7 +959,7 @@ export function WhiteboardInspector({
                     return (
                       <label
                         key={perm.key}
-                        className="flex cursor-pointer items-center justify-between rounded-md px-1.5 py-1 text-xs text-[#F3F0E8] hover:bg-white/5"
+                        className="flex cursor-pointer items-center justify-between rounded-md px-1.5 py-1 text-xs text-foreground hover:bg-muted/60"
                       >
                         <span>{perm.label}</span>
                         <input
@@ -973,7 +974,7 @@ export function WhiteboardInspector({
                               permissions: { [perm.key]: e.target.checked },
                             })
                           }
-                          className="h-3.5 w-3.5 accent-[#8FAF94]"
+                          className="h-3.5 w-3.5 accent-primary"
                         />
                       </label>
                     );
@@ -986,7 +987,7 @@ export function WhiteboardInspector({
           <>
             {/* Canvas Mode: Infinite vs Fixed Frame */}
             <div className="space-y-1.5">
-              <span className="text-[11px] font-medium uppercase tracking-wider text-[#A6B0A8]">
+              <span className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
                 Canvas Bounds
               </span>
               <div className="grid grid-cols-2 gap-1.5">
@@ -1012,8 +1013,8 @@ export function WhiteboardInspector({
                       }
                       className={`rounded-lg border px-2 py-1.5 text-xs font-medium ${
                         active
-                          ? "border-[#8FAF94]/50 bg-[#8FAF94]/20 text-[#F3F0E8]"
-                          : "border-white/10 bg-[#101411]/60 text-[#A6B0A8] hover:text-[#F3F0E8]"
+                          ? "border-primary/50 bg-primary/20 text-foreground"
+                          : "border-border bg-background text-muted-foreground hover:text-foreground"
                       }`}
                     >
                       {m.label}
@@ -1025,7 +1026,7 @@ export function WhiteboardInspector({
 
             {/* Isolated Page Surface Theme */}
             <div className="space-y-1.5">
-              <span className="text-[11px] font-medium uppercase tracking-wider text-[#A6B0A8]">
+              <span className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
                 Canvas Surface
               </span>
               <div className="grid grid-cols-3 gap-1.5">
@@ -1038,22 +1039,35 @@ export function WhiteboardInspector({
                         key={themeKey}
                         type="button"
                         disabled={readOnly}
-                        onClick={() =>
+                        onClick={() => {
+                          const prevTheme = page.background.theme;
                           onCommitCommand({
                             type: "page.set_background",
                             page_id: page.id,
                             background: { theme: themeKey },
-                          })
-                        }
+                          });
+                          const adapted = adaptObjectsForCanvasTheme(
+                            page.objects,
+                            prevTheme,
+                            themeKey,
+                          );
+                          if (adapted.length > 0) {
+                            onCommitCommand({
+                              type: "object.upsert_many",
+                              page_id: page.id,
+                              objects: adapted,
+                            });
+                          }
+                        }}
                         className={`flex flex-col items-center gap-1 rounded-lg border p-2 text-[11px] transition-colors ${
                           active
-                            ? "border-[#8FAF94] bg-[#8FAF94]/15 text-[#F3F0E8]"
-                            : "border-white/10 bg-[#101411]/60 text-[#A6B0A8] hover:text-[#F3F0E8]"
+                            ? "border-primary bg-primary/15 text-foreground"
+                            : "border-border bg-background text-muted-foreground hover:text-foreground"
                         }`}
                       >
                         <span
                           style={{ backgroundColor: t.canvasFill }}
-                          className="h-5 w-full rounded border border-white/20"
+                          className="h-5 w-full rounded border border-border"
                         />
                         <span>{t.label.split(" ")[0]}</span>
                       </button>
@@ -1065,7 +1079,7 @@ export function WhiteboardInspector({
 
             {/* Grid Overlay */}
             <div className="space-y-1.5">
-              <span className="text-[11px] font-medium uppercase tracking-wider text-[#A6B0A8]">
+              <span className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
                 Background Grid
               </span>
               <div className="grid grid-cols-5 gap-1">
@@ -1083,8 +1097,8 @@ export function WhiteboardInspector({
                     }
                     className={`rounded-md border py-1 text-[11px] ${
                       page.background.grid === g.id
-                        ? "border-[#8FAF94]/50 bg-[#8FAF94]/20 text-[#F3F0E8]"
-                        : "border-white/10 bg-[#101411]/50 text-[#A6B0A8]"
+                        ? "border-primary/50 bg-primary/20 text-foreground"
+                        : "border-border bg-background text-muted-foreground"
                     }`}
                   >
                     {g.label}
@@ -1093,7 +1107,7 @@ export function WhiteboardInspector({
               </div>
               {page.background.grid !== "none" && (
                 <div className="flex items-center gap-2 pt-1">
-                  <span className="text-xs text-[#A6B0A8]">Spacing</span>
+                  <span className="text-xs text-muted-foreground">Spacing</span>
                   <input
                     type="range"
                     min={16}
@@ -1108,9 +1122,9 @@ export function WhiteboardInspector({
                         background: { grid_size: Number(e.target.value) },
                       })
                     }
-                    className="flex-1 accent-[#8FAF94]"
+                    className="flex-1 accent-primary"
                   />
-                  <span className="w-8 text-right text-xs tabular-nums text-[#F3F0E8]">
+                  <span className="w-8 text-right text-xs tabular-nums text-foreground">
                     {page.background.grid_size}
                   </span>
                 </div>
@@ -1119,7 +1133,7 @@ export function WhiteboardInspector({
 
             {/* Starter Page Template */}
             <div className="space-y-1.5">
-              <span className="text-[11px] font-medium uppercase tracking-wider text-[#A6B0A8]">
+              <span className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
                 Page Template
               </span>
               <div className="grid grid-cols-2 gap-1.5">
@@ -1142,8 +1156,8 @@ export function WhiteboardInspector({
                       }
                       className={`rounded-lg border px-2 py-1.5 text-left text-[11px] transition-colors ${
                         active
-                          ? "border-[#8FAF94]/50 bg-[#8FAF94]/20 text-[#F3F0E8]"
-                          : "border-white/10 bg-[#101411]/50 text-[#A6B0A8] hover:text-[#F3F0E8]"
+                          ? "border-primary/50 bg-primary/20 text-foreground"
+                          : "border-border bg-background text-muted-foreground hover:text-foreground"
                       }`}
                     >
                       {tpl.label}
@@ -1154,13 +1168,13 @@ export function WhiteboardInspector({
             </div>
 
             {/* Layers List */}
-            <div className="space-y-1.5 border-t border-white/10 pt-3">
-              <div className="flex items-center justify-between text-[11px] font-medium uppercase tracking-wider text-[#A6B0A8]">
+            <div className="space-y-1.5 border-t border-border pt-3">
+              <div className="flex items-center justify-between text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
                 <span>Layers</span>
                 <span className="tabular-nums">{page.objects.length}</span>
               </div>
               {layersReversed.length === 0 ? (
-                <p className="rounded-lg border border-white/5 bg-[#101411]/50 px-3 py-4 text-center text-xs text-[#A6B0A8]">
+                <p className="rounded-lg border border-white/5 bg-background px-3 py-4 text-center text-xs text-muted-foreground">
                   No objects on this page yet.
                 </p>
               ) : (
@@ -1172,8 +1186,8 @@ export function WhiteboardInspector({
                         key={obj.id}
                         className={`flex items-center justify-between gap-1.5 rounded-lg border px-2 py-1.5 text-xs transition-colors ${
                           selected
-                            ? "border-[#8FAF94]/50 bg-[#8FAF94]/15 text-[#F3F0E8]"
-                            : "border-white/5 bg-[#101411]/45 text-[#A6B0A8] hover:border-white/15 hover:text-[#F3F0E8]"
+                            ? "border-primary/50 bg-primary/15 text-foreground"
+                            : "border-white/5 bg-background text-muted-foreground hover:border-border hover:text-foreground"
                         }`}
                       >
                         <button
@@ -1195,10 +1209,10 @@ export function WhiteboardInspector({
                               patch: { locked: !obj.locked },
                             })
                           }
-                          className="rounded p-1 hover:bg-white/10"
+                          className="rounded p-1 hover:bg-muted/60"
                         >
                           {obj.locked ? (
-                            <Lock className="h-3 w-3 text-[#D6C29F]" />
+                            <Lock className="h-3 w-3 text-ochre" />
                           ) : (
                             <Unlock className="h-3 w-3 opacity-60" />
                           )}

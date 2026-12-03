@@ -2,6 +2,8 @@ import {
   createUuid,
   defaultObjectPermissions,
   getNextObjectOrderKey,
+  isLightCanvasTheme,
+  WHITEBOARD_SURFACE_THEMES,
   type ChartKind,
   type ChartPayload,
   type CoordinatePlanePayload,
@@ -59,6 +61,7 @@ export function createMathEquationObject(
   y: number,
   latex = "y = mx + b",
 ): WhiteboardObject<WhiteboardMathEquationPayload> {
+  const isLight = isLightCanvasTheme(page.background.theme);
   return {
     id: createUuid(),
     type: "math_equation",
@@ -76,8 +79,10 @@ export function createMathEquationObject(
       latex,
       display_mode: "block",
       font_size: 28,
-      color: "#F3F0E8",
-      background_color: "rgba(24, 31, 26, 0.88)",
+      color: WHITEBOARD_SURFACE_THEMES[page.background.theme].defaultInk,
+      background_color: isLight
+        ? "rgba(255, 255, 255, 0.94)"
+        : "rgba(24, 31, 26, 0.88)",
       caption: "",
     },
   };

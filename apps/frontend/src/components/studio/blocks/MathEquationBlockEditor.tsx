@@ -28,7 +28,7 @@ export function KaTeXFormula({
   }, [latex, displayMode]);
 
   if (!renderedHTML) {
-    return <p className="text-xs italic text-[#7E8A80]">{emptyPlaceholder}</p>;
+    return <p className="text-xs italic text-muted-foreground">{emptyPlaceholder}</p>;
   }
 
   return (
@@ -70,7 +70,7 @@ export function MathEquationBlockEditor({
   };
 
   return (
-    <div className="space-y-3 rounded-xl border border-[#F3F0E8]/12 bg-[#101411]/75 p-4">
+    <div className="space-y-3 rounded-xl border border-border bg-background p-4">
       {editable && (
         <div className="space-y-2">
           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -80,14 +80,14 @@ export function MathEquationBlockEditor({
                   key={item.label}
                   type="button"
                   onClick={() => insertSnippet(item.snippet)}
-                  className="cursor-pointer rounded-md border border-[#F3F0E8]/12 bg-[#181F1A] px-2 py-0.5 font-mono text-[11px] text-[#E3E1D8] hover:border-[#8FAF94]/45 hover:text-[#8FAF94]"
+                  className="cursor-pointer rounded-md border border-border bg-card px-2 py-0.5 font-mono text-[11px] text-foreground/90 hover:border-primary/45 hover:text-primary"
                 >
                   {item.label}
                 </button>
               ))}
             </div>
 
-            <div className="flex items-center gap-1 rounded-lg border border-[#F3F0E8]/12 bg-[#181F1A] p-0.5 text-[11px]">
+            <div className="flex items-center gap-1 rounded-lg border border-border bg-card p-0.5 text-[11px]">
               {(["block", "inline"] as const).map((mode) => (
                 <button
                   key={mode}
@@ -95,8 +95,8 @@ export function MathEquationBlockEditor({
                   onClick={() => onChange({ ...payload, display_mode: mode })}
                   className={`cursor-pointer rounded-md px-2 py-0.5 capitalize transition-colors ${
                     payload.display_mode === mode
-                      ? "bg-[#8FAF94]/22 text-[#F3F0E8]"
-                      : "text-[#A6B0A8] hover:text-[#F3F0E8]"
+                      ? "bg-primary/22 text-foreground"
+                      : "text-muted-foreground hover:text-foreground"
                   }`}
                 >
                   {mode}
@@ -111,14 +111,14 @@ export function MathEquationBlockEditor({
             value={payload.latex}
             onChange={(e) => onChange({ ...payload, latex: e.target.value })}
             placeholder="e.g., \frac{-b \pm \sqrt{b^2 - 4ac}}{2a}"
-            className="w-full rounded-xl border border-[#F3F0E8]/14 bg-[#181F1A]/90 px-3 py-2 font-mono text-xs text-[#F3F0E8] placeholder:text-[#6E7A70] focus-visible:border-[#8FAF94] focus-visible:outline-none"
+            className="w-full rounded-xl border border-border bg-card/90 px-3 py-2 font-mono text-xs text-foreground placeholder:text-muted-foreground focus-visible:border-primary focus-visible:outline-none"
           />
         </div>
       )}
 
       {/* Live KaTeX Preview Surface */}
       <div
-        className={`rounded-xl border border-[#8FAF94]/22 bg-[#151B17] px-4 py-3 ${
+        className={`rounded-xl border border-primary/22 bg-muted/65 px-4 py-3 ${
           payload.display_mode === "block" ? "text-center" : "text-left"
         }`}
       >
@@ -135,11 +135,11 @@ export function MathEquationBlockEditor({
           value={payload.caption}
           onChange={(e) => onChange({ ...payload, caption: e.target.value })}
           placeholder="Optional equation caption or formula name..."
-          className="w-full rounded-lg border border-[#F3F0E8]/10 bg-[#181F1A]/80 px-2.5 py-1.5 text-xs text-[#E3E1D8] placeholder:text-[#6E7A70] focus-visible:border-[#8FAF94] focus-visible:outline-none"
+          className="w-full rounded-lg border border-border bg-card px-2.5 py-1.5 text-xs text-foreground/90 placeholder:text-muted-foreground focus-visible:border-primary focus-visible:outline-none"
         />
       ) : (
         payload.caption && (
-          <p className="text-center text-xs text-[#A6B0A8]">{payload.caption}</p>
+          <p className="text-center text-xs text-muted-foreground">{payload.caption}</p>
         )
       )}
     </div>

@@ -89,9 +89,9 @@ function densityWrapperClasses(mode: DensityMode): {
 function viewportWidthClass(vp: ViewportMode): string {
   switch (vp) {
     case "mobile":
-      return "mx-auto w-full max-w-[390px] rounded-3xl border border-[#F3F0E8]/22 bg-[#141A16]/95 p-4";
+      return "mx-auto w-full max-w-[390px] rounded-3xl border border-border bg-muted/75 p-4";
     case "tablet":
-      return "mx-auto w-full max-w-[768px] rounded-2xl border border-[#F3F0E8]/18 bg-[#141A16]/92 p-6";
+      return "mx-auto w-full max-w-[768px] rounded-2xl border border-border bg-muted/75 p-6";
     case "desktop":
     default:
       return "mx-auto w-full max-w-4xl";
@@ -201,17 +201,17 @@ export function LessonPreviewModal({
         role="dialog"
         aria-modal="true"
         aria-labelledby="lesson-preview-title"
-        className="fixed inset-0 z-[60] flex flex-col bg-[#101411]/95 backdrop-blur-md"
+        className="fixed inset-0 z-[60] flex flex-col bg-background backdrop-blur-md"
       >
       {/* Top Preview Chrome */}
-      <header className="flex flex-wrap items-center justify-between gap-3 border-b border-[#F3F0E8]/12 bg-[#181F1A]/94 px-4 py-3 sm:px-6">
+      <header className="flex flex-wrap items-center justify-between gap-3 border-b border-border bg-card/94 px-4 py-3 sm:px-6">
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="rounded-full border border-[#8FAF94]/35 bg-[#8FAF94]/14 px-2 py-0.5 text-[10px] font-semibold text-[#8FAF94]">
+            <span className="rounded-full border border-primary/35 bg-primary/14 px-2 py-0.5 text-[10px] font-semibold text-primary">
               {badgeLabel}
             </span>
             {audience === "learner" && (
-              <span className="inline-flex items-center gap-1 rounded-full border border-[#D6C29F]/35 bg-[#D6C29F]/12 px-2 py-0.5 text-[10px] font-medium text-[#D6C29F]">
+              <span className="inline-flex items-center gap-1 rounded-full border border-ochre/35 bg-ochre/12 px-2 py-0.5 text-[10px] font-medium text-ochre">
                 <EyeOff className="h-2.5 w-2.5" aria-hidden="true" />
                 Teacher-only notes stripped
               </span>
@@ -219,7 +219,7 @@ export function LessonPreviewModal({
           </div>
           <h2
             id="lesson-preview-title"
-            className="mt-0.5 truncate font-display text-base font-semibold text-[#F3F0E8]"
+            className="mt-0.5 truncate font-display text-base font-semibold text-foreground"
           >
             {snapshot.title}
           </h2>
@@ -230,18 +230,18 @@ export function LessonPreviewModal({
           <div
             role="group"
             aria-label="Preview audience"
-            className="flex items-center gap-0.5 rounded-xl border border-[#F3F0E8]/14 bg-[#101411]/85 p-0.5"
+            className="flex items-center gap-0.5 rounded-xl border border-border bg-background p-0.5"
           >
             <button
               type="button"
               onClick={() => setAudience("teacher")}
               className={`inline-flex cursor-pointer items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-medium transition-colors ${
                 audience === "teacher"
-                  ? "bg-[#D6C29F]/20 text-[#F3F0E8]"
-                  : "text-[#A6B0A8] hover:text-[#F3F0E8]"
+                  ? "bg-ochre/20 text-foreground"
+                  : "text-muted-foreground hover:text-foreground"
               }`}
             >
-              <Eye className="h-3.5 w-3.5 text-[#D6C29F]" aria-hidden="true" />
+              <Eye className="h-3.5 w-3.5 text-ochre" aria-hidden="true" />
               Teacher
             </button>
             <button
@@ -249,11 +249,11 @@ export function LessonPreviewModal({
               onClick={() => setAudience("learner")}
               className={`inline-flex cursor-pointer items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-medium transition-colors ${
                 audience === "learner"
-                  ? "bg-[#8FAF94]/22 text-[#F3F0E8]"
-                  : "text-[#A6B0A8] hover:text-[#F3F0E8]"
+                  ? "bg-primary/22 text-foreground"
+                  : "text-muted-foreground hover:text-foreground"
               }`}
             >
-              <GraduationCap className="h-3.5 w-3.5 text-[#8FAF94]" aria-hidden="true" />
+              <GraduationCap className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
               Learner
             </button>
           </div>
@@ -262,15 +262,15 @@ export function LessonPreviewModal({
           <div
             role="group"
             aria-label="Presentation mode"
-            className="flex items-center gap-0.5 rounded-xl border border-[#F3F0E8]/14 bg-[#101411]/85 p-0.5"
+            className="flex items-center gap-0.5 rounded-xl border border-border bg-background p-0.5"
           >
             <button
               type="button"
               onClick={() => setMode("document")}
               className={`inline-flex cursor-pointer items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-medium transition-colors ${
                 mode === "document"
-                  ? "bg-[#8FAF94]/22 text-[#F3F0E8]"
-                  : "text-[#A6B0A8] hover:text-[#F3F0E8]"
+                  ? "bg-primary/22 text-foreground"
+                  : "text-muted-foreground hover:text-foreground"
               }`}
             >
               <FileText className="h-3.5 w-3.5" aria-hidden="true" />
@@ -281,8 +281,8 @@ export function LessonPreviewModal({
               onClick={() => setMode("slides")}
               className={`inline-flex cursor-pointer items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-medium transition-colors ${
                 mode === "slides"
-                  ? "bg-[#8FAF94]/22 text-[#F3F0E8]"
-                  : "text-[#A6B0A8] hover:text-[#F3F0E8]"
+                  ? "bg-primary/22 text-foreground"
+                  : "text-muted-foreground hover:text-foreground"
               }`}
             >
               <Presentation className="h-3.5 w-3.5" aria-hidden="true" />
@@ -295,7 +295,7 @@ export function LessonPreviewModal({
             aria-label="Age-appropriate density preview"
             value={density}
             onChange={(e) => setDensity(e.target.value as DensityMode)}
-            className="min-h-8 rounded-xl border border-[#F3F0E8]/14 bg-[#101411]/85 px-2.5 py-1 text-xs text-[#E3E1D8] focus-visible:border-[#8FAF94] focus-visible:outline-none"
+            className="min-h-8 rounded-xl border border-border bg-background px-2.5 py-1 text-xs text-foreground/90 focus-visible:border-primary focus-visible:outline-none"
           >
             {DENSITY_MODE_OPTIONS.map((opt) => (
               <option key={opt.value} value={opt.value}>
@@ -308,7 +308,7 @@ export function LessonPreviewModal({
           <div
             role="group"
             aria-label="Viewport size"
-            className="hidden items-center gap-0.5 rounded-xl border border-[#F3F0E8]/14 bg-[#101411]/85 p-0.5 md:flex"
+            className="hidden items-center gap-0.5 rounded-xl border border-border bg-background p-0.5 md:flex"
           >
             {(
               [
@@ -325,8 +325,8 @@ export function LessonPreviewModal({
                 onClick={() => setViewport(id)}
                 className={`inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg transition-colors ${
                   viewport === id
-                    ? "bg-[#222B24] text-[#8FAF94]"
-                    : "text-[#A6B0A8] hover:text-[#F3F0E8]"
+                    ? "bg-secondary text-primary"
+                    : "text-muted-foreground hover:text-foreground"
                 }`}
               >
                 <Icon className="h-3.5 w-3.5" aria-hidden="true" />
@@ -338,7 +338,7 @@ export function LessonPreviewModal({
             type="button"
             aria-label="Close lesson preview"
             onClick={onClose}
-            className="inline-flex h-8 cursor-pointer items-center gap-1 rounded-xl border border-[#F3F0E8]/16 bg-[#222B24] px-3 text-xs font-medium text-[#F3F0E8] hover:border-[#8FAF94]/45"
+            className="inline-flex h-8 cursor-pointer items-center gap-1 rounded-xl border border-border bg-secondary px-3 text-xs font-medium text-foreground hover:border-primary/45"
           >
             <X className="h-3.5 w-3.5" aria-hidden="true" />
             Close
@@ -350,8 +350,8 @@ export function LessonPreviewModal({
       {mode === "document" ? (
         <div className="grid min-h-0 flex-1 lg:grid-cols-[240px_minmax(0,1fr)]">
           {/* Document Mode Jump Outline */}
-          <aside className="hidden overflow-y-auto border-r border-[#F3F0E8]/10 bg-[#141A16]/75 p-4 lg:block">
-            <p className="text-[10px] font-semibold uppercase tracking-wider text-[#7E8A80]">
+          <aside className="hidden overflow-y-auto border-r border-border bg-muted/75 p-4 lg:block">
+            <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
               Lesson Outline
             </p>
             <ul className="mt-2.5 space-y-1">
@@ -360,12 +360,12 @@ export function LessonPreviewModal({
                   <button
                     type="button"
                     onClick={() => scrollToSection(entry.section.id)}
-                    className={`flex w-full cursor-pointer items-center gap-1.5 rounded-lg px-2 py-1.5 text-left text-xs text-[#C7CFC8] transition-colors hover:bg-[#222B24] hover:text-[#F3F0E8] ${
-                      entry.isSub ? "pl-5 text-[11px] text-[#A6B0A8]" : "font-medium"
+                    className={`flex w-full cursor-pointer items-center gap-1.5 rounded-lg px-2 py-1.5 text-left text-xs text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground ${
+                      entry.isSub ? "pl-5 text-[11px] text-muted-foreground" : "font-medium"
                     }`}
                   >
                     {entry.isSub && (
-                      <CornerDownRight className="h-3 w-3 shrink-0 text-[#7E8A80]" aria-hidden="true" />
+                      <CornerDownRight className="h-3 w-3 shrink-0 text-muted-foreground" aria-hidden="true" />
                     )}
                     <span className="truncate">
                       {entry.numberLabel}. {entry.section.title}
@@ -381,15 +381,15 @@ export function LessonPreviewModal({
             <div className={viewportWidthClass(viewport)}>
               <article className={dCls.canvas}>
                 {/* Lesson Cover Card */}
-                <div className="rounded-2xl border border-[#F3F0E8]/12 bg-[#181F1A]/85 p-6">
-                  <div className="flex flex-wrap items-center gap-2 text-[11px] text-[#A6B0A8]">
+                <div className="rounded-2xl border border-border bg-card p-6">
+                  <div className="flex flex-wrap items-center gap-2 text-[11px] text-muted-foreground">
                     {snapshot.subject && (
-                      <span className="rounded-full border border-[#8FAF94]/35 bg-[#8FAF94]/12 px-2.5 py-0.5 font-medium text-[#8FAF94]">
+                      <span className="rounded-full border border-primary/35 bg-primary/12 px-2.5 py-0.5 font-medium text-primary">
                         {snapshot.subject}
                       </span>
                     )}
                     {snapshot.grade_band && (
-                      <span className="rounded-full border border-[#F3F0E8]/14 bg-[#101411]/75 px-2.5 py-0.5 text-[#E3E1D8]">
+                      <span className="rounded-full border border-border bg-background px-2.5 py-0.5 text-foreground/90">
                         {snapshot.grade_band}
                       </span>
                     )}
@@ -402,19 +402,19 @@ export function LessonPreviewModal({
                       )}
                   </div>
 
-                  <h1 className={`mt-2.5 font-display font-semibold text-[#F3F0E8] ${dCls.title}`}>
+                  <h1 className={`mt-2.5 font-display font-semibold text-foreground ${dCls.title}`}>
                     {snapshot.title}
                   </h1>
                   {snapshot.description && (
-                    <p className="mt-2 text-[#C7CFC8]">{snapshot.description}</p>
+                    <p className="mt-2 text-muted-foreground">{snapshot.description}</p>
                   )}
 
                   {snapshot.instructional_meta.learning_objectives.length > 0 && (
-                    <div className="mt-4 rounded-xl border border-[#F3F0E8]/10 bg-[#101411]/60 p-4">
-                      <p className="text-[11px] font-semibold uppercase tracking-wider text-[#8FAF94]">
+                    <div className="mt-4 rounded-xl border border-border bg-background p-4">
+                      <p className="text-[11px] font-semibold uppercase tracking-wider text-primary">
                         Learning Objectives
                       </p>
-                      <ul className="mt-2 list-disc space-y-1 pl-5 text-[#E3E1D8]">
+                      <ul className="mt-2 list-disc space-y-1 pl-5 text-foreground/90">
                         {snapshot.instructional_meta.learning_objectives.map((obj, i) => (
                           <li key={i}>{obj}</li>
                         ))}
@@ -423,11 +423,11 @@ export function LessonPreviewModal({
                   )}
 
                   {audience === "teacher" && snapshot.instructional_meta.teacher_prep_notes.trim() && (
-                    <div className="mt-3 rounded-xl border border-[#D6C29F]/30 bg-[#D6C29F]/10 p-4">
-                      <p className="text-[11px] font-semibold uppercase tracking-wider text-[#D6C29F]">
+                    <div className="mt-3 rounded-xl border border-ochre/30 bg-ochre/10 p-4">
+                      <p className="text-[11px] font-semibold uppercase tracking-wider text-ochre">
                         Teacher Preparation Notes (Hidden from Learners)
                       </p>
-                      <p className="mt-1.5 whitespace-pre-wrap text-xs text-[#F3F0E8]">
+                      <p className="mt-1.5 whitespace-pre-wrap text-xs text-foreground">
                         {snapshot.instructional_meta.teacher_prep_notes}
                       </p>
                     </div>
@@ -441,26 +441,26 @@ export function LessonPreviewModal({
                     <section
                       key={entry.section.id}
                       id={`preview-sec-${entry.section.id}`}
-                      className={`rounded-2xl border border-[#F3F0E8]/12 bg-[#181F1A]/80 p-5 sm:p-6 ${
+                      className={`rounded-2xl border border-border bg-card p-5 sm:p-6 ${
                         entry.isSub ? "ml-3 sm:ml-6" : ""
                       }`}
                     >
-                      <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-[#F3F0E8]/10 pb-3">
+                      <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3">
                         <div className="flex flex-wrap items-center gap-2">
-                          <span className="rounded-md bg-[#222B24] px-2 py-0.5 font-mono text-xs text-[#8FAF94]">
+                          <span className="rounded-md bg-secondary px-2 py-0.5 font-mono text-xs text-primary">
                             {entry.numberLabel}
                           </span>
                           <h2
-                            className={`font-display font-semibold text-[#F3F0E8] ${
+                            className={`font-display font-semibold text-foreground ${
                               entry.isSub ? dCls.subHeading : dCls.sectionHeading
                             }`}
                           >
                             {entry.section.title}
                           </h2>
                         </div>
-                        <div className="flex items-center gap-2 text-[11px] text-[#A6B0A8]">
+                        <div className="flex items-center gap-2 text-[11px] text-muted-foreground">
                           {entry.section.stage_tag && (
-                            <span className="rounded-full border border-[#D6C29F]/30 bg-[#D6C29F]/10 px-2.5 py-0.5 text-[#D6C29F]">
+                            <span className="rounded-full border border-ochre/30 bg-ochre/10 px-2.5 py-0.5 text-ochre">
                               {stageTagLabel(entry.section.stage_tag)}
                             </span>
                           )}
@@ -472,7 +472,7 @@ export function LessonPreviewModal({
                       </div>
 
                       {blocks.length === 0 ? (
-                        <p className="text-xs italic text-[#7E8A80]">
+                        <p className="text-xs italic text-muted-foreground">
                           {audience === "learner"
                             ? "No learner-facing content in this section."
                             : "No blocks in this section yet."}
@@ -501,9 +501,9 @@ export function LessonPreviewModal({
         /* Slide Deck Mode */
         <div className="flex min-h-0 flex-1 flex-col">
           {/* Progress Bar */}
-          <div className="h-1 w-full bg-[#181F1A]">
+          <div className="h-1 w-full bg-card">
             <div
-              className="h-full bg-[#8FAF94] transition-all duration-200"
+              className="h-full bg-primary transition-all duration-200"
               style={{
                 width:
                   orderedSlides.length > 0
@@ -516,17 +516,17 @@ export function LessonPreviewModal({
           <main className="min-h-0 flex-1 overflow-y-auto p-5 sm:p-8">
             <div className={viewportWidthClass(viewport)}>
               {!currentSlide ? (
-                <div className="rounded-2xl border border-[#F3F0E8]/12 bg-[#181F1A]/80 p-10 text-center text-sm text-[#A6B0A8]">
+                <div className="rounded-2xl border border-border bg-card p-10 text-center text-sm text-muted-foreground">
                   This lesson has no sections to present.
                 </div>
               ) : (
                 <div className="space-y-4">
                   {/* Slide Card */}
-                  <section className="min-h-[48vh] rounded-2xl border border-[#F3F0E8]/14 bg-[#181F1A]/88 p-6 sm:p-8">
-                    <div className="mb-5 flex flex-wrap items-center justify-between gap-2 border-b border-[#F3F0E8]/10 pb-3.5">
+                  <section className="min-h-[48vh] rounded-2xl border border-border bg-card p-6 sm:p-8">
+                    <div className="mb-5 flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3.5">
                       <div>
-                        <div className="flex flex-wrap items-center gap-2 text-[11px] text-[#A6B0A8]">
-                          <span className="font-mono text-[#8FAF94]">
+                        <div className="flex flex-wrap items-center gap-2 text-[11px] text-muted-foreground">
+                          <span className="font-mono text-primary">
                             Slide {slideIdx + 1} / {orderedSlides.length}
                           </span>
                           {currentSlide.parentTitle && (
@@ -536,13 +536,13 @@ export function LessonPreviewModal({
                             </>
                           )}
                           {currentSlide.section.stage_tag && (
-                            <span className="rounded-full border border-[#D6C29F]/30 bg-[#D6C29F]/10 px-2 py-0.5 text-[#D6C29F]">
+                            <span className="rounded-full border border-ochre/30 bg-ochre/10 px-2 py-0.5 text-ochre">
                               {stageTagLabel(currentSlide.section.stage_tag)}
                             </span>
                           )}
                         </div>
                         <h3
-                          className={`mt-1 font-display font-semibold text-[#F3F0E8] ${dCls.sectionHeading}`}
+                          className={`mt-1 font-display font-semibold text-foreground ${dCls.sectionHeading}`}
                         >
                           {currentSlide.numberLabel}. {currentSlide.section.title}
                         </h3>
@@ -550,8 +550,8 @@ export function LessonPreviewModal({
 
                       {typeof currentSlide.section.estimated_minutes === "number" &&
                         currentSlide.section.estimated_minutes > 0 && (
-                          <span className="inline-flex items-center gap-1 rounded-full border border-[#F3F0E8]/12 bg-[#101411]/70 px-2.5 py-1 text-xs text-[#A6B0A8]">
-                            <Clock className="h-3.5 w-3.5 text-[#8FAF94]" aria-hidden="true" />
+                          <span className="inline-flex items-center gap-1 rounded-full border border-border bg-background px-2.5 py-1 text-xs text-muted-foreground">
+                            <Clock className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
                             {currentSlide.section.estimated_minutes} min
                           </span>
                         )}
@@ -567,7 +567,7 @@ export function LessonPreviewModal({
                       return (
                         <div className={dCls.canvas}>
                           {stageBlocks.length === 0 ? (
-                            <p className="py-10 text-center text-xs italic text-[#7E8A80]">
+                            <p className="py-10 text-center text-xs italic text-muted-foreground">
                               No learner-facing content blocks on this slide.
                             </p>
                           ) : (
@@ -599,14 +599,14 @@ export function LessonPreviewModal({
                         return null;
                       }
                       return (
-                        <section className="rounded-2xl border border-[#D6C29F]/30 bg-[#181F1A]/90">
+                        <section className="rounded-2xl border border-ochre/30 bg-card/90">
                           <button
                             type="button"
                             onClick={() => setSpeakerNotesOpen((o) => !o)}
-                            className="flex w-full cursor-pointer items-center justify-between px-5 py-3 text-left text-xs font-semibold text-[#D6C29F]"
+                            className="flex w-full cursor-pointer items-center justify-between px-5 py-3 text-left text-xs font-semibold text-ochre"
                           >
                             <span>
-                              Teacher Speaker Notes ({slideTeacherNotes.length + (hasPrepOnFirstSlide ? 1 : 0)}) — Hidden from Learners
+                              Teacher Speaker Notes ({slideTeacherNotes.length + (hasPrepOnFirstSlide ? 1 : 0)}) · Hidden from Learners
                             </span>
                             {speakerNotesOpen ? (
                               <ChevronUp className="h-4 w-4" aria-hidden="true" />
@@ -615,10 +615,10 @@ export function LessonPreviewModal({
                             )}
                           </button>
                           {speakerNotesOpen && (
-                            <div className="space-y-3 border-t border-[#D6C29F]/15 px-5 py-4">
+                            <div className="space-y-3 border-t border-ochre/15 px-5 py-4">
                               {hasPrepOnFirstSlide && (
-                                <div className="rounded-xl border border-[#D6C29F]/25 bg-[#D6C29F]/10 p-3 text-xs text-[#F3F0E8]">
-                                  <p className="text-[10px] font-semibold uppercase tracking-wider text-[#D6C29F]">
+                                <div className="rounded-xl border border-ochre/25 bg-ochre/10 p-3 text-xs text-foreground">
+                                  <p className="text-[10px] font-semibold uppercase tracking-wider text-ochre">
                                     Lesson Preparation Notes
                                   </p>
                                   <p className="mt-1 whitespace-pre-wrap">
@@ -646,12 +646,12 @@ export function LessonPreviewModal({
           </main>
 
           {/* Slide Navigation Footer */}
-          <footer className="flex items-center justify-between gap-3 border-t border-[#F3F0E8]/12 bg-[#181F1A]/94 px-4 py-3 sm:px-6">
+          <footer className="flex items-center justify-between gap-3 border-t border-border bg-card/94 px-4 py-3 sm:px-6">
             <button
               type="button"
               disabled={slideIdx <= 0}
               onClick={() => setSlideIdx((i) => Math.max(0, i - 1))}
-              className="inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-xl border border-[#F3F0E8]/16 bg-[#222B24] px-3.5 py-1.5 text-xs font-medium text-[#F3F0E8] hover:border-[#8FAF94]/45 disabled:cursor-not-allowed disabled:opacity-40"
+              className="inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-xl border border-border bg-secondary px-3.5 py-1.5 text-xs font-medium text-foreground hover:border-primary/45 disabled:cursor-not-allowed disabled:opacity-40"
             >
               <ChevronLeft className="h-4 w-4" aria-hidden="true" />
               Previous
@@ -666,8 +666,8 @@ export function LessonPreviewModal({
                   onClick={() => setSlideIdx(idx)}
                   className={`h-2 cursor-pointer rounded-full transition-all ${
                     idx === slideIdx
-                      ? "w-6 bg-[#8FAF94]"
-                      : "w-2 bg-[#F3F0E8]/22 hover:bg-[#F3F0E8]/45"
+                      ? "w-6 bg-primary"
+                      : "w-2 bg-foreground/22 hover:bg-foreground/45"
                   }`}
                 />
               ))}
@@ -677,7 +677,7 @@ export function LessonPreviewModal({
               type="button"
               disabled={slideIdx >= orderedSlides.length - 1}
               onClick={() => setSlideIdx((i) => Math.min(orderedSlides.length - 1, i + 1))}
-              className="inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-xl bg-[#8FAF94] px-3.5 py-1.5 text-xs font-semibold text-[#101411] hover:bg-[#A3C2A8] disabled:cursor-not-allowed disabled:opacity-40"
+              className="inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-xl bg-primary px-3.5 py-1.5 text-xs font-semibold text-primary-foreground hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-40"
             >
               Next
               <ChevronRight className="h-4 w-4" aria-hidden="true" />

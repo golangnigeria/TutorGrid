@@ -114,10 +114,10 @@ export function FloatingContextBar({
   const isUnderline = derived.textDecoration === "underline";
 
   return (
-    <div className="pointer-events-auto absolute left-1/2 top-3 z-25 flex max-w-[92%] -translate-x-1/2 items-center gap-1 rounded-2xl border border-white/14 bg-[#181F1A]/94 px-2 py-1.5 shadow-xl backdrop-blur-md">
+    <div className="pointer-events-auto absolute left-1/2 top-3 z-25 flex max-w-[92%] -translate-x-1/2 items-center gap-1 rounded-2xl border border-border bg-card/94 px-2 py-1.5 shadow-xl backdrop-blur-md">
       {/* Typography Controls: Font, Size, B / I / U, Align */}
       {derived.supportsTypography && (
-        <div className="flex items-center gap-1 border-r border-white/10 pr-1.5">
+        <div className="flex items-center gap-1 border-r border-border pr-1.5">
           {primary.type !== "math_equation" && (
             <select
               aria-label="Font family"
@@ -126,7 +126,7 @@ export function FloatingContextBar({
               onChange={(e) =>
                 applyPatch({ fontFamily: e.target.value as TextFontFamily })
               }
-              className="h-7 rounded-lg border border-white/10 bg-[#101411]/80 px-1.5 text-[11px] text-[#F3F0E8] outline-none focus:border-[#8FAF94]"
+              className="h-7 rounded-lg border border-border bg-background px-1.5 text-[11px] text-foreground outline-none focus:border-primary"
             >
               <option value="Inter">Inter</option>
               <option value="Fredoka">Fredoka</option>
@@ -135,7 +135,7 @@ export function FloatingContextBar({
           )}
 
           {derived.supportsFontSize && (
-            <div className="flex items-center rounded-lg border border-white/10 bg-[#101411]/80">
+            <div className="flex items-center rounded-lg border border-border bg-background">
               <button
                 type="button"
                 title="Decrease font size"
@@ -143,11 +143,11 @@ export function FloatingContextBar({
                 onClick={() =>
                   applyPatch({ fontSize: Math.max(12, derived.fontSize - 2) })
                 }
-                className="flex h-7 w-6 items-center justify-center text-[#A6B0A8] hover:text-[#F3F0E8] disabled:opacity-35"
+                className="flex h-7 w-6 items-center justify-center text-muted-foreground hover:text-foreground disabled:opacity-35"
               >
                 <Minus className="h-3 w-3" />
               </button>
-              <span className="min-w-[26px] text-center text-[11px] tabular-nums text-[#F3F0E8]">
+              <span className="min-w-[26px] text-center text-[11px] tabular-nums text-foreground">
                 {derived.fontSize}
               </span>
               <button
@@ -157,7 +157,7 @@ export function FloatingContextBar({
                 onClick={() =>
                   applyPatch({ fontSize: Math.min(72, derived.fontSize + 2) })
                 }
-                className="flex h-7 w-6 items-center justify-center text-[#A6B0A8] hover:text-[#F3F0E8] disabled:opacity-35"
+                className="flex h-7 w-6 items-center justify-center text-muted-foreground hover:text-foreground disabled:opacity-35"
               >
                 <Plus className="h-3 w-3" />
               </button>
@@ -173,8 +173,8 @@ export function FloatingContextBar({
             }
             className={`flex h-7 w-7 items-center justify-center rounded-lg border text-xs transition-colors ${
               isBold
-                ? "border-[#8FAF94]/50 bg-[#8FAF94]/22 text-[#F3F0E8]"
-                : "border-transparent text-[#A6B0A8] hover:bg-white/5 hover:text-[#F3F0E8]"
+                ? "border-primary/50 bg-primary/22 text-foreground"
+                : "border-transparent text-muted-foreground hover:bg-muted/60 hover:text-foreground"
             }`}
           >
             <Bold className="h-3.5 w-3.5" />
@@ -189,8 +189,8 @@ export function FloatingContextBar({
             }
             className={`flex h-7 w-7 items-center justify-center rounded-lg border text-xs transition-colors ${
               isItalic
-                ? "border-[#8FAF94]/50 bg-[#8FAF94]/22 text-[#F3F0E8]"
-                : "border-transparent text-[#A6B0A8] hover:bg-white/5 hover:text-[#F3F0E8]"
+                ? "border-primary/50 bg-primary/22 text-foreground"
+                : "border-transparent text-muted-foreground hover:bg-muted/60 hover:text-foreground"
             }`}
           >
             <Italic className="h-3.5 w-3.5" />
@@ -209,8 +209,8 @@ export function FloatingContextBar({
                 }
                 className={`flex h-7 w-7 items-center justify-center rounded-lg border text-xs transition-colors ${
                   isUnderline
-                    ? "border-[#8FAF94]/50 bg-[#8FAF94]/22 text-[#F3F0E8]"
-                    : "border-transparent text-[#A6B0A8] hover:bg-white/5 hover:text-[#F3F0E8]"
+                    ? "border-primary/50 bg-primary/22 text-foreground"
+                    : "border-transparent text-muted-foreground hover:bg-muted/60 hover:text-foreground"
                 }`}
               >
                 <Underline className="h-3.5 w-3.5" />
@@ -226,7 +226,7 @@ export function FloatingContextBar({
                     order[(order.indexOf(derived.textAlign) + 1) % order.length];
                   applyPatch({ textAlign: next });
                 }}
-                className="flex h-7 w-7 items-center justify-center rounded-lg text-[#A6B0A8] hover:bg-white/5 hover:text-[#F3F0E8]"
+                className="flex h-7 w-7 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted/60 hover:text-foreground"
               >
                 {derived.textAlign === "center" ? (
                   <AlignCenter className="h-3.5 w-3.5" />
@@ -242,7 +242,7 @@ export function FloatingContextBar({
       )}
 
       {/* Color Swatch Popovers (Stroke/Ink, Fill/Bg, and Text Color for shapes/diagrams) */}
-      <div className="relative flex items-center gap-1 border-r border-white/10 pr-1.5">
+      <div className="relative flex items-center gap-1 border-r border-border pr-1.5">
         <button
           type="button"
           title={isTextPrimary ? "Ink / Text color" : "Stroke / Accent color"}
@@ -250,7 +250,7 @@ export function FloatingContextBar({
           onClick={() =>
             setOpenPopover((v) => (v === "stroke" ? null : "stroke"))
           }
-          className="flex h-7 items-center gap-1.5 rounded-lg border border-white/10 bg-[#101411]/75 px-2 text-[11px] text-[#F3F0E8] hover:border-[#8FAF94]/45"
+          className="flex h-7 items-center gap-1.5 rounded-lg border border-border bg-background px-2 text-[11px] text-foreground hover:border-primary/45"
         >
           <span
             style={{ backgroundColor: derived.strokeColor }}
@@ -269,7 +269,7 @@ export function FloatingContextBar({
             onClick={() =>
               setOpenPopover((v) => (v === "fill" ? null : "fill"))
             }
-            className="flex h-7 items-center gap-1.5 rounded-lg border border-white/10 bg-[#101411]/75 px-2 text-[11px] text-[#F3F0E8] hover:border-[#8FAF94]/45"
+            className="flex h-7 items-center gap-1.5 rounded-lg border border-border bg-background px-2 text-[11px] text-foreground hover:border-primary/45"
           >
             <span
               style={{
@@ -292,7 +292,7 @@ export function FloatingContextBar({
             onClick={() =>
               setOpenPopover((v) => (v === "text" ? null : "text"))
             }
-            className="flex h-7 items-center gap-1 rounded-lg border border-white/10 bg-[#101411]/75 px-2 text-[11px] text-[#F3F0E8] hover:border-[#8FAF94]/45"
+            className="flex h-7 items-center gap-1 rounded-lg border border-border bg-background px-2 text-[11px] text-foreground hover:border-primary/45"
           >
             <span
               style={{ color: derived.textColor }}
@@ -304,7 +304,7 @@ export function FloatingContextBar({
         )}
 
         {openPopover && (
-          <div className="absolute left-0 top-10 z-40 flex items-center gap-1.5 rounded-xl border border-white/15 bg-[#181F1A]/98 p-2 shadow-xl backdrop-blur-md">
+          <div className="absolute left-0 top-10 z-40 flex items-center gap-1.5 rounded-xl border border-border bg-card/98 p-2 shadow-xl backdrop-blur-md">
             {openPopover === "fill" && (
               <button
                 type="button"
@@ -314,8 +314,8 @@ export function FloatingContextBar({
                 }}
                 className={`h-6 rounded-md border px-2 text-[10px] font-medium ${
                   derived.fillColor === "transparent"
-                    ? "border-[#8FAF94] bg-[#8FAF94]/20 text-[#F3F0E8]"
-                    : "border-white/15 bg-[#101411] text-[#A6B0A8]"
+                    ? "border-primary bg-primary/20 text-foreground"
+                    : "border-border bg-background text-muted-foreground"
                 }`}
               >
                 None
@@ -347,7 +347,7 @@ export function FloatingContextBar({
                   style={{ backgroundColor: sw.hex }}
                   className={`h-5 w-5 rounded-full border transition-transform ${
                     active
-                      ? "scale-115 border-[#D6C29F] ring-2 ring-[#8FAF94]/60"
+                      ? "scale-115 border-ochre ring-2 ring-primary"
                       : "border-white/25 hover:scale-105"
                   }`}
                 />
@@ -361,7 +361,7 @@ export function FloatingContextBar({
       {(derived.supportsStrokeWidth ||
         derived.supportsDash ||
         derived.supportsConnector) && (
-        <div className="flex items-center gap-1 border-r border-white/10 pr-1.5">
+        <div className="flex items-center gap-1 border-r border-border pr-1.5">
           {derived.supportsStrokeWidth && (
             <select
               aria-label="Stroke width"
@@ -370,7 +370,7 @@ export function FloatingContextBar({
               onChange={(e) =>
                 applyPatch({ strokeWidth: Number(e.target.value) })
               }
-              className="h-7 rounded-lg border border-white/10 bg-[#101411]/80 px-1.5 text-[11px] tabular-nums text-[#F3F0E8] outline-none"
+              className="h-7 rounded-lg border border-border bg-background px-1.5 text-[11px] tabular-nums text-foreground outline-none"
             >
               {[1, 2, 3, 4, 6, 8, 12].map((w) => (
                 <option key={w} value={w}>
@@ -388,7 +388,7 @@ export function FloatingContextBar({
               onChange={(e) =>
                 applyPatch({ strokeDash: e.target.value as StrokeDashPreset })
               }
-              className="h-7 rounded-lg border border-white/10 bg-[#101411]/80 px-1.5 text-[11px] text-[#F3F0E8] outline-none"
+              className="h-7 rounded-lg border border-border bg-background px-1.5 text-[11px] text-foreground outline-none"
             >
               <option value="solid">Solid</option>
               <option value="dashed">Dashed</option>
@@ -404,7 +404,7 @@ export function FloatingContextBar({
               onChange={(e) =>
                 applyPatch({ lineRouting: e.target.value as LineRouting })
               }
-              className="h-7 rounded-lg border border-white/10 bg-[#101411]/80 px-1.5 text-[11px] text-[#F3F0E8] outline-none"
+              className="h-7 rounded-lg border border-border bg-background px-1.5 text-[11px] text-foreground outline-none"
             >
               <option value="straight">Straight</option>
               <option value="curved">Curved</option>
@@ -427,8 +427,8 @@ export function FloatingContextBar({
           }
           className={`h-7 rounded-lg border px-2 text-[11px] font-medium transition-colors ${
             derived.styleMode === "sketch"
-              ? "border-[#D6C29F]/50 bg-[#D6C29F]/20 text-[#D6C29F]"
-              : "border-white/10 bg-[#101411]/75 text-[#A6B0A8] hover:text-[#F3F0E8]"
+              ? "border-ochre/50 bg-ochre/20 text-ochre"
+              : "border-border bg-background text-muted-foreground hover:text-foreground"
           }`}
         >
           {derived.styleMode === "sketch" ? "Sketch" : "Clean"}
@@ -449,10 +449,10 @@ export function FloatingContextBar({
               patch: { locked: !anyLocked },
             })
           }
-          className="flex h-7 w-7 items-center justify-center rounded-lg text-[#A6B0A8] hover:bg-white/5 hover:text-[#F3F0E8]"
+          className="flex h-7 w-7 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted/60 hover:text-foreground"
         >
           {anyLocked ? (
-            <Unlock className="h-3.5 w-3.5 text-[#D6C29F]" />
+            <Unlock className="h-3.5 w-3.5 text-ochre" />
           ) : (
             <Lock className="h-3.5 w-3.5" />
           )}
@@ -463,7 +463,7 @@ export function FloatingContextBar({
           title="Duplicate (Ctrl+D)"
           disabled={readOnly}
           onClick={onDuplicateSelected}
-          className="flex h-7 w-7 items-center justify-center rounded-lg text-[#A6B0A8] hover:bg-white/5 hover:text-[#F3F0E8]"
+          className="flex h-7 w-7 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted/60 hover:text-foreground"
         >
           <Copy className="h-3.5 w-3.5" />
         </button>
@@ -473,7 +473,7 @@ export function FloatingContextBar({
           title="Delete selected"
           disabled={readOnly || anyLocked}
           onClick={onDeleteSelected}
-          className="flex h-7 w-7 items-center justify-center rounded-lg text-[#D47A6A] hover:bg-[#D47A6A]/15 disabled:opacity-35"
+          className="flex h-7 w-7 items-center justify-center rounded-lg text-destructive hover:bg-destructive/15 disabled:opacity-35"
         >
           <Trash2 className="h-3.5 w-3.5" />
         </button>
@@ -484,8 +484,8 @@ export function FloatingContextBar({
           onClick={onToggleInspector}
           className={`ml-0.5 inline-flex h-7 items-center gap-1 rounded-lg border px-2 text-[11px] font-medium transition-colors ${
             showInspector
-              ? "border-[#8FAF94]/50 bg-[#8FAF94]/20 text-[#F3F0E8]"
-              : "border-white/12 bg-[#101411]/75 text-[#A6B0A8] hover:text-[#F3F0E8]"
+              ? "border-primary/50 bg-primary/20 text-foreground"
+              : "border-border bg-background text-muted-foreground hover:text-foreground"
           }`}
         >
           <SlidersHorizontal className="h-3 w-3" />

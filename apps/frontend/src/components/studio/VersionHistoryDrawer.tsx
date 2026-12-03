@@ -124,24 +124,24 @@ export function VersionHistoryDrawer({
         role="dialog"
         aria-modal="true"
         aria-labelledby="version-history-title"
-        className="fixed inset-0 z-50 flex justify-end bg-[#101411]/75 backdrop-blur-xs"
+        className="fixed inset-0 z-50 flex justify-end bg-background backdrop-blur-xs"
       onClick={(e) => {
         if (e.target === e.currentTarget && !restoring) onClose();
       }}
     >
-      <div className="flex h-full w-full max-w-4xl flex-col border-l border-[#F3F0E8]/14 bg-[#181F1A]">
+      <div className="flex h-full w-full max-w-4xl flex-col border-l border-border bg-card">
         {/* Header */}
-        <div className="flex items-center justify-between gap-3 border-b border-[#F3F0E8]/10 px-5 py-4">
+        <div className="flex items-center justify-between gap-3 border-b border-border px-5 py-4">
           <div className="flex items-center gap-2.5">
-            <History className="h-4 w-4 text-[#8FAF94]" aria-hidden="true" />
+            <History className="h-4 w-4 text-primary" aria-hidden="true" />
             <div>
               <h2
                 id="version-history-title"
-                className="font-display text-lg font-semibold text-[#F3F0E8]"
+                className="font-display text-lg font-semibold text-foreground"
               >
                 Published Version History
               </h2>
-              <p className="text-[11px] text-[#A6B0A8]">
+              <p className="text-[11px] text-muted-foreground">
                 Every published version is immutable. Restoring copies a snapshot into your editable
                 draft.
               </p>
@@ -152,7 +152,7 @@ export function VersionHistoryDrawer({
             disabled={restoring}
             aria-label="Close version history"
             onClick={onClose}
-            className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-[#F3F0E8]/14 text-[#A6B0A8] hover:bg-[#222B24] hover:text-[#F3F0E8]"
+            className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-border text-muted-foreground hover:bg-secondary hover:text-foreground"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
@@ -160,10 +160,10 @@ export function VersionHistoryDrawer({
 
         {/* Body Split: Left Version Timeline + Right Immutable Snapshot Viewer */}
         <div className="grid min-h-0 flex-1 lg:grid-cols-[260px_minmax(0,1fr)]">
-          <aside className="overflow-y-auto border-b border-[#F3F0E8]/10 p-3.5 lg:border-r lg:border-b-0">
-            {loadingList && <p className="text-xs text-[#A6B0A8]">Loading versions...</p>}
+          <aside className="overflow-y-auto border-b border-border p-3.5 lg:border-r lg:border-b-0">
+            {loadingList && <p className="text-xs text-muted-foreground">Loading versions...</p>}
             {!loadingList && versions.length === 0 && (
-              <p className="text-xs text-[#A6B0A8]">No published versions yet.</p>
+              <p className="text-xs text-muted-foreground">No published versions yet.</p>
             )}
             <ul className="space-y-2">
               {versions.map((v) => {
@@ -175,20 +175,20 @@ export function VersionHistoryDrawer({
                       onClick={() => void loadDetail(v.version_number)}
                       className={`w-full cursor-pointer rounded-xl border p-3 text-left transition-colors ${
                         active
-                          ? "border-[#8FAF94]/50 bg-[#8FAF94]/14"
-                          : "border-[#F3F0E8]/10 bg-[#101411]/60 hover:border-[#F3F0E8]/22"
+                          ? "border-primary/50 bg-primary/14"
+                          : "border-border bg-background hover:border-foreground/25"
                       }`}
                     >
                       <div className="flex items-center justify-between gap-2">
-                        <span className="inline-flex items-center gap-1 font-display text-sm font-semibold text-[#F3F0E8]">
-                          <Lock className="h-3 w-3 text-[#8FAF94]" aria-hidden="true" />v
+                        <span className="inline-flex items-center gap-1 font-display text-sm font-semibold text-foreground">
+                          <Lock className="h-3 w-3 text-primary" aria-hidden="true" />v
                           {v.version_number}
                         </span>
-                        <span className="text-[10px] text-[#A6B0A8]">
+                        <span className="text-[10px] text-muted-foreground">
                           {formatDateTime(v.created_at)}
                         </span>
                       </div>
-                      <p className="mt-1 line-clamp-2 text-[11px] text-[#C7CFC8]">
+                      <p className="mt-1 line-clamp-2 text-[11px] text-muted-foreground">
                         {v.change_summary || "No release notes provided."}
                       </p>
                     </button>
@@ -199,25 +199,25 @@ export function VersionHistoryDrawer({
           </aside>
 
           <section className="flex min-h-0 flex-col overflow-y-auto p-5">
-            {loadingDetail && <p className="text-xs text-[#A6B0A8]">Loading snapshot...</p>}
+            {loadingDetail && <p className="text-xs text-muted-foreground">Loading snapshot...</p>}
             {!loadingDetail && detail && (
               <div className="space-y-4">
-                <div className="flex flex-col gap-3 rounded-xl border border-[#F3F0E8]/12 bg-[#101411]/70 p-4 sm:flex-row sm:items-center sm:justify-between">
+                <div className="flex flex-col gap-3 rounded-xl border border-border bg-background p-4 sm:flex-row sm:items-center sm:justify-between">
                   <div>
                     <div className="flex items-center gap-2">
-                      <span className="rounded-full border border-[#8FAF94]/35 bg-[#8FAF94]/14 px-2 py-0.5 text-[11px] font-semibold text-[#8FAF94]">
+                      <span className="rounded-full border border-primary/35 bg-primary/14 px-2 py-0.5 text-[11px] font-semibold text-primary">
                         Immutable v{detail.version.version_number}
                       </span>
-                      <span className="inline-flex items-center gap-1 text-[11px] text-[#A6B0A8]">
+                      <span className="inline-flex items-center gap-1 text-[11px] text-muted-foreground">
                         <Clock className="h-3 w-3" aria-hidden="true" />
                         {formatDateTime(detail.version.created_at)}
                       </span>
                     </div>
-                    <h3 className="mt-1.5 font-display text-lg font-semibold text-[#F3F0E8]">
+                    <h3 className="mt-1.5 font-display text-lg font-semibold text-foreground">
                       {detail.snapshot.title}
                     </h3>
                     {detail.version.change_summary && (
-                      <p className="mt-0.5 text-xs text-[#C7CFC8]">
+                      <p className="mt-0.5 text-xs text-muted-foreground">
                         {detail.version.change_summary}
                       </p>
                     )}
@@ -228,7 +228,7 @@ export function VersionHistoryDrawer({
                       <button
                         type="button"
                         onClick={() => onPreviewSnapshot(detail)}
-                        className="inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-xl border border-[#8FAF94]/40 bg-[#8FAF94]/14 px-3 py-1.5 text-xs font-semibold text-[#8FAF94] hover:bg-[#8FAF94]/24"
+                        className="inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-xl border border-primary/40 bg-primary/14 px-3 py-1.5 text-xs font-semibold text-primary hover:bg-primary/24"
                       >
                         <Eye className="h-3.5 w-3.5" aria-hidden="true" />
                         Open in Preview
@@ -239,7 +239,7 @@ export function VersionHistoryDrawer({
                       <button
                         type="button"
                         onClick={() => setConfirmRestoreNum(detail.version.version_number)}
-                        className="inline-flex min-h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-xl border border-[#D6C29F]/40 bg-[#D6C29F]/12 px-3.5 py-1.5 text-xs font-semibold text-[#D6C29F] hover:bg-[#D6C29F]/22"
+                        className="inline-flex min-h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-xl border border-ochre/40 bg-ochre/12 px-3.5 py-1.5 text-xs font-semibold text-ochre hover:bg-ochre/22"
                       >
                         <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
                         Restore into Draft
@@ -252,9 +252,9 @@ export function VersionHistoryDrawer({
                 {confirmRestoreNum === detail.version.version_number && (
                   <div
                     role="alertdialog"
-                    className="flex flex-col gap-3 rounded-xl border border-[#D6C29F]/45 bg-[#D6C29F]/10 p-4 sm:flex-row sm:items-center sm:justify-between"
+                    className="flex flex-col gap-3 rounded-xl border border-ochre/45 bg-ochre/10 p-4 sm:flex-row sm:items-center sm:justify-between"
                   >
-                    <p className="text-xs text-[#F3F0E8]">
+                    <p className="text-xs text-foreground">
                       Replace your current editable draft with immutable snapshot{" "}
                       <strong>v{detail.version.version_number}</strong>? All published versions
                       remain untouched.
@@ -264,7 +264,7 @@ export function VersionHistoryDrawer({
                         type="button"
                         disabled={restoring}
                         onClick={() => setConfirmRestoreNum(null)}
-                        className="min-h-8 cursor-pointer rounded-lg border border-[#F3F0E8]/16 px-3 py-1 text-xs text-[#A6B0A8] hover:text-[#F3F0E8]"
+                        className="min-h-8 cursor-pointer rounded-lg border border-border px-3 py-1 text-xs text-muted-foreground hover:text-foreground"
                       >
                         Cancel
                       </button>
@@ -272,7 +272,7 @@ export function VersionHistoryDrawer({
                         type="button"
                         disabled={restoring}
                         onClick={() => void handleConfirmRestore()}
-                        className="min-h-8 cursor-pointer rounded-lg bg-[#D6C29F] px-3 py-1 text-xs font-semibold text-[#101411] hover:bg-[#E4D3B5] disabled:opacity-60"
+                        className="min-h-8 cursor-pointer rounded-lg bg-ochre px-3 py-1 text-xs font-semibold text-ochre-foreground hover:bg-ochre/90 disabled:opacity-60"
                       >
                         {restoring ? "Restoring..." : "Confirm Restore"}
                       </button>
@@ -297,23 +297,23 @@ export function VersionHistoryDrawer({
                       return (
                         <div
                           key={sec.id}
-                          className={`space-y-3 rounded-xl border border-[#F3F0E8]/10 bg-[#101411]/55 p-4 ${
+                          className={`space-y-3 rounded-xl border border-border bg-background p-4 ${
                             isSub ? "ml-4" : ""
                           }`}
                         >
                           <div className="flex flex-wrap items-center gap-2">
                             {isSub && (
                               <CornerDownRight
-                                className="h-3.5 w-3.5 text-[#7E8A80]"
+                                className="h-3.5 w-3.5 text-muted-foreground"
                                 aria-hidden="true"
                               />
                             )}
-                            <h4 className="font-display text-sm font-semibold text-[#F3F0E8]">
+                            <h4 className="font-display text-sm font-semibold text-foreground">
                               {prefix}
                               {sec.title}
                             </h4>
                             {sec.stage_tag && (
-                              <span className="rounded-full border border-[#F3F0E8]/12 bg-[#181F1A] px-2 py-0.5 text-[10px] text-[#D6C29F]">
+                              <span className="rounded-full border border-border bg-card px-2 py-0.5 text-[10px] text-ochre">
                                 {stageTagLabel(sec.stage_tag)}
                               </span>
                             )}
@@ -322,7 +322,7 @@ export function VersionHistoryDrawer({
                           <div className="space-y-3">
                             {secBlocks.map((blk) => (
                               <div key={blk.id} className="space-y-1">
-                                <span className="text-[10px] font-semibold uppercase tracking-wide text-[#7E8A80]">
+                                <span className="text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
                                   {blockTypeLabel(blk.block_type)}
                                 </span>
                                 <BlockRenderer

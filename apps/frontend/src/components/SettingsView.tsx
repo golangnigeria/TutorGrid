@@ -47,11 +47,11 @@ function roleBadgeClass(role: Role): string {
   switch (role) {
     case "org_admin":
     case "platform_admin":
-      return "border-[#D6C29F]/40 bg-[#D6C29F]/12 text-[#D6C29F]";
+      return "border-ochre/40 bg-ochre/12 text-ochre";
     case "teacher":
-      return "border-[#8FAF94]/40 bg-[#8FAF94]/12 text-[#8FAF94]";
+      return "border-primary/40 bg-primary/12 text-primary";
     default:
-      return "border-[#F3F0E8]/18 bg-[#222B24] text-[#E3E1D8]";
+      return "border-border bg-secondary text-foreground/90";
   }
 }
 
@@ -60,22 +60,22 @@ function emailStatusBadge(status: string): { label: string; className: string } 
     case "sent":
       return {
         label: "Email sent",
-        className: "border-[#8FAF94]/35 bg-[#8FAF94]/12 text-[#8FAF94]",
+        className: "border-primary/35 bg-primary/12 text-primary",
       };
     case "enqueued":
       return {
         label: "Sending",
-        className: "border-[#D6C29F]/35 bg-[#D6C29F]/10 text-[#D6C29F]",
+        className: "border-ochre/35 bg-ochre/10 text-ochre",
       };
     case "failed":
       return {
         label: "Delivery failed",
-        className: "border-[#D97373]/40 bg-[#D97373]/12 text-[#F4C2C2]",
+        className: "border-destructive/40 bg-destructive/12 text-destructive",
       };
     default:
       return {
         label: "Queued",
-        className: "border-[#F3F0E8]/16 bg-[#222B24] text-[#A6B0A8]",
+        className: "border-border bg-secondary text-muted-foreground",
       };
   }
 }
@@ -363,11 +363,11 @@ export function SettingsView({ me, onRefreshMe }: SettingsViewProps) {
       {/* Slim Page Title Row */}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2.5">
-          <h1 className="font-display text-xl font-semibold tracking-tight text-[#F3F0E8] sm:text-2xl">
+          <h1 className="font-display text-xl font-semibold tracking-tight text-foreground sm:text-2xl">
             Settings
           </h1>
           {activeMembership && (
-            <span className="rounded-full border border-[#F3F0E8]/14 bg-[#181F1A]/82 px-2.5 py-0.5 text-[11px] font-medium text-[#A6B0A8]">
+            <span className="rounded-full border border-border bg-card px-2.5 py-0.5 text-[11px] font-medium text-muted-foreground">
               {activeMembership.tenant_name}
             </span>
           )}
@@ -375,13 +375,13 @@ export function SettingsView({ me, onRefreshMe }: SettingsViewProps) {
       </div>
 
       {/* Unified Settings Card with Top Segmented Tabs */}
-      <section className="overflow-hidden rounded-2xl border border-[#F3F0E8]/14 bg-[#181F1A]/84 backdrop-blur-md">
+      <section className="overflow-hidden rounded-2xl border border-border bg-card backdrop-blur-md">
         {/* Docked Top Tab Strip */}
-        <div className="flex items-center justify-between gap-2 border-b border-[#F3F0E8]/10 bg-[#141A16]/75 px-3.5 py-2.5">
+        <div className="flex items-center justify-between gap-2 border-b border-border bg-muted/75 px-3.5 py-2.5">
           <div
             role="tablist"
             aria-label="Settings sections"
-            className="flex flex-wrap items-center gap-0.5 rounded-xl border border-[#F3F0E8]/10 bg-[#101411]/70 p-0.5"
+            className="flex flex-wrap items-center gap-0.5 rounded-xl border border-border bg-background p-0.5"
           >
             {tabs.map((t) => {
               const Icon = t.icon;
@@ -395,17 +395,17 @@ export function SettingsView({ me, onRefreshMe }: SettingsViewProps) {
                   onClick={() => handleTabChange(t.id)}
                   className={`inline-flex cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1 text-xs font-medium transition-colors ${
                     active
-                      ? "bg-[#8FAF94]/20 text-[#F3F0E8]"
-                      : "text-[#A6B0A8] hover:text-[#F3F0E8]"
+                      ? "bg-primary/20 text-foreground"
+                      : "text-muted-foreground hover:text-foreground"
                   }`}
                 >
                   <Icon
-                    className={`h-3.5 w-3.5 ${active ? "text-[#8FAF94]" : ""}`}
+                    className={`h-3.5 w-3.5 ${active ? "text-primary" : ""}`}
                     aria-hidden="true"
                   />
                   <span>{t.label}</span>
                   {typeof t.count === "number" && (
-                    <span className="rounded-full bg-[#101411]/80 px-1.5 py-0.2 text-[10px] tabular-nums text-[#A6B0A8]">
+                    <span className="rounded-full bg-background px-1.5 py-0.2 text-[10px] tabular-nums text-muted-foreground">
                       {t.count}
                     </span>
                   )}
@@ -417,13 +417,13 @@ export function SettingsView({ me, onRefreshMe }: SettingsViewProps) {
 
         {/* Tab 1: Workspace & Teaching Spaces */}
         {tab === "workspace" && (
-          <div className="divide-y divide-[#F3F0E8]/10">
+          <div className="divide-y divide-border">
             {/* Active Teaching Space Identity & Rename */}
             <div className="p-5 sm:p-6">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <h2 className="text-sm font-semibold text-[#F3F0E8]">Active Teaching Space</h2>
-                  <p className="mt-0.5 text-xs text-[#A6B0A8]">
+                  <h2 className="text-sm font-semibold text-foreground">Active Teaching Space</h2>
+                  <p className="mt-0.5 text-xs text-muted-foreground">
                     {isAdmin
                       ? "Rename this teaching space. Its URL slug remains immutable."
                       : "Only organization admins can rename this teaching space."}
@@ -447,7 +447,7 @@ export function SettingsView({ me, onRefreshMe }: SettingsViewProps) {
                   <div>
                     <label
                       htmlFor="settings-workspace-name"
-                      className="block text-xs font-medium text-[#E3E1D8]"
+                      className="block text-xs font-medium text-foreground/90"
                     >
                       Space Name
                     </label>
@@ -460,13 +460,13 @@ export function SettingsView({ me, onRefreshMe }: SettingsViewProps) {
                       disabled={!isAdmin || renamingSpace}
                       value={workspaceName}
                       onChange={(e) => setWorkspaceName(e.target.value)}
-                      className="mt-1 h-9 w-full rounded-xl border border-[#F3F0E8]/14 bg-[#101411]/85 px-3 text-xs text-[#F3F0E8] focus-visible:border-[#8FAF94] focus-visible:outline-none disabled:opacity-65"
+                      className="mt-1 h-9 w-full rounded-xl border border-border bg-background px-3 text-xs text-foreground focus-visible:border-primary focus-visible:outline-none disabled:opacity-65"
                     />
                   </div>
                   <div>
                     <label
                       htmlFor="settings-workspace-slug"
-                      className="block text-xs font-medium text-[#A6B0A8]"
+                      className="block text-xs font-medium text-muted-foreground"
                     >
                       Slug (read-only)
                     </label>
@@ -475,21 +475,21 @@ export function SettingsView({ me, onRefreshMe }: SettingsViewProps) {
                       type="text"
                       readOnly
                       value={activeMembership.tenant_slug}
-                      className="mt-1 h-9 w-full rounded-xl border border-[#F3F0E8]/10 bg-[#101411]/55 px-3 font-mono text-xs text-[#A6B0A8] focus-visible:outline-none"
+                      className="mt-1 h-9 w-full rounded-xl border border-border bg-background px-3 font-mono text-xs text-muted-foreground focus-visible:outline-none"
                     />
                   </div>
                   {isAdmin && (
                     <button
                       type="submit"
                       disabled={renamingSpace || !workspaceNameChanged}
-                      className="h-9 cursor-pointer rounded-xl bg-[#8FAF94] px-4 text-xs font-semibold text-[#101411] transition-colors hover:bg-[#A3C2A8] disabled:cursor-not-allowed disabled:opacity-45"
+                      className="h-9 cursor-pointer rounded-xl bg-primary px-4 text-xs font-semibold text-primary-foreground transition-colors hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-45"
                     >
                       {renamingSpace ? "Saving..." : "Save Name"}
                     </button>
                   )}
                 </form>
               ) : (
-                <p className="mt-3 text-xs text-[#A6B0A8]">
+                <p className="mt-3 text-xs text-muted-foreground">
                   No active teaching space selected yet.
                 </p>
               )}
@@ -508,17 +508,17 @@ export function SettingsView({ me, onRefreshMe }: SettingsViewProps) {
             <div className="p-5 sm:p-6">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <h2 className="text-sm font-semibold text-[#F3F0E8]">Your Teaching Spaces</h2>
-                  <p className="mt-0.5 text-xs text-[#A6B0A8]">
+                  <h2 className="text-sm font-semibold text-foreground">Your Teaching Spaces</h2>
+                  <p className="mt-0.5 text-xs text-muted-foreground">
                     Switch between workspaces or create a new isolated teaching space.
                   </p>
                 </div>
                 <button
                   type="button"
                   onClick={() => setNewSpaceOpen((prev) => !prev)}
-                  className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-xl border border-[#F3F0E8]/16 bg-[#222B24] px-3 text-xs font-medium text-[#F3F0E8] hover:border-[#8FAF94]/45"
+                  className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-xl border border-border bg-secondary px-3 text-xs font-medium text-foreground hover:border-primary/45"
                 >
-                  <Plus className="h-3.5 w-3.5 text-[#8FAF94]" aria-hidden="true" />
+                  <Plus className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
                   <span>{newSpaceOpen ? "Cancel" : "New Space"}</span>
                 </button>
               </div>
@@ -526,12 +526,12 @@ export function SettingsView({ me, onRefreshMe }: SettingsViewProps) {
               {newSpaceOpen && (
                 <form
                   onSubmit={(e) => void handleCreateSpace(e)}
-                  className="mt-4 grid gap-3 rounded-xl border border-[#8FAF94]/28 bg-[#101411]/70 p-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] sm:items-end"
+                  className="mt-4 grid gap-3 rounded-xl border border-primary/28 bg-background p-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] sm:items-end"
                 >
                   <div>
                     <label
                       htmlFor="new-space-name"
-                      className="block text-xs font-medium text-[#E3E1D8]"
+                      className="block text-xs font-medium text-foreground/90"
                     >
                       New Space Name *
                     </label>
@@ -548,13 +548,13 @@ export function SettingsView({ me, onRefreshMe }: SettingsViewProps) {
                         if (!slugTouched) setNewSpaceSlug(slugifyName(val));
                       }}
                       placeholder="e.g., Maple Ridge Science Lab"
-                      className="mt-1 h-9 w-full rounded-lg border border-[#F3F0E8]/14 bg-[#181F1A]/90 px-3 text-xs text-[#F3F0E8] placeholder:text-[#6E7A70] focus-visible:border-[#8FAF94] focus-visible:outline-none"
+                      className="mt-1 h-9 w-full rounded-lg border border-border bg-card/90 px-3 text-xs text-foreground placeholder:text-muted-foreground focus-visible:border-primary focus-visible:outline-none"
                     />
                   </div>
                   <div>
                     <label
                       htmlFor="new-space-slug"
-                      className="block text-xs font-medium text-[#E3E1D8]"
+                      className="block text-xs font-medium text-foreground/90"
                     >
                       URL Slug *
                     </label>
@@ -570,20 +570,20 @@ export function SettingsView({ me, onRefreshMe }: SettingsViewProps) {
                         setNewSpaceSlug(e.target.value.toLowerCase());
                       }}
                       placeholder="maple-ridge-science"
-                      className="mt-1 h-9 w-full rounded-lg border border-[#F3F0E8]/14 bg-[#181F1A]/90 px-3 font-mono text-xs text-[#F3F0E8] placeholder:text-[#6E7A70] focus-visible:border-[#8FAF94] focus-visible:outline-none"
+                      className="mt-1 h-9 w-full rounded-lg border border-border bg-card/90 px-3 font-mono text-xs text-foreground placeholder:text-muted-foreground focus-visible:border-primary focus-visible:outline-none"
                     />
                   </div>
                   <button
                     type="submit"
                     disabled={creatingSpace}
-                    className="h-9 cursor-pointer rounded-lg bg-[#8FAF94] px-4 text-xs font-semibold text-[#101411] hover:bg-[#A3C2A8] disabled:opacity-50"
+                    className="h-9 cursor-pointer rounded-lg bg-primary px-4 text-xs font-semibold text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
                   >
                     {creatingSpace ? "Creating..." : "Create"}
                   </button>
                 </form>
               )}
 
-              <ul className="mt-4 divide-y divide-[#F3F0E8]/8 rounded-xl border border-[#F3F0E8]/10 bg-[#101411]/55">
+              <ul className="mt-4 divide-y divide-border rounded-xl border border-border bg-background">
                 {me.memberships.map((m) => {
                   const isCurrent = m.tenant_id === me.active_tenant_id;
                   return (
@@ -592,8 +592,8 @@ export function SettingsView({ me, onRefreshMe }: SettingsViewProps) {
                       className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 text-xs"
                     >
                       <div className="min-w-0">
-                        <p className="truncate font-medium text-[#F3F0E8]">{m.tenant_name}</p>
-                        <p className="font-mono text-[11px] text-[#7E8A80]">{m.tenant_slug}</p>
+                        <p className="truncate font-medium text-foreground">{m.tenant_name}</p>
+                        <p className="font-mono text-[11px] text-muted-foreground">{m.tenant_slug}</p>
                       </div>
                       <div className="flex items-center gap-2">
                         <span
@@ -602,7 +602,7 @@ export function SettingsView({ me, onRefreshMe }: SettingsViewProps) {
                           {m.role}
                         </span>
                         {isCurrent ? (
-                          <span className="inline-flex h-7 items-center gap-1 rounded-lg border border-[#8FAF94]/35 bg-[#8FAF94]/14 px-2.5 text-[11px] font-semibold text-[#8FAF94]">
+                          <span className="inline-flex h-7 items-center gap-1 rounded-lg border border-primary/35 bg-primary/14 px-2.5 text-[11px] font-semibold text-primary">
                             <Check className="h-3 w-3" aria-hidden="true" />
                             Active
                           </span>
@@ -611,7 +611,7 @@ export function SettingsView({ me, onRefreshMe }: SettingsViewProps) {
                             type="button"
                             disabled={switchingTenantId !== null}
                             onClick={() => void handleSwitchTenant(m.tenant_id)}
-                            className="h-7 cursor-pointer rounded-lg border border-[#F3F0E8]/14 bg-[#181F1A] px-2.5 text-[11px] font-medium text-[#E3E1D8] hover:border-[#8FAF94]/45 hover:text-[#8FAF94] disabled:opacity-50"
+                            className="h-7 cursor-pointer rounded-lg border border-border bg-card px-2.5 text-[11px] font-medium text-foreground/90 hover:border-primary/45 hover:text-primary disabled:opacity-50"
                           >
                             {switchingTenantId === m.tenant_id ? "Switching..." : "Switch"}
                           </button>
@@ -627,25 +627,25 @@ export function SettingsView({ me, onRefreshMe }: SettingsViewProps) {
 
         {/* Tab 2: Members & Invitations */}
         {tab === "members" && canReadMembers && (
-          <div className="divide-y divide-[#F3F0E8]/10">
+          <div className="divide-y divide-border">
             {/* Members Directory */}
             <div className="p-5 sm:p-6">
               <div className="flex items-center justify-between gap-2">
                 <div>
-                  <h2 className="text-sm font-semibold text-[#F3F0E8]">Workspace Members</h2>
-                  <p className="mt-0.5 text-xs text-[#A6B0A8]">
+                  <h2 className="text-sm font-semibold text-foreground">Workspace Members</h2>
+                  <p className="mt-0.5 text-xs text-muted-foreground">
                     Verified memberships isolated via PostgreSQL Dual RLS.
                   </p>
                 </div>
                 {membersState === "loaded" && (
-                  <span className="rounded-full border border-[#F3F0E8]/12 bg-[#101411]/70 px-2 py-0.5 text-[11px] tabular-nums text-[#A6B0A8]">
+                  <span className="rounded-full border border-border bg-background px-2 py-0.5 text-[11px] tabular-nums text-muted-foreground">
                     {members.length} {members.length === 1 ? "member" : "members"}
                   </span>
                 )}
               </div>
 
               {membersState === "loading" && (
-                <p role="status" className="mt-4 text-xs text-[#A6B0A8]">
+                <p role="status" className="mt-4 text-xs text-muted-foreground">
                   Loading workspace members...
                 </p>
               )}
@@ -653,22 +653,22 @@ export function SettingsView({ me, onRefreshMe }: SettingsViewProps) {
               {membersState === "error" && (
                 <p
                   role="alert"
-                  className="mt-4 rounded-xl border border-[#D97373]/40 bg-[#101411]/85 px-3.5 py-2 text-xs text-[#F4C2C2]"
+                  className="mt-4 rounded-xl border border-destructive/40 bg-background px-3.5 py-2 text-xs text-destructive"
                 >
                   {membersError}
                 </p>
               )}
 
               {membersState === "loaded" && (
-                <ul className="mt-4 divide-y divide-[#F3F0E8]/8 rounded-xl border border-[#F3F0E8]/10 bg-[#101411]/55">
+                <ul className="mt-4 divide-y divide-border rounded-xl border border-border bg-background">
                   {members.map((member) => (
                     <li
                       key={member.membership_id}
                       className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 text-xs"
                     >
                       <div className="min-w-0">
-                        <p className="truncate font-medium text-[#F3F0E8]">{member.display_name}</p>
-                        <p className="truncate text-[11px] text-[#A6B0A8]">{member.email}</p>
+                        <p className="truncate font-medium text-foreground">{member.display_name}</p>
+                        <p className="truncate text-[11px] text-muted-foreground">{member.email}</p>
                       </div>
                       <span
                         className={`rounded-full border px-2 py-0.5 text-[10px] font-medium ${roleBadgeClass(member.role)}`}
@@ -685,10 +685,10 @@ export function SettingsView({ me, onRefreshMe }: SettingsViewProps) {
             {isAdmin && (
               <div className="p-5 sm:p-6">
                 <div className="flex items-center gap-2">
-                  <UserPlus className="h-4 w-4 text-[#8FAF94]" aria-hidden="true" />
-                  <h2 className="text-sm font-semibold text-[#F3F0E8]">Invite a Member</h2>
+                  <UserPlus className="h-4 w-4 text-primary" aria-hidden="true" />
+                  <h2 className="text-sm font-semibold text-foreground">Invite a Member</h2>
                 </div>
-                <p className="mt-0.5 text-xs text-[#A6B0A8]">
+                <p className="mt-0.5 text-xs text-muted-foreground">
                   Send a one-time email invitation restricted to the recipient&apos;s address.
                 </p>
 
@@ -703,13 +703,13 @@ export function SettingsView({ me, onRefreshMe }: SettingsViewProps) {
                     value={inviteEmail}
                     onChange={(e) => setInviteEmail(e.target.value)}
                     placeholder="colleague@example.com"
-                    className="h-9 rounded-xl border border-[#F3F0E8]/14 bg-[#101411]/85 px-3 text-xs text-[#F3F0E8] placeholder:text-[#7E8A80] focus-visible:border-[#8FAF94] focus-visible:outline-none"
+                    className="h-9 rounded-xl border border-border bg-background px-3 text-xs text-foreground placeholder:text-muted-foreground focus-visible:border-primary focus-visible:outline-none"
                   />
                   <select
                     aria-label="Invitee role"
                     value={inviteRole}
                     onChange={(e) => setInviteRole(e.target.value as Role)}
-                    className="h-9 rounded-xl border border-[#F3F0E8]/14 bg-[#101411] px-3 text-xs text-[#F3F0E8] focus-visible:border-[#8FAF94] focus-visible:outline-none"
+                    className="h-9 rounded-xl border border-border bg-background px-3 text-xs text-foreground focus-visible:border-primary focus-visible:outline-none"
                   >
                     <option value="teacher">Teacher</option>
                     <option value="learner">Learner</option>
@@ -718,7 +718,7 @@ export function SettingsView({ me, onRefreshMe }: SettingsViewProps) {
                   <button
                     type="submit"
                     disabled={inviteBusy}
-                    className="h-9 cursor-pointer rounded-xl bg-[#8FAF94] px-4 text-xs font-semibold text-[#101411] transition-colors hover:bg-[#A3C2A8] disabled:opacity-60"
+                    className="h-9 cursor-pointer rounded-xl bg-primary px-4 text-xs font-semibold text-primary-foreground transition-colors hover:bg-primary/90 disabled:opacity-60"
                   >
                     {inviteBusy ? "Sending..." : "Send Invite"}
                   </button>
@@ -727,31 +727,31 @@ export function SettingsView({ me, onRefreshMe }: SettingsViewProps) {
                 {inviteError && (
                   <p
                     role="alert"
-                    className="mt-3 rounded-xl border border-[#D97373]/40 bg-[#101411]/85 px-3.5 py-2 text-xs text-[#F4C2C2]"
+                    className="mt-3 rounded-xl border border-destructive/40 bg-background px-3.5 py-2 text-xs text-destructive"
                   >
                     {inviteError}
                   </p>
                 )}
 
-                <div className="mt-5 border-t border-[#F3F0E8]/10 pt-4">
+                <div className="mt-5 border-t border-border pt-4">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-1.5">
-                      <Mail className="h-3.5 w-3.5 text-[#D6C29F]" aria-hidden="true" />
-                      <h3 className="text-[11px] font-semibold tracking-wider text-[#D6C29F] uppercase">
+                      <Mail className="h-3.5 w-3.5 text-ochre" aria-hidden="true" />
+                      <h3 className="text-[11px] font-semibold tracking-wider text-ochre uppercase">
                         Pending Invitations
                       </h3>
                     </div>
                     {invitationsLoading && (
-                      <span className="text-[11px] text-[#A6B0A8]">Refreshing...</span>
+                      <span className="text-[11px] text-muted-foreground">Refreshing...</span>
                     )}
                   </div>
 
                   {invitations.length === 0 ? (
-                    <p className="mt-2.5 text-xs text-[#7E8A80]">
+                    <p className="mt-2.5 text-xs text-muted-foreground">
                       No pending invitations for this teaching space.
                     </p>
                   ) : (
-                    <ul className="mt-3 divide-y divide-[#F3F0E8]/8 rounded-xl border border-[#F3F0E8]/10 bg-[#101411]/55">
+                    <ul className="mt-3 divide-y divide-border rounded-xl border border-border bg-background">
                       {invitations.map((inv) => {
                         const statusInfo = emailStatusBadge(inv.email_status);
                         return (
@@ -760,8 +760,8 @@ export function SettingsView({ me, onRefreshMe }: SettingsViewProps) {
                             className="flex flex-col gap-2 px-3.5 py-2.5 text-xs sm:flex-row sm:items-center sm:justify-between"
                           >
                             <div className="min-w-0">
-                              <p className="truncate font-medium text-[#F3F0E8]">{inv.email}</p>
-                              <div className="mt-1 flex flex-wrap items-center gap-1.5 text-[11px] text-[#A6B0A8]">
+                              <p className="truncate font-medium text-foreground">{inv.email}</p>
+                              <div className="mt-1 flex flex-wrap items-center gap-1.5 text-[11px] text-muted-foreground">
                                 <span
                                   className={`rounded-full border px-2 py-0.5 text-[10px] font-medium ${roleBadgeClass(inv.role)}`}
                                 >
@@ -772,7 +772,7 @@ export function SettingsView({ me, onRefreshMe }: SettingsViewProps) {
                                 >
                                   {statusInfo.label}
                                 </span>
-                                <span className="inline-flex items-center gap-1 text-[10px] text-[#7E8A80]">
+                                <span className="inline-flex items-center gap-1 text-[10px] text-muted-foreground">
                                   <Clock className="h-3 w-3" aria-hidden="true" />
                                   Expires {formatExpiry(inv.expires_at)}
                                 </span>
@@ -783,7 +783,7 @@ export function SettingsView({ me, onRefreshMe }: SettingsViewProps) {
                               type="button"
                               disabled={revokingId === inv.id}
                               onClick={() => void handleRevoke(inv)}
-                              className="inline-flex h-7 shrink-0 cursor-pointer items-center gap-1 self-start rounded-lg border border-[#D97373]/30 bg-[#D97373]/10 px-2.5 text-[11px] font-medium text-[#F4C2C2] transition-colors hover:bg-[#D97373]/20 disabled:opacity-50 sm:self-center"
+                              className="inline-flex h-7 shrink-0 cursor-pointer items-center gap-1 self-start rounded-lg border border-destructive/30 bg-destructive/10 px-2.5 text-[11px] font-medium text-destructive transition-colors hover:bg-destructive/20 disabled:opacity-50 sm:self-center"
                             >
                               <Trash2 className="h-3 w-3" aria-hidden="true" />
                               {revokingId === inv.id ? "Revoking..." : "Revoke"}
@@ -801,11 +801,11 @@ export function SettingsView({ me, onRefreshMe }: SettingsViewProps) {
 
         {/* Tab 3: Account & Personal Invitations */}
         {tab === "account" && (
-          <div className="divide-y divide-[#F3F0E8]/10">
+          <div className="divide-y divide-border">
             {/* Profile Display Name */}
             <div className="p-5 sm:p-6">
-              <h2 className="text-sm font-semibold text-[#F3F0E8]">Profile</h2>
-              <p className="mt-0.5 text-xs text-[#A6B0A8]">
+              <h2 className="text-sm font-semibold text-foreground">Profile</h2>
+              <p className="mt-0.5 text-xs text-muted-foreground">
                 Update how your name appears to colleagues and learners across TutorGrid Circle.
               </p>
 
@@ -816,7 +816,7 @@ export function SettingsView({ me, onRefreshMe }: SettingsViewProps) {
                 <div>
                   <label
                     htmlFor="settings-display-name"
-                    className="block text-xs font-medium text-[#E3E1D8]"
+                    className="block text-xs font-medium text-foreground/90"
                   >
                     Display Name
                   </label>
@@ -829,13 +829,13 @@ export function SettingsView({ me, onRefreshMe }: SettingsViewProps) {
                     disabled={savingProfile}
                     value={displayName}
                     onChange={(e) => setDisplayName(e.target.value)}
-                    className="mt-1 h-9 w-full rounded-xl border border-[#F3F0E8]/14 bg-[#101411]/85 px-3 text-xs text-[#F3F0E8] focus-visible:border-[#8FAF94] focus-visible:outline-none disabled:opacity-65"
+                    className="mt-1 h-9 w-full rounded-xl border border-border bg-background px-3 text-xs text-foreground focus-visible:border-primary focus-visible:outline-none disabled:opacity-65"
                   />
                 </div>
                 <div>
                   <label
                     htmlFor="settings-email"
-                    className="block text-xs font-medium text-[#A6B0A8]"
+                    className="block text-xs font-medium text-muted-foreground"
                   >
                     Verified OAuth Email
                   </label>
@@ -844,13 +844,13 @@ export function SettingsView({ me, onRefreshMe }: SettingsViewProps) {
                     type="email"
                     readOnly
                     value={me.user.email}
-                    className="mt-1 h-9 w-full rounded-xl border border-[#F3F0E8]/10 bg-[#101411]/55 px-3 text-xs text-[#A6B0A8] focus-visible:outline-none"
+                    className="mt-1 h-9 w-full rounded-xl border border-border bg-background px-3 text-xs text-muted-foreground focus-visible:outline-none"
                   />
                 </div>
                 <button
                   type="submit"
                   disabled={savingProfile || !displayNameChanged}
-                  className="h-9 cursor-pointer rounded-xl bg-[#8FAF94] px-4 text-xs font-semibold text-[#101411] transition-colors hover:bg-[#A3C2A8] disabled:cursor-not-allowed disabled:opacity-45"
+                  className="h-9 cursor-pointer rounded-xl bg-primary px-4 text-xs font-semibold text-primary-foreground transition-colors hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-45"
                 >
                   {savingProfile ? "Saving..." : "Save Profile"}
                 </button>
@@ -859,13 +859,13 @@ export function SettingsView({ me, onRefreshMe }: SettingsViewProps) {
 
             {/* Pending Invitations for You */}
             <div className="p-5 sm:p-6">
-              <h2 className="text-sm font-semibold text-[#F3F0E8]">Pending Invitations for You</h2>
-              <p className="mt-0.5 text-xs text-[#A6B0A8]">
-                Invitations sent to <span className="text-[#E3E1D8]">{me.user.email}</span>.
+              <h2 className="text-sm font-semibold text-foreground">Pending Invitations for You</h2>
+              <p className="mt-0.5 text-xs text-muted-foreground">
+                Invitations sent to <span className="text-foreground/90">{me.user.email}</span>.
               </p>
 
               {myPendingInvites.length === 0 ? (
-                <p className="mt-3 text-xs text-[#7E8A80]">
+                <p className="mt-3 text-xs text-muted-foreground">
                   You have no pending workspace invitations.
                 </p>
               ) : (
@@ -873,21 +873,21 @@ export function SettingsView({ me, onRefreshMe }: SettingsViewProps) {
                   {myPendingInvites.map((inv) => (
                     <li
                       key={inv.id}
-                      className="flex flex-col gap-2.5 rounded-xl border border-[#D6C29F]/25 bg-[#101411]/65 px-3.5 py-2.5 sm:flex-row sm:items-center sm:justify-between"
+                      className="flex flex-col gap-2.5 rounded-xl border border-ochre/25 bg-background px-3.5 py-2.5 sm:flex-row sm:items-center sm:justify-between"
                     >
                       <div>
-                        <p className="font-display text-sm font-semibold text-[#F3F0E8]">
+                        <p className="font-display text-sm font-semibold text-foreground">
                           {inv.tenant_name}
                         </p>
-                        <p className="text-xs text-[#A6B0A8]">
-                          Invited as <span className="text-[#8FAF94]">{inv.role}</span>
+                        <p className="text-xs text-muted-foreground">
+                          Invited as <span className="text-primary">{inv.role}</span>
                         </p>
                       </div>
                       <button
                         type="button"
                         disabled={acceptingMyInviteId !== null}
                         onClick={() => void handleAcceptMyInvite(inv)}
-                        className="inline-flex h-8 cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-[#8FAF94] px-3 text-xs font-semibold text-[#101411] hover:bg-[#A3C2A8] disabled:opacity-60"
+                        className="inline-flex h-8 cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-primary px-3 text-xs font-semibold text-primary-foreground hover:bg-primary/90 disabled:opacity-60"
                       >
                         <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
                         {acceptingMyInviteId === inv.id ? "Joining..." : "Accept & Join"}
@@ -901,14 +901,14 @@ export function SettingsView({ me, onRefreshMe }: SettingsViewProps) {
             {/* Session Sign Out */}
             <div className="flex flex-wrap items-center justify-between gap-3 p-5 sm:p-6">
               <div>
-                <h2 className="text-sm font-semibold text-[#F3F0E8]">Session</h2>
-                <p className="mt-0.5 text-xs text-[#A6B0A8]">
+                <h2 className="text-sm font-semibold text-foreground">Session</h2>
+                <p className="mt-0.5 text-xs text-muted-foreground">
                   Sign out of TutorGrid Circle on this browser.
                 </p>
               </div>
               <Link
                 to="/sign-out"
-                className="inline-flex h-8 items-center gap-1.5 rounded-xl border border-[#D97373]/35 bg-[#D97373]/12 px-3.5 text-xs font-medium text-[#F4C2C2] transition-colors hover:bg-[#D97373]/22"
+                className="inline-flex h-8 items-center gap-1.5 rounded-xl border border-destructive/35 bg-destructive/12 px-3.5 text-xs font-medium text-destructive transition-colors hover:bg-destructive/22"
               >
                 <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
                 Sign out

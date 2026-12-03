@@ -170,7 +170,7 @@ export function PixiSortMatchPlayer({
             text: cat.label,
             style: {
               fontFamily: isYoung
-                ? "Fredoka, Inter, sans-serif"
+                ? '"Plus Jakarta Sans", Inter, sans-serif'
                 : "Inter, sans-serif",
               fontSize: isYoung ? 14 : 12.5,
               fontWeight: "600",
@@ -474,18 +474,18 @@ export function PixiSortMatchPlayer({
   const totalItems = config.items?.length ?? 0;
 
   return (
-    <div className="flex h-full flex-col justify-between gap-2 p-3 text-[#F3F0E8]">
+    <div className="flex h-full flex-col justify-between gap-2 p-3 text-foreground">
       {config.instructions && (
-        <p className="rounded-lg border border-white/10 bg-[#101411]/65 px-2.5 py-1.5 text-[11px] text-[#A6B0A8]">
+        <p className="rounded-lg border border-border bg-background px-2.5 py-1.5 text-[11px] text-muted-foreground">
           {config.instructions}
         </p>
       )}
 
       {/* PixiJS v8 Interactive Scene Host */}
-      <div className="relative min-h-0 flex-1 overflow-hidden rounded-xl border border-white/10 bg-[#101411]">
+      <div className="relative min-h-0 flex-1 overflow-hidden rounded-xl border border-border bg-background">
         {pixiError ? (
-          <div className="flex h-full flex-col items-center justify-center p-4 text-center text-xs text-[#A6B0A8]">
-            <p className="font-medium text-[#D47A6A]">PixiJS renderer unavailable</p>
+          <div className="flex h-full flex-col items-center justify-center p-4 text-center text-xs text-muted-foreground">
+            <p className="font-medium text-destructive">PixiJS renderer unavailable</p>
             <p className="mt-1">{pixiError}</p>
           </div>
         ) : (
@@ -495,14 +495,14 @@ export function PixiSortMatchPlayer({
 
       {/* Footer Actions & Result Bar */}
       <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5">
-        <div className="text-xs text-[#A6B0A8]">
+        <div className="text-xs text-muted-foreground">
           {mode === "preview" && previewSubmitted ? (
-            <span className="font-semibold text-[#8FAF94]">
+            <span className="font-semibold text-primary">
               Preview Score: {previewResult.score} / {previewResult.maxScore} (
               {previewResult.correctCount}/{previewResult.totalCount})
             </span>
           ) : latestResponse ? (
-            <span className="font-semibold text-[#8FAF94]">
+            <span className="font-semibold text-primary">
               Submitted Score: {latestResponse.score} /{" "}
               {latestResponse.max_score} · Attempt #{latestResponse.attempt_number}
             </span>
@@ -522,7 +522,7 @@ export function PixiSortMatchPlayer({
                 setPreviewSubmitted(false);
                 startedAtRef.current = Date.now();
               }}
-              className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-white/12 bg-[#101411]/70 px-2.5 py-1 text-[11px] text-[#A6B0A8] hover:text-[#F3F0E8]"
+              className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-border bg-background px-2.5 py-1 text-[11px] text-muted-foreground hover:text-foreground"
             >
               <RotateCcw className="h-3 w-3" />
               Reset
@@ -539,7 +539,7 @@ export function PixiSortMatchPlayer({
                   Math.max(0, Date.now() - startedAtRef.current),
                 );
               }}
-              className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-[#8FAF94] px-3 py-1 text-xs font-semibold text-[#101411] transition-colors hover:bg-[#A3C2A8] disabled:opacity-45"
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-primary px-3 py-1 text-xs font-semibold text-primary-foreground transition-colors hover:bg-primary/90 disabled:opacity-45"
             >
               <Send className="h-3.5 w-3.5" />
               {submitting ? "Checking..." : "Check Answers"}

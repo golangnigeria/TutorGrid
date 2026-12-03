@@ -444,13 +444,13 @@ export const WHITEBOARD_SURFACE_THEMES: Record<
   light_paper: {
     id: "light_paper",
     label: "Warm Paper",
-    canvasFill: "#F6F3EC",
-    borderColor: "rgba(16, 20, 17, 0.16)",
-    gridColor: "rgba(35, 51, 41, 0.14)",
-    axisColor: "rgba(28, 43, 34, 0.55)",
+    canvasFill: "#FAF8F3",
+    borderColor: "rgba(16, 25, 19, 0.14)",
+    gridColor: "rgba(23, 32, 27, 0.11)",
+    axisColor: "rgba(23, 32, 27, 0.58)",
     defaultInk: "#17201B",
-    defaultShapeStroke: "#2F5B42",
-    defaultShapeFill: "rgba(143, 175, 148, 0.22)",
+    defaultShapeStroke: "#17603E",
+    defaultShapeFill: "rgba(23, 96, 62, 0.12)",
   },
   chalkboard: {
     id: "chalkboard",
@@ -522,6 +522,110 @@ export const WHITEBOARD_PAGE_TEMPLATES: readonly {
     description: "Four structured visual panels for sequencing",
   },
 ];
+
+export function isLightCanvasTheme(theme: WhiteboardTheme): boolean {
+  return theme === "light_paper";
+}
+
+const LIGHT_INK_HEXES = new Set(["#f3f0e8", "#f7f4ea", "#f3f6f4", "#ffffff", "#fff"]);
+const DARK_INK_HEXES = new Set(["#17201b", "#101913", "#101411", "#0b100d", "#000000", "#000"]);
+
+function flipMonochromeColor(
+  color: string | undefined,
+  toLightCanvas: boolean,
+): string | undefined {
+  if (!color) return color;
+  const norm = color.trim().toLowerCase();
+  if (toLightCanvas && LIGHT_INK_HEXES.has(norm)) {
+    return WHITEBOARD_SURFACE_THEMES.light_paper.defaultInk;
+  }
+  if (!toLightCanvas && DARK_INK_HEXES.has(norm)) {
+    return WHITEBOARD_SURFACE_THEMES.dark_slate.defaultInk;
+  }
+  return color;
+}
+
+/**
+ * When a teacher switches a whiteboard page between a Dark surface (Dark Slate / Chalkboard)
+ * and Warm Paper, flip monochrome ink/text/equation colors automatically so nothing vanishes.
+ */
+export function adaptObjectsForCanvasTheme(
+  objects: readonly WhiteboardObject[],
+  fromTheme: WhiteboardTheme,
+  toTheme: WhiteboardTheme,
+): WhiteboardObject[] {
+  const fromLight = isLightCanvasTheme(fromTheme);
+  const toLight = isLightCanvasTheme(toTheme);
+  if (fromLight === toLight) return [];
+
+  const changed: WhiteboardObject[] = [];
+  for (const obj of objects) {
+    let nextPayload: Record<string, unknown> | null = null;
+    const raw = obj.payload as Record<string, unknown>;
+
+    switch (obj.type) {
+      case "stroke": {
+        const sp = obj.payload as StrokePayload;
+        if (sp.tool !== "highlighter") {
+          const flipped = flipMonochromeColor(sp.color, toLight);
+          if (flipped !== sp.color) nextPayload = { ...raw, color: flipped };
+        }
+        break;
+      }
+      case "text": {
+        const tp = obj.payload as TextPayload;
+        const flipped = flipMonochromeColor(tp.color, toLight);
+        if (flipped !== tp.color) nextPayload = { ...raw, color: flipped };
+        break;
+      }
+      case "shape": {
+        const sp = obj.payload as ShapePayload;
+        const flippedLabel = flipMonochromeColor(sp.label_color, toLight);
+        const flippedStroke = flipMonochromeColor(sp.stroke, toLight);
+        if (flippedLabel !== sp.label_color || flippedStroke !== sp.stroke) {
+          nextPayload = { ...raw, label_color: flippedLabel, stroke: flippedStroke };
+        }
+        break;
+      }
+      case "line_arrow": {
+        const lp = obj.payload as LineArrowPayload;
+        const flipped = flipMonochromeColor(lp.stroke, toLight);
+        if (flipped !== lp.stroke) nextPayload = { ...raw, stroke: flipped };
+        break;
+      }
+      case "math_equation": {
+        const mp = obj.payload as WhiteboardMathEquationPayload;
+        const flipped = flipMonochromeColor(mp.color, toLight);
+        const nextBg =
+          mp.background_color === "rgba(24, 31, 26, 0.88)" && toLight
+            ? "rgba(255, 255, 255, 0.94)"
+            : mp.background_color === "rgba(255, 255, 255, 0.94)" && !toLight
+              ? "rgba(24, 31, 26, 0.88)"
+              : mp.background_color;
+        if (flipped !== mp.color || nextBg !== mp.background_color) {
+          nextPayload = { ...raw, color: flipped, background_color: nextBg };
+        }
+        break;
+      }
+      case "diagram_node": {
+        const dp = obj.payload as DiagramNodePayload;
+        const flippedText = flipMonochromeColor(dp.text_color, toLight);
+        const flippedStroke = flipMonochromeColor(dp.stroke, toLight);
+        if (flippedText !== dp.text_color || flippedStroke !== dp.stroke) {
+          nextPayload = { ...raw, text_color: flippedText, stroke: flippedStroke };
+        }
+        break;
+      }
+      default:
+        break;
+    }
+
+    if (nextPayload) {
+      changed.push({ ...obj, payload: nextPayload });
+    }
+  }
+  return changed;
+}
 
 export function createUuid(): string {
   if (

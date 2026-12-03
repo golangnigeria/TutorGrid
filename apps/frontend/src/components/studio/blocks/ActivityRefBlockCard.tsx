@@ -57,22 +57,22 @@ export function ActivityRefBlockCard({
   };
 
   return (
-    <div className="space-y-3 rounded-xl border border-[#D6C29F]/28 bg-[#101411]/75 p-4">
+    <div className="space-y-3 rounded-xl border border-ochre/28 bg-background p-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex min-w-0 items-center gap-3">
-          <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#D6C29F]/35 bg-[#D6C29F]/14 text-[#D6C29F]">
+          <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-ochre/35 bg-ochre/14 text-ochre">
             <Gamepad2 className="h-4.5 w-4.5" aria-hidden="true" />
           </span>
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
-              <p className="truncate font-display text-sm font-semibold text-[#F3F0E8]">
+              <p className="truncate font-display text-sm font-semibold text-foreground">
                 {payload.title || "Linked Educational Activity"}
               </p>
-              <span className="rounded-full border border-[#8FAF94]/35 bg-[#8FAF94]/14 px-2 py-0.5 text-[10px] font-semibold text-[#8FAF94]">
+              <span className="rounded-full border border-primary/35 bg-primary/14 px-2 py-0.5 text-[10px] font-semibold text-primary">
                 {typeMeta.shortLabel}
               </span>
             </div>
-            <p className="mt-0.5 text-xs text-[#A6B0A8]">
+            <p className="mt-0.5 text-xs text-muted-foreground">
               Default mode: {modeMeta?.label ?? "Mastery Summit"} · Declarative
               runtime (safe, isolated live runs)
             </p>
@@ -84,7 +84,7 @@ export function ActivityRefBlockCard({
             <button
               type="button"
               onClick={onReplaceActivity}
-              className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg border border-[#F3F0E8]/15 bg-[#181F1A] px-2.5 text-xs font-medium text-[#A6B0A8] transition-colors hover:border-[#8FAF94]/40 hover:text-[#F3F0E8]"
+              className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg border border-border bg-card px-2.5 text-xs font-medium text-muted-foreground transition-colors hover:border-primary/40 hover:text-foreground"
             >
               <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
               Switch
@@ -97,14 +97,14 @@ export function ActivityRefBlockCard({
                 type="button"
                 disabled={loadingLaunch}
                 onClick={() => void handleOpenLaunch()}
-                className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg bg-[#8FAF94] px-3 text-xs font-semibold text-[#101411] transition-colors hover:bg-[#A3C2A8] disabled:opacity-60"
+                className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg bg-primary px-3 text-xs font-semibold text-primary-foreground transition-colors hover:bg-primary/90 disabled:opacity-60"
               >
                 <Play className="h-3.5 w-3.5" aria-hidden="true" />
                 {loadingLaunch ? "Loading..." : "Launch Live Game"}
               </button>
               <Link
                 to={`/activities/${payload.activity_id}`}
-                className="inline-flex h-8 items-center gap-1 rounded-lg border border-[#F3F0E8]/14 bg-[#181F1A] px-2.5 text-xs font-medium text-[#F3F0E8] hover:border-[#D6C29F]/45"
+                className="inline-flex h-8 items-center gap-1 rounded-lg border border-border bg-card px-2.5 text-xs font-medium text-foreground hover:border-ochre/45"
               >
                 <span>Edit</span>
                 <ExternalLink className="h-3 w-3" aria-hidden="true" />
@@ -115,9 +115,9 @@ export function ActivityRefBlockCard({
       </div>
 
       {editable ? (
-        <div className="grid gap-2.5 border-t border-[#F3F0E8]/10 pt-3 sm:grid-cols-2">
+        <div className="grid gap-2.5 border-t border-border pt-3 sm:grid-cols-2">
           <label className="block space-y-1">
-            <span className="text-[11px] font-medium text-[#A6B0A8]">
+            <span className="text-[11px] font-medium text-muted-foreground">
               Default Live Mode
             </span>
             <select
@@ -128,7 +128,7 @@ export function ActivityRefBlockCard({
                   default_gameplay_mode: e.target.value as ActivityGameplayMode,
                 })
               }
-              className="w-full rounded-lg border border-[#F3F0E8]/12 bg-[#181F1A] px-2.5 py-1.5 text-xs text-[#F3F0E8] outline-none focus:border-[#8FAF94]"
+              className="w-full rounded-lg border border-border bg-card px-2.5 py-1.5 text-xs text-foreground outline-none focus:border-primary"
             >
               <option value="mastery_summit">Mastery Summit (Mountain + Power-Ups)</option>
               <option value="live_arena">Live Arena (Streaks &amp; Leaderboard)</option>
@@ -136,7 +136,7 @@ export function ActivityRefBlockCard({
             </select>
           </label>
           <label className="block space-y-1">
-            <span className="text-[11px] font-medium text-[#A6B0A8]">
+            <span className="text-[11px] font-medium text-muted-foreground">
               Activity Caption
             </span>
             <input
@@ -144,13 +144,13 @@ export function ActivityRefBlockCard({
               value={payload.caption ?? ""}
               onChange={(e) => onChange({ ...payload, caption: e.target.value })}
               placeholder="e.g. Check understanding before moving to independent practice"
-              className="w-full rounded-lg border border-[#F3F0E8]/12 bg-[#181F1A] px-2.5 py-1.5 text-xs text-[#F3F0E8] outline-none focus:border-[#8FAF94]"
+              className="w-full rounded-lg border border-border bg-card px-2.5 py-1.5 text-xs text-foreground outline-none focus:border-primary"
             />
           </label>
         </div>
       ) : (
         payload.caption && (
-          <p className="border-t border-[#F3F0E8]/10 pt-2.5 text-xs text-[#E3E1D8]">
+          <p className="border-t border-border pt-2.5 text-xs text-foreground/90">
             {payload.caption}
           </p>
         )

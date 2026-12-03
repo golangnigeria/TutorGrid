@@ -52,8 +52,8 @@ export function EducationalObjectInspector({
   if (obj.type === "math_equation") {
     const p = obj.payload as WhiteboardMathEquationPayload;
     return (
-      <div className="space-y-2.5 border-t border-white/10 pt-3">
-        <span className="text-[11px] font-medium uppercase tracking-wider text-[#8FAF94]">
+      <div className="space-y-2.5 border-t border-border pt-3">
+        <span className="text-[11px] font-medium uppercase tracking-wider text-primary">
           KaTeX Math Equation
         </span>
         <textarea
@@ -62,7 +62,7 @@ export function EducationalObjectInspector({
           value={p.latex}
           onChange={(e) => onUpdatePayload({ latex: e.target.value })}
           placeholder="e.g. \frac{-b \pm \sqrt{b^2-4ac}}{2a}"
-          className="w-full rounded-lg border border-white/12 bg-[#101411] px-2.5 py-1.5 font-mono text-xs text-[#F3F0E8] outline-none focus:border-[#8FAF94]"
+          className="w-full rounded-lg border border-border bg-background px-2.5 py-1.5 font-mono text-xs text-foreground outline-none focus:border-primary"
         />
         <div className="flex flex-wrap gap-1">
           {MATH_CHIPS.map((c) => (
@@ -73,14 +73,14 @@ export function EducationalObjectInspector({
               onClick={() =>
                 onUpdatePayload({ latex: `${p.latex}${p.latex ? " " : ""}${c.snippet}` })
               }
-              className="rounded-md border border-white/10 bg-[#101411]/70 px-2 py-0.5 font-mono text-[11px] text-[#D6C29F] hover:border-[#8FAF94]/50"
+              className="rounded-md border border-border bg-background px-2 py-0.5 font-mono text-[11px] text-ochre hover:border-primary/50"
             >
               {c.label}
             </button>
           ))}
         </div>
         <div className="flex items-center gap-2">
-          <span className="text-xs text-[#A6B0A8]">Size</span>
+          <span className="text-xs text-muted-foreground">Size</span>
           <input
             type="range"
             min={16}
@@ -88,7 +88,7 @@ export function EducationalObjectInspector({
             disabled={disabled}
             value={p.font_size || 28}
             onChange={(e) => onUpdatePayload({ font_size: Number(e.target.value) })}
-            className="flex-1 accent-[#8FAF94]"
+            className="flex-1 accent-primary"
           />
           <span className="w-7 text-right text-xs tabular-nums">{p.font_size}</span>
         </div>
@@ -98,7 +98,7 @@ export function EducationalObjectInspector({
           value={p.caption || ""}
           onChange={(e) => onUpdatePayload({ caption: e.target.value })}
           placeholder="Optional caption..."
-          className="w-full rounded-lg border border-white/12 bg-[#101411] px-2.5 py-1.5 text-xs text-[#F3F0E8] outline-none focus:border-[#8FAF94]"
+          className="w-full rounded-lg border border-border bg-background px-2.5 py-1.5 text-xs text-foreground outline-none focus:border-primary"
         />
       </div>
     );
@@ -107,8 +107,8 @@ export function EducationalObjectInspector({
   if (obj.type === "number_line") {
     const p = obj.payload as NumberLinePayload;
     return (
-      <div className="space-y-2.5 border-t border-white/10 pt-3">
-        <span className="text-[11px] font-medium uppercase tracking-wider text-[#8FAF94]">
+      <div className="space-y-2.5 border-t border-border pt-3">
+        <span className="text-[11px] font-medium uppercase tracking-wider text-primary">
           Number Line Settings
         </span>
         <div className="grid grid-cols-3 gap-1">
@@ -125,8 +125,8 @@ export function EducationalObjectInspector({
               }
               className={`rounded-md border py-1 text-[11px] capitalize ${
                 p.mode === m
-                  ? "border-[#8FAF94]/50 bg-[#8FAF94]/20 text-[#F3F0E8]"
-                  : "border-white/10 bg-[#101411]/50 text-[#A6B0A8]"
+                  ? "border-primary/50 bg-primary/20 text-foreground"
+                  : "border-border bg-background text-muted-foreground"
               }`}
             >
               {m}
@@ -135,7 +135,7 @@ export function EducationalObjectInspector({
         </div>
         <div className="grid grid-cols-3 gap-1.5">
           <label className="space-y-0.5">
-            <span className="text-[10px] text-[#A6B0A8]">Min</span>
+            <span className="text-[10px] text-muted-foreground">Min</span>
             <input
               type="number"
               disabled={disabled}
@@ -144,11 +144,11 @@ export function EducationalObjectInspector({
                 const v = Number(e.target.value);
                 if (Number.isFinite(v) && v < p.max) onUpdatePayload({ min: v });
               }}
-              className="w-full rounded-md border border-white/12 bg-[#101411] px-2 py-1 text-xs"
+              className="w-full rounded-md border border-border bg-background px-2 py-1 text-xs"
             />
           </label>
           <label className="space-y-0.5">
-            <span className="text-[10px] text-[#A6B0A8]">Max</span>
+            <span className="text-[10px] text-muted-foreground">Max</span>
             <input
               type="number"
               disabled={disabled}
@@ -157,11 +157,11 @@ export function EducationalObjectInspector({
                 const v = Number(e.target.value);
                 if (Number.isFinite(v) && v > p.min) onUpdatePayload({ max: v });
               }}
-              className="w-full rounded-md border border-white/12 bg-[#101411] px-2 py-1 text-xs"
+              className="w-full rounded-md border border-border bg-background px-2 py-1 text-xs"
             />
           </label>
           <label className="space-y-0.5">
-            <span className="text-[10px] text-[#A6B0A8]">Step</span>
+            <span className="text-[10px] text-muted-foreground">Step</span>
             <input
               type="number"
               step="0.25"
@@ -171,7 +171,7 @@ export function EducationalObjectInspector({
                 const v = Number(e.target.value);
                 if (Number.isFinite(v) && v >= 0.05) onUpdatePayload({ step: v });
               }}
-              className="w-full rounded-md border border-white/12 bg-[#101411] px-2 py-1 text-xs"
+              className="w-full rounded-md border border-border bg-background px-2 py-1 text-xs"
             />
           </label>
         </div>
@@ -179,7 +179,7 @@ export function EducationalObjectInspector({
         {/* Markers */}
         <div className="space-y-1">
           <div className="flex items-center justify-between">
-            <span className="text-[11px] text-[#A6B0A8]">Markers</span>
+            <span className="text-[11px] text-muted-foreground">Markers</span>
             <button
               type="button"
               disabled={disabled}
@@ -196,7 +196,7 @@ export function EducationalObjectInspector({
                   ],
                 })
               }
-              className="inline-flex items-center gap-0.5 rounded border border-white/12 px-1.5 py-0.5 text-[10px] text-[#8FAF94]"
+              className="inline-flex items-center gap-0.5 rounded border border-border px-1.5 py-0.5 text-[10px] text-primary"
             >
               <Plus className="h-3 w-3" /> Add
             </button>
@@ -215,7 +215,7 @@ export function EducationalObjectInspector({
                     ),
                   })
                 }
-                className="w-16 rounded border border-white/12 bg-[#101411] px-1.5 py-0.5 text-xs"
+                className="w-16 rounded border border-border bg-background px-1.5 py-0.5 text-xs"
               />
               <input
                 type="text"
@@ -228,7 +228,7 @@ export function EducationalObjectInspector({
                     ),
                   })
                 }
-                className="flex-1 rounded border border-white/12 bg-[#101411] px-1.5 py-0.5 text-xs"
+                className="flex-1 rounded border border-border bg-background px-1.5 py-0.5 text-xs"
               />
               <button
                 type="button"
@@ -238,7 +238,7 @@ export function EducationalObjectInspector({
                     markers: p.markers.filter((x) => x.id !== m.id),
                   })
                 }
-                className="p-1 text-[#D47A6A]"
+                className="p-1 text-destructive"
               >
                 <Trash2 className="h-3 w-3" />
               </button>
@@ -249,7 +249,7 @@ export function EducationalObjectInspector({
         {/* Jumps */}
         <div className="space-y-1">
           <div className="flex items-center justify-between">
-            <span className="text-[11px] text-[#A6B0A8]">Jump Arcs</span>
+            <span className="text-[11px] text-muted-foreground">Jump Arcs</span>
             <button
               type="button"
               disabled={disabled}
@@ -267,7 +267,7 @@ export function EducationalObjectInspector({
                   ],
                 })
               }
-              className="inline-flex items-center gap-0.5 rounded border border-white/12 px-1.5 py-0.5 text-[10px] text-[#8FAF94]"
+              className="inline-flex items-center gap-0.5 rounded border border-border px-1.5 py-0.5 text-[10px] text-primary"
             >
               <Plus className="h-3 w-3" /> Add
             </button>
@@ -286,9 +286,9 @@ export function EducationalObjectInspector({
                     ),
                   })
                 }
-                className="w-12 rounded border border-white/12 bg-[#101411] px-1 py-0.5 text-xs"
+                className="w-12 rounded border border-border bg-background px-1 py-0.5 text-xs"
               />
-              <span className="text-[10px] text-[#A6B0A8]">→</span>
+              <span className="text-[10px] text-muted-foreground">→</span>
               <input
                 type="number"
                 step={p.step}
@@ -301,7 +301,7 @@ export function EducationalObjectInspector({
                     ),
                   })
                 }
-                className="w-12 rounded border border-white/12 bg-[#101411] px-1 py-0.5 text-xs"
+                className="w-12 rounded border border-border bg-background px-1 py-0.5 text-xs"
               />
               <input
                 type="text"
@@ -314,7 +314,7 @@ export function EducationalObjectInspector({
                     ),
                   })
                 }
-                className="flex-1 rounded border border-white/12 bg-[#101411] px-1.5 py-0.5 text-xs"
+                className="flex-1 rounded border border-border bg-background px-1.5 py-0.5 text-xs"
               />
               <button
                 type="button"
@@ -324,7 +324,7 @@ export function EducationalObjectInspector({
                     jumps: p.jumps.filter((x) => x.id !== j.id),
                   })
                 }
-                className="p-1 text-[#D47A6A]"
+                className="p-1 text-destructive"
               >
                 <Trash2 className="h-3 w-3" />
               </button>
@@ -338,13 +338,13 @@ export function EducationalObjectInspector({
   if (obj.type === "coordinate_plane") {
     const p = obj.payload as CoordinatePlanePayload;
     return (
-      <div className="space-y-2.5 border-t border-white/10 pt-3">
-        <span className="text-[11px] font-medium uppercase tracking-wider text-[#8FAF94]">
+      <div className="space-y-2.5 border-t border-border pt-3">
+        <span className="text-[11px] font-medium uppercase tracking-wider text-primary">
           Coordinate Plane &amp; Graphs
         </span>
         <div className="grid grid-cols-2 gap-1.5">
           <label className="space-y-0.5">
-            <span className="text-[10px] text-[#A6B0A8]">X Range (±)</span>
+            <span className="text-[10px] text-muted-foreground">X Range (±)</span>
             <input
               type="number"
               min={2}
@@ -355,11 +355,11 @@ export function EducationalObjectInspector({
                 const v = Math.max(2, Math.min(50, Number(e.target.value) || 6));
                 onUpdatePayload({ x_min: -v, x_max: v });
               }}
-              className="w-full rounded border border-white/12 bg-[#101411] px-2 py-1 text-xs"
+              className="w-full rounded border border-border bg-background px-2 py-1 text-xs"
             />
           </label>
           <label className="space-y-0.5">
-            <span className="text-[10px] text-[#A6B0A8]">Y Range (±)</span>
+            <span className="text-[10px] text-muted-foreground">Y Range (±)</span>
             <input
               type="number"
               min={2}
@@ -370,7 +370,7 @@ export function EducationalObjectInspector({
                 const v = Math.max(2, Math.min(50, Number(e.target.value) || 6));
                 onUpdatePayload({ y_min: -v, y_max: v });
               }}
-              className="w-full rounded border border-white/12 bg-[#101411] px-2 py-1 text-xs"
+              className="w-full rounded border border-border bg-background px-2 py-1 text-xs"
             />
           </label>
         </div>
@@ -378,7 +378,7 @@ export function EducationalObjectInspector({
         {/* Functions */}
         <div className="space-y-1.5">
           <div className="flex items-center justify-between">
-            <span className="text-[11px] text-[#A6B0A8]">Functions y = f(x)</span>
+            <span className="text-[11px] text-muted-foreground">Functions y = f(x)</span>
             <button
               type="button"
               disabled={disabled || (p.functions?.length ?? 0) >= 8}
@@ -399,7 +399,7 @@ export function EducationalObjectInspector({
                   ],
                 })
               }
-              className="inline-flex items-center gap-0.5 rounded border border-white/12 px-1.5 py-0.5 text-[10px] text-[#8FAF94]"
+              className="inline-flex items-center gap-0.5 rounded border border-border px-1.5 py-0.5 text-[10px] text-primary"
             >
               <Plus className="h-3 w-3" /> Add f(x)
             </button>
@@ -422,8 +422,8 @@ export function EducationalObjectInspector({
                     })
                   }
                   placeholder="2*x + 1"
-                  className={`flex-1 rounded border bg-[#101411] px-2 py-1 font-mono text-xs outline-none ${
-                    valid ? "border-white/12" : "border-[#D47A6A]"
+                  className={`flex-1 rounded border bg-background px-2 py-1 font-mono text-xs outline-none ${
+                    valid ? "border-border" : "border-destructive"
                   }`}
                 />
                 <button
@@ -434,7 +434,7 @@ export function EducationalObjectInspector({
                       functions: p.functions.filter((f) => f.id !== fn.id),
                     })
                   }
-                  className="p-1 text-[#D47A6A]"
+                  className="p-1 text-destructive"
                 >
                   <Trash2 className="h-3 w-3" />
                 </button>
@@ -446,7 +446,7 @@ export function EducationalObjectInspector({
         {/* Points */}
         <div className="space-y-1">
           <div className="flex items-center justify-between">
-            <span className="text-[11px] text-[#A6B0A8]">Plotted Points</span>
+            <span className="text-[11px] text-muted-foreground">Plotted Points</span>
             <button
               type="button"
               disabled={disabled}
@@ -458,7 +458,7 @@ export function EducationalObjectInspector({
                   ],
                 })
               }
-              className="inline-flex items-center gap-0.5 rounded border border-white/12 px-1.5 py-0.5 text-[10px] text-[#8FAF94]"
+              className="inline-flex items-center gap-0.5 rounded border border-border px-1.5 py-0.5 text-[10px] text-primary"
             >
               <Plus className="h-3 w-3" /> Point
             </button>
@@ -478,7 +478,7 @@ export function EducationalObjectInspector({
                     ),
                   });
                 }}
-                className="w-12 rounded border border-white/12 bg-[#101411] px-1 py-0.5 text-xs"
+                className="w-12 rounded border border-border bg-background px-1 py-0.5 text-xs"
               />
               <input
                 type="number"
@@ -493,7 +493,7 @@ export function EducationalObjectInspector({
                     ),
                   });
                 }}
-                className="w-12 rounded border border-white/12 bg-[#101411] px-1 py-0.5 text-xs"
+                className="w-12 rounded border border-border bg-background px-1 py-0.5 text-xs"
               />
               <input
                 type="text"
@@ -506,7 +506,7 @@ export function EducationalObjectInspector({
                     ),
                   })
                 }
-                className="flex-1 rounded border border-white/12 bg-[#101411] px-1.5 py-0.5 text-xs"
+                className="flex-1 rounded border border-border bg-background px-1.5 py-0.5 text-xs"
               />
               <button
                 type="button"
@@ -516,7 +516,7 @@ export function EducationalObjectInspector({
                     points: p.points.filter((x) => x.id !== pt.id),
                   })
                 }
-                className="p-1 text-[#D47A6A]"
+                className="p-1 text-destructive"
               >
                 <Trash2 className="h-3 w-3" />
               </button>
@@ -530,8 +530,8 @@ export function EducationalObjectInspector({
   if (obj.type === "geometry_tool") {
     const p = obj.payload as GeometryToolPayload;
     return (
-      <div className="space-y-2.5 border-t border-white/10 pt-3">
-        <span className="text-[11px] font-medium uppercase tracking-wider text-[#8FAF94]">
+      <div className="space-y-2.5 border-t border-border pt-3">
+        <span className="text-[11px] font-medium uppercase tracking-wider text-primary">
           Geometry Tool ({p.tool_kind.replace("_", " ")})
         </span>
         {p.tool_kind === "ruler" && (
@@ -545,8 +545,8 @@ export function EducationalObjectInspector({
                   onClick={() => onUpdatePayload({ units: u })}
                   className={`rounded-md border py-1 text-xs uppercase ${
                     p.units === u
-                      ? "border-[#8FAF94]/50 bg-[#8FAF94]/20 text-[#F3F0E8]"
-                      : "border-white/10 bg-[#101411]/60 text-[#A6B0A8]"
+                      ? "border-primary/50 bg-primary/20 text-foreground"
+                      : "border-border bg-background text-muted-foreground"
                   }`}
                 >
                   {u}
@@ -554,7 +554,7 @@ export function EducationalObjectInspector({
               ))}
             </div>
             <div className="flex items-center gap-2">
-              <span className="text-xs text-[#A6B0A8]">Length</span>
+              <span className="text-xs text-muted-foreground">Length</span>
               <input
                 type="range"
                 min={5}
@@ -564,7 +564,7 @@ export function EducationalObjectInspector({
                 onChange={(e) =>
                   onUpdatePayload({ length_units: Number(e.target.value) })
                 }
-                className="flex-1 accent-[#8FAF94]"
+                className="flex-1 accent-primary"
               />
               <span className="w-10 text-right text-xs tabular-nums">
                 {p.length_units} {p.units}
@@ -575,8 +575,8 @@ export function EducationalObjectInspector({
         {p.tool_kind === "protractor" && (
           <div className="space-y-1.5">
             <div className="flex items-center justify-between text-xs">
-              <span className="text-[#A6B0A8]">Angle Ray</span>
-              <span className="font-semibold text-[#D6C29F]">
+              <span className="text-muted-foreground">Angle Ray</span>
+              <span className="font-semibold text-ochre">
                 {Math.round(p.angle_deg)}°
               </span>
             </div>
@@ -587,13 +587,13 @@ export function EducationalObjectInspector({
               disabled={disabled}
               value={p.angle_deg}
               onChange={(e) => onUpdatePayload({ angle_deg: Number(e.target.value) })}
-              className="w-full accent-[#8FAF94]"
+              className="w-full accent-primary"
             />
           </div>
         )}
         {p.tool_kind === "polygon" && (
           <div className="space-y-2">
-            <p className="text-[11px] text-[#A6B0A8]">
+            <p className="text-[11px] text-muted-foreground">
               Drag golden corner handles directly on the canvas to explore live angles.
             </p>
             <div className="grid grid-cols-3 gap-1">
@@ -609,7 +609,7 @@ export function EducationalObjectInspector({
                     ],
                   })
                 }
-                className="rounded border border-white/10 bg-[#101411]/60 py-1 text-[11px]"
+                className="rounded border border-border bg-background py-1 text-[11px]"
               >
                 Triangle
               </button>
@@ -626,7 +626,7 @@ export function EducationalObjectInspector({
                     ],
                   })
                 }
-                className="rounded border border-white/10 bg-[#101411]/60 py-1 text-[11px]"
+                className="rounded border border-border bg-background py-1 text-[11px]"
               >
                 Quad
               </button>
@@ -644,7 +644,7 @@ export function EducationalObjectInspector({
                     ],
                   })
                 }
-                className="rounded border border-white/10 bg-[#101411]/60 py-1 text-[11px]"
+                className="rounded border border-border bg-background py-1 text-[11px]"
               >
                 Pentagon
               </button>
@@ -658,7 +658,7 @@ export function EducationalObjectInspector({
                 onChange={(e) =>
                   onUpdatePayload({ show_measurements: e.target.checked })
                 }
-                className="accent-[#8FAF94]"
+                className="accent-primary"
               />
             </label>
           </div>
@@ -666,7 +666,7 @@ export function EducationalObjectInspector({
         {p.tool_kind === "fraction_bar" && (
           <div className="grid grid-cols-2 gap-2">
             <label className="space-y-0.5">
-              <span className="text-[10px] text-[#A6B0A8]">Shaded Parts</span>
+              <span className="text-[10px] text-muted-foreground">Shaded Parts</span>
               <input
                 type="number"
                 min={0}
@@ -677,11 +677,11 @@ export function EducationalObjectInspector({
                   const n = Math.max(0, Math.min(p.denominator, Number(e.target.value) || 0));
                   onUpdatePayload({ numerator: n, label: `${n}/${p.denominator}` });
                 }}
-                className="w-full rounded border border-white/12 bg-[#101411] px-2 py-1 text-xs"
+                className="w-full rounded border border-border bg-background px-2 py-1 text-xs"
               />
             </label>
             <label className="space-y-0.5">
-              <span className="text-[10px] text-[#A6B0A8]">Total Parts</span>
+              <span className="text-[10px] text-muted-foreground">Total Parts</span>
               <input
                 type="number"
                 min={1}
@@ -693,7 +693,7 @@ export function EducationalObjectInspector({
                   const n = Math.min(p.numerator, d);
                   onUpdatePayload({ denominator: d, numerator: n, label: `${n}/${d}` });
                 }}
-                className="w-full rounded border border-white/12 bg-[#101411] px-2 py-1 text-xs"
+                className="w-full rounded border border-border bg-background px-2 py-1 text-xs"
               />
             </label>
           </div>
@@ -705,8 +705,8 @@ export function EducationalObjectInspector({
   if (obj.type === "diagram_node") {
     const p = obj.payload as DiagramNodePayload;
     return (
-      <div className="space-y-2.5 border-t border-white/10 pt-3">
-        <span className="text-[11px] font-medium uppercase tracking-wider text-[#8FAF94]">
+      <div className="space-y-2.5 border-t border-border pt-3">
+        <span className="text-[11px] font-medium uppercase tracking-wider text-primary">
           Diagram / Mind-Map Node
         </span>
         <div className="grid grid-cols-3 gap-1">
@@ -727,8 +727,8 @@ export function EducationalObjectInspector({
               onClick={() => onUpdatePayload({ node_kind: k })}
               className={`rounded border px-1 py-1 text-[10px] capitalize ${
                 p.node_kind === k
-                  ? "border-[#8FAF94]/50 bg-[#8FAF94]/20 text-[#F3F0E8]"
-                  : "border-white/10 bg-[#101411]/60 text-[#A6B0A8]"
+                  ? "border-primary/50 bg-primary/20 text-foreground"
+                  : "border-border bg-background text-muted-foreground"
               }`}
             >
               {k.replace("_", " ")}
@@ -741,7 +741,7 @@ export function EducationalObjectInspector({
           value={p.title}
           onChange={(e) => onUpdatePayload({ title: e.target.value })}
           placeholder="Node title"
-          className="w-full rounded-lg border border-white/12 bg-[#101411] px-2.5 py-1.5 text-xs"
+          className="w-full rounded-lg border border-border bg-background px-2.5 py-1.5 text-xs"
         />
         <input
           type="text"
@@ -749,7 +749,7 @@ export function EducationalObjectInspector({
           value={p.subtitle || ""}
           onChange={(e) => onUpdatePayload({ subtitle: e.target.value })}
           placeholder="Subtitle / detail (optional)"
-          className="w-full rounded-lg border border-white/12 bg-[#101411] px-2.5 py-1.5 text-xs"
+          className="w-full rounded-lg border border-border bg-background px-2.5 py-1.5 text-xs"
         />
       </div>
     );
@@ -758,8 +758,8 @@ export function EducationalObjectInspector({
   if (obj.type === "chart") {
     const p = obj.payload as ChartPayload;
     return (
-      <div className="space-y-2.5 border-t border-white/10 pt-3">
-        <span className="text-[11px] font-medium uppercase tracking-wider text-[#8FAF94]">
+      <div className="space-y-2.5 border-t border-border pt-3">
+        <span className="text-[11px] font-medium uppercase tracking-wider text-primary">
           Chart Data &amp; Type
         </span>
         <div className="grid grid-cols-3 gap-1">
@@ -771,8 +771,8 @@ export function EducationalObjectInspector({
               onClick={() => onUpdatePayload({ chart_kind: k })}
               className={`rounded border py-1 text-xs capitalize ${
                 p.chart_kind === k
-                  ? "border-[#8FAF94]/50 bg-[#8FAF94]/20 text-[#F3F0E8]"
-                  : "border-white/10 bg-[#101411]/60 text-[#A6B0A8]"
+                  ? "border-primary/50 bg-primary/20 text-foreground"
+                  : "border-border bg-background text-muted-foreground"
               }`}
             >
               {k}
@@ -785,11 +785,11 @@ export function EducationalObjectInspector({
           value={p.title}
           onChange={(e) => onUpdatePayload({ title: e.target.value })}
           placeholder="Chart title"
-          className="w-full rounded-lg border border-white/12 bg-[#101411] px-2.5 py-1.5 text-xs"
+          className="w-full rounded-lg border border-border bg-background px-2.5 py-1.5 text-xs"
         />
         <div className="space-y-1">
           <div className="flex items-center justify-between">
-            <span className="text-[11px] text-[#A6B0A8]">Data Points</span>
+            <span className="text-[11px] text-muted-foreground">Data Points</span>
             <button
               type="button"
               disabled={disabled || p.data.length >= 16}
@@ -808,7 +808,7 @@ export function EducationalObjectInspector({
                   ],
                 })
               }
-              className="inline-flex items-center gap-0.5 rounded border border-white/12 px-1.5 py-0.5 text-[10px] text-[#8FAF94]"
+              className="inline-flex items-center gap-0.5 rounded border border-border px-1.5 py-0.5 text-[10px] text-primary"
             >
               <Plus className="h-3 w-3" /> Row
             </button>
@@ -826,7 +826,7 @@ export function EducationalObjectInspector({
                     ),
                   })
                 }
-                className="flex-1 rounded border border-white/12 bg-[#101411] px-1.5 py-0.5 text-xs"
+                className="flex-1 rounded border border-border bg-background px-1.5 py-0.5 text-xs"
               />
               <input
                 type="number"
@@ -841,7 +841,7 @@ export function EducationalObjectInspector({
                     ),
                   });
                 }}
-                className="w-16 rounded border border-white/12 bg-[#101411] px-1.5 py-0.5 text-xs"
+                className="w-16 rounded border border-border bg-background px-1.5 py-0.5 text-xs"
               />
               {p.data.length > 1 && (
                 <button
@@ -852,7 +852,7 @@ export function EducationalObjectInspector({
                       data: p.data.filter((_, rIdx) => rIdx !== idx),
                     })
                   }
-                  className="p-1 text-[#D47A6A]"
+                  className="p-1 text-destructive"
                 >
                   <Trash2 className="h-3 w-3" />
                 </button>
@@ -867,17 +867,17 @@ export function EducationalObjectInspector({
   if (obj.type === "english_tiles") {
     const p = obj.payload as EnglishTilesPayload;
     return (
-      <div className="space-y-2.5 border-t border-white/10 pt-3">
+      <div className="space-y-2.5 border-t border-border pt-3">
         <div className="flex items-center justify-between">
-          <span className="text-[11px] font-medium uppercase tracking-wider text-[#8FAF94]">
+          <span className="text-[11px] font-medium uppercase tracking-wider text-primary">
             English Grammar &amp; Syllables
           </span>
           <button
             type="button"
             onClick={() => speakEducationalText(p.sentence, p.speech_rate || 0.95)}
-            className="inline-flex items-center gap-1 rounded-full border border-[#8FAF94]/40 bg-[#8FAF94]/15 px-2 py-0.5 text-[10px] text-[#F3F0E8]"
+            className="inline-flex items-center gap-1 rounded-full border border-primary/40 bg-primary/15 px-2 py-0.5 text-[10px] text-foreground"
           >
-            <Volume2 className="h-3 w-3 text-[#8FAF94]" /> Speak
+            <Volume2 className="h-3 w-3 text-primary" /> Speak
           </button>
         </div>
         <textarea
@@ -892,7 +892,7 @@ export function EducationalObjectInspector({
             });
           }}
           placeholder="Type any English sentence..."
-          className="w-full rounded-lg border border-white/12 bg-[#101411] px-2.5 py-1.5 text-xs text-[#F3F0E8] outline-none focus:border-[#8FAF94]"
+          className="w-full rounded-lg border border-border bg-background px-2.5 py-1.5 text-xs text-foreground outline-none focus:border-primary"
         />
         <div className="grid grid-cols-3 gap-1">
           {(["grammar", "syllables", "both"] as const).map((m) => (
@@ -903,8 +903,8 @@ export function EducationalObjectInspector({
               onClick={() => onUpdatePayload({ mode: m })}
               className={`rounded border py-1 text-[11px] capitalize ${
                 p.mode === m
-                  ? "border-[#8FAF94]/50 bg-[#8FAF94]/20 text-[#F3F0E8]"
-                  : "border-white/10 bg-[#101411]/60 text-[#A6B0A8]"
+                  ? "border-primary/50 bg-primary/20 text-foreground"
+                  : "border-border bg-background text-muted-foreground"
               }`}
             >
               {m}
@@ -912,7 +912,7 @@ export function EducationalObjectInspector({
           ))}
         </div>
         <div className="flex items-center gap-2">
-          <span className="text-xs text-[#A6B0A8]">Speech Rate</span>
+          <span className="text-xs text-muted-foreground">Speech Rate</span>
           <input
             type="range"
             min={0.6}
@@ -923,7 +923,7 @@ export function EducationalObjectInspector({
             onChange={(e) =>
               onUpdatePayload({ speech_rate: Number(e.target.value) })
             }
-            className="flex-1 accent-[#8FAF94]"
+            className="flex-1 accent-primary"
           />
           <span className="w-9 text-right text-xs tabular-nums">
             {(p.speech_rate || 0.95).toFixed(2)}x
@@ -936,18 +936,18 @@ export function EducationalObjectInspector({
   if (obj.type === "sticker") {
     const p = obj.payload as StickerPayload;
     return (
-      <div className="space-y-2.5 border-t border-white/10 pt-3">
+      <div className="space-y-2.5 border-t border-border pt-3">
         <div className="flex items-center justify-between">
-          <span className="text-[11px] font-medium uppercase tracking-wider text-[#8FAF94]">
+          <span className="text-[11px] font-medium uppercase tracking-wider text-primary">
             Educational Sticker
           </span>
           {p.label && (
             <button
               type="button"
               onClick={() => speakEducationalText(p.label || "")}
-              className="inline-flex items-center gap-1 rounded-full border border-[#8FAF94]/40 bg-[#8FAF94]/15 px-2 py-0.5 text-[10px]"
+              className="inline-flex items-center gap-1 rounded-full border border-primary/40 bg-primary/15 px-2 py-0.5 text-[10px]"
             >
-              <Volume2 className="h-3 w-3 text-[#8FAF94]" /> Read
+              <Volume2 className="h-3 w-3 text-primary" /> Read
             </button>
           )}
         </div>
@@ -966,8 +966,8 @@ export function EducationalObjectInspector({
               }
               className={`rounded-lg border py-1 text-lg ${
                 p.sticker_id === item.id
-                  ? "border-[#D6C29F] bg-[#D6C29F]/15"
-                  : "border-white/10 bg-[#101411]/60"
+                  ? "border-ochre bg-ochre/15"
+                  : "border-border bg-background"
               }`}
             >
               {item.emoji}
@@ -980,7 +980,7 @@ export function EducationalObjectInspector({
           value={p.label || ""}
           onChange={(e) => onUpdatePayload({ label: e.target.value })}
           placeholder="Sticker caption"
-          className="w-full rounded-lg border border-white/12 bg-[#101411] px-2.5 py-1.5 text-xs"
+          className="w-full rounded-lg border border-border bg-background px-2.5 py-1.5 text-xs"
         />
         <label className="flex items-center justify-between text-xs">
           <span>Show Caption</span>
@@ -989,7 +989,7 @@ export function EducationalObjectInspector({
             disabled={disabled}
             checked={p.show_label}
             onChange={(e) => onUpdatePayload({ show_label: e.target.checked })}
-            className="accent-[#8FAF94]"
+            className="accent-primary"
           />
         </label>
       </div>
@@ -999,13 +999,13 @@ export function EducationalObjectInspector({
   if (obj.type === "resource_object") {
     const p = obj.payload as ResourceObjectPayload;
     return (
-      <div className="space-y-2.5 border-t border-white/10 pt-3">
-        <span className="text-[11px] font-medium uppercase tracking-wider text-[#D6C29F]">
+      <div className="space-y-2.5 border-t border-border pt-3">
+        <span className="text-[11px] font-medium uppercase tracking-wider text-ochre">
           Reference Attachment (Read-Only)
         </span>
-        <div className="rounded-lg border border-white/10 bg-[#101411]/70 px-2.5 py-2 text-xs text-[#F3F0E8]">
+        <div className="rounded-lg border border-border bg-background px-2.5 py-2 text-xs text-foreground">
           <p className="truncate font-medium">{p.filename}</p>
-          <p className="mt-0.5 text-[10px] text-[#A6B0A8]">
+          <p className="mt-0.5 text-[10px] text-muted-foreground">
             {p.content_type || "Reference file"} · Preserved untouched per TutorGrid policy
           </p>
         </div>
@@ -1015,7 +1015,7 @@ export function EducationalObjectInspector({
           value={p.caption || ""}
           onChange={(e) => onUpdatePayload({ caption: e.target.value })}
           placeholder="Optional board caption..."
-          className="w-full rounded-lg border border-white/12 bg-[#101411] px-2.5 py-1.5 text-xs text-[#F3F0E8] outline-none focus:border-[#8FAF94]"
+          className="w-full rounded-lg border border-border bg-background px-2.5 py-1.5 text-xs text-foreground outline-none focus:border-primary"
         />
         <input
           type="text"
@@ -1023,7 +1023,7 @@ export function EducationalObjectInspector({
           value={p.presentation_cue || ""}
           onChange={(e) => onUpdatePayload({ presentation_cue: e.target.value })}
           placeholder="Teaching cue (e.g. Open page 3)"
-          className="w-full rounded-lg border border-white/12 bg-[#101411] px-2.5 py-1.5 text-xs text-[#F3F0E8] outline-none focus:border-[#8FAF94]"
+          className="w-full rounded-lg border border-border bg-background px-2.5 py-1.5 text-xs text-foreground outline-none focus:border-primary"
         />
       </div>
     );
@@ -1033,13 +1033,13 @@ export function EducationalObjectInspector({
     const p = obj.payload as ActivityObjectPayload;
     const actObj = obj as WhiteboardObject<ActivityObjectPayload>;
     return (
-      <div className="space-y-2.5 border-t border-white/10 pt-3">
-        <span className="text-[11px] font-medium uppercase tracking-wider text-[#8FAF94]">
+      <div className="space-y-2.5 border-t border-border pt-3">
+        <span className="text-[11px] font-medium uppercase tracking-wider text-primary">
           Embedded Educational Activity
         </span>
-        <div className="rounded-lg border border-white/10 bg-[#101411]/70 px-2.5 py-2 text-xs text-[#F3F0E8]">
+        <div className="rounded-lg border border-border bg-background px-2.5 py-2 text-xs text-foreground">
           <p className="truncate font-medium">{p.title || "Activity"}</p>
-          <p className="mt-0.5 text-[10px] text-[#A6B0A8]">
+          <p className="mt-0.5 text-[10px] text-muted-foreground">
             {p.activity_type === "sort_match"
               ? "PixiJS Interactive Sort & Match"
               : "Quick Quiz Check"}
@@ -1054,9 +1054,9 @@ export function EducationalObjectInspector({
             <button
               type="button"
               onClick={() => onConfigureActivity(actObj)}
-              className="inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-white/15 bg-white/5 px-3 py-1.5 text-xs font-medium text-[#F3F0E8] hover:border-[#8FAF94]/50 hover:bg-[#8FAF94]/12"
+              className="inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-border bg-muted/60 px-3 py-1.5 text-xs font-medium text-foreground hover:border-primary/50 hover:bg-primary/12"
             >
-              <SlidersHorizontal className="h-3.5 w-3.5 text-[#D6C29F]" />
+              <SlidersHorizontal className="h-3.5 w-3.5 text-ochre" />
               Configure Questions &amp; Preview
             </button>
           )}
@@ -1064,7 +1064,7 @@ export function EducationalObjectInspector({
             <button
               type="button"
               onClick={() => onMonitorActivityRun(actObj)}
-              className="inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-lg bg-[#8FAF94] px-3 py-1.5 text-xs font-semibold text-[#101411] hover:bg-[#9ec0a3]"
+              className="inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-lg bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground hover:bg-primary/90"
             >
               Launch / Monitor Live Run
             </button>

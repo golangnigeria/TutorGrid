@@ -77,12 +77,12 @@ function fileTypeLabel(mime: string): string {
 
 function ResourceIcon({ mime }: { mime: string }) {
   if (mime.startsWith("image/")) {
-    return <FileImage className="h-4 w-4 text-[#8FAF94]" aria-hidden="true" />;
+    return <FileImage className="h-4 w-4 text-primary" aria-hidden="true" />;
   }
   if (mime.includes("presentation") || mime.includes("powerpoint")) {
-    return <FileSpreadsheet className="h-4 w-4 text-[#D6C29F]" aria-hidden="true" />;
+    return <FileSpreadsheet className="h-4 w-4 text-ochre" aria-hidden="true" />;
   }
-  return <FileText className="h-4 w-4 text-[#8FAF94]" aria-hidden="true" />;
+  return <FileText className="h-4 w-4 text-primary" aria-hidden="true" />;
 }
 
 export function ResourcesView({ me }: ResourcesViewProps) {
@@ -189,7 +189,7 @@ export function ResourcesView({ me }: ResourcesViewProps) {
     }
   };
 
-  // Strictly download via Content-Disposition: attachment — NEVER render unscanned files inline.
+  // Strictly download via Content-Disposition: attachment: NEVER render unscanned files inline.
   const handleDownload = async (item: ResourceItem) => {
     setDownloadingId(item.id);
     try {
@@ -240,9 +240,9 @@ export function ResourcesView({ me }: ResourcesViewProps) {
 
   if (!activeMembership) {
     return (
-      <section className="rounded-2xl border border-[#F3F0E8]/14 bg-[#181F1A]/82 p-6 backdrop-blur-md">
-        <h1 className="font-display text-2xl font-semibold text-[#F3F0E8]">Resource Library</h1>
-        <p className="mt-2 text-sm text-[#A6B0A8]">
+      <section className="rounded-2xl border border-border bg-card p-6 backdrop-blur-md">
+        <h1 className="font-display text-2xl font-semibold text-foreground">Resource Library</h1>
+        <p className="mt-2 text-sm text-muted-foreground">
           Select an active Teaching Space in the top-left workspace pill to manage resources.
         </p>
       </section>
@@ -251,14 +251,14 @@ export function ResourcesView({ me }: ResourcesViewProps) {
 
   if (isLearner) {
     return (
-      <section className="mx-auto max-w-xl rounded-2xl border border-[#D6C29F]/30 bg-[#181F1A]/84 p-6 backdrop-blur-md">
-        <div className="flex items-center gap-2.5 text-[#D6C29F]">
+      <section className="mx-auto max-w-xl rounded-2xl border border-ochre/30 bg-card p-6 backdrop-blur-md">
+        <div className="flex items-center gap-2.5 text-ochre">
           <ShieldAlert className="h-5 w-5" aria-hidden="true" />
-          <h1 className="font-display text-xl font-semibold text-[#F3F0E8]">
+          <h1 className="font-display text-xl font-semibold text-foreground">
             Teacher &amp; Admin Library Only
           </h1>
         </div>
-        <p className="mt-2 text-sm leading-relaxed text-[#A6B0A8]">
+        <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
           The workspace Resource Library is restricted to teachers and organization admins.
           Reference materials attached to published lessons will be available inside your lessons
           and live classrooms.
@@ -277,18 +277,18 @@ export function ResourcesView({ me }: ResourcesViewProps) {
       className="space-y-6"
     >
       {/* Header & Upload Dropzone */}
-      <section className="rounded-2xl border border-[#F3F0E8]/14 bg-[#181F1A]/82 p-6 backdrop-blur-md">
+      <section className="rounded-2xl border border-border bg-card p-6 backdrop-blur-md">
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h1 className="font-display text-2xl font-semibold tracking-tight text-[#F3F0E8]">
+            <h1 className="font-display text-2xl font-semibold tracking-tight text-foreground">
               Resource Library
             </h1>
-            <p className="mt-1 text-sm text-[#A6B0A8]">
+            <p className="mt-1 text-sm text-muted-foreground">
               Upload reference PDFs, slides, and images directly to private Backblaze B2 storage for{" "}
-              <span className="text-[#F3F0E8]">{activeMembership.tenant_name}</span>.
+              <span className="text-foreground">{activeMembership.tenant_name}</span>.
             </p>
           </div>
-          <span className="inline-flex w-fit items-center rounded-full border border-[#8FAF94]/30 bg-[#8FAF94]/10 px-3 py-1 text-[11px] font-medium text-[#8FAF94]">
+          <span className="inline-flex w-fit items-center rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-[11px] font-medium text-primary">
             Direct B2 Storage · Cloudmersive Malware Gate
           </span>
         </div>
@@ -302,20 +302,20 @@ export function ResourcesView({ me }: ResourcesViewProps) {
           onDrop={handleDrop}
           className={`mt-5 flex flex-col items-center justify-center rounded-2xl border border-dashed px-6 py-8 text-center transition-colors ${
             dragging
-              ? "border-[#8FAF94] bg-[#8FAF94]/12"
-              : "border-[#F3F0E8]/20 bg-[#101411]/60 hover:border-[#8FAF94]/50"
+              ? "border-primary bg-primary/12"
+              : "border-border bg-background hover:border-primary/50"
           }`}
         >
-          <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-[#8FAF94]/35 bg-[#8FAF94]/12 text-[#8FAF94]">
+          <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-primary/35 bg-primary/12 text-primary">
             <UploadCloud className="h-5 w-5" aria-hidden="true" />
           </div>
 
           {uploadStage.state === "idle" ? (
             <>
-              <p className="mt-3 text-sm font-medium text-[#F3F0E8]">
+              <p className="mt-3 text-sm font-medium text-foreground">
                 Drag and drop a file here, or browse from your device
               </p>
-              <p className="mt-1 text-xs text-[#A6B0A8]">
+              <p className="mt-1 text-xs text-muted-foreground">
                 PNG, JPEG, WebP, PDF, PPT, or PPTX · Up to 25 MB · Stored as reference material
               </p>
               <input
@@ -330,15 +330,15 @@ export function ResourcesView({ me }: ResourcesViewProps) {
                 whileTap={{ scale: 0.985 }}
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
-                className="mt-4 inline-flex min-h-10 cursor-pointer items-center justify-center rounded-xl bg-[#8FAF94] px-5 py-2 text-xs font-semibold text-[#101411] transition-colors hover:bg-[#A3C2A8] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D6C29F]"
+                className="mt-4 inline-flex min-h-10 cursor-pointer items-center justify-center rounded-xl bg-primary px-5 py-2 text-xs font-semibold text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
               >
                 Choose File to Upload
               </motion.button>
             </>
           ) : (
             <div role="status" className="mt-3 flex flex-col items-center gap-1.5">
-              <span className="h-2 w-2 animate-pulse rounded-full bg-[#8FAF94]" />
-              <p className="text-sm font-medium text-[#F3F0E8]">
+              <span className="h-2 w-2 animate-pulse rounded-full bg-primary" />
+              <p className="text-sm font-medium text-foreground">
                 {uploadStage.state === "preparing" && `Preparing secure upload for ${uploadStage.filename}...`}
                 {uploadStage.state === "uploading" && `Uploading ${uploadStage.filename} directly to Backblaze B2...`}
                 {uploadStage.state === "verifying" && `Verifying file signature & package structure...`}
@@ -350,7 +350,7 @@ export function ResourcesView({ me }: ResourcesViewProps) {
         {uploadError && (
           <p
             role="alert"
-            className="mt-4 rounded-xl border border-[#D97373]/40 bg-[#101411]/85 px-4 py-2.5 text-sm text-[#F4C2C2]"
+            className="mt-4 rounded-xl border border-destructive/40 bg-background px-4 py-2.5 text-sm text-destructive"
           >
             {uploadError}
           </p>
@@ -358,17 +358,17 @@ export function ResourcesView({ me }: ResourcesViewProps) {
       </section>
 
       {/* Search, Filter & Resource List */}
-      <section className="rounded-2xl border border-[#F3F0E8]/14 bg-[#181F1A]/82 p-6 backdrop-blur-md">
+      <section className="rounded-2xl border border-border bg-card p-6 backdrop-blur-md">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-2">
-            <FolderOpen className="h-4 w-4 text-[#8FAF94]" aria-hidden="true" />
-            <h2 className="text-base font-semibold text-[#F3F0E8]">Uploaded Resources</h2>
+            <FolderOpen className="h-4 w-4 text-primary" aria-hidden="true" />
+            <h2 className="text-base font-semibold text-foreground">Uploaded Resources</h2>
           </div>
 
           <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
             <div className="relative">
               <Search
-                className="pointer-events-none absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 text-[#A6B0A8]"
+                className="pointer-events-none absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground"
                 aria-hidden="true"
               />
               <input
@@ -377,11 +377,11 @@ export function ResourcesView({ me }: ResourcesViewProps) {
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Search by filename..."
-                className="min-h-10 w-full rounded-xl border border-[#F3F0E8]/16 bg-[#101411]/85 py-1.5 pr-3 pl-9 text-xs text-[#F3F0E8] placeholder:text-[#7E8A80] focus-visible:border-[#8FAF94] focus-visible:outline-2 focus-visible:outline-[#8FAF94]/40 sm:w-52"
+                className="min-h-10 w-full rounded-xl border border-border bg-background py-1.5 pr-3 pl-9 text-xs text-foreground placeholder:text-muted-foreground focus-visible:border-primary focus-visible:outline-2 focus-visible:outline-ring sm:w-52"
               />
             </div>
 
-            <div className="flex flex-wrap items-center gap-1 rounded-xl border border-[#F3F0E8]/12 bg-[#101411]/70 p-1">
+            <div className="flex flex-wrap items-center gap-1 rounded-xl border border-border bg-background p-1">
               {categoryOptions.map((opt) => {
                 const active = category === opt.id;
                 return (
@@ -391,8 +391,8 @@ export function ResourcesView({ me }: ResourcesViewProps) {
                     onClick={() => setCategory(opt.id)}
                     className={`cursor-pointer rounded-lg px-2.5 py-1 text-xs font-medium transition-colors ${
                       active
-                        ? "bg-[#8FAF94]/20 text-[#F3F0E8]"
-                        : "text-[#A6B0A8] hover:text-[#F3F0E8]"
+                        ? "bg-primary/20 text-foreground"
+                        : "text-muted-foreground hover:text-foreground"
                     }`}
                   >
                     {opt.label}
@@ -404,7 +404,7 @@ export function ResourcesView({ me }: ResourcesViewProps) {
         </div>
 
         {listState === "loading" && (
-          <p role="status" className="mt-5 text-sm text-[#A6B0A8]">
+          <p role="status" className="mt-5 text-sm text-muted-foreground">
             Loading resources...
           </p>
         )}
@@ -412,16 +412,16 @@ export function ResourcesView({ me }: ResourcesViewProps) {
         {listState === "error" && (
           <p
             role="alert"
-            className="mt-5 rounded-xl border border-[#D97373]/40 bg-[#101411]/85 px-4 py-3 text-sm text-[#F4C2C2]"
+            className="mt-5 rounded-xl border border-destructive/40 bg-background px-4 py-3 text-sm text-destructive"
           >
             {listError}
           </p>
         )}
 
         {listState === "loaded" && resources.length === 0 && (
-          <div className="mt-5 rounded-xl border border-[#F3F0E8]/10 bg-[#101411]/55 px-4 py-8 text-center">
-            <p className="text-sm font-medium text-[#F3F0E8]">No resources found</p>
-            <p className="mt-1 text-xs text-[#A6B0A8]">
+          <div className="mt-5 rounded-xl border border-border bg-background px-4 py-8 text-center">
+            <p className="text-sm font-medium text-foreground">No resources found</p>
+            <p className="mt-1 text-xs text-muted-foreground">
               {search || category !== "all"
                 ? "Try clearing your search or category filter."
                 : "Upload your first PDF, PowerPoint deck, or image above."}
@@ -430,7 +430,7 @@ export function ResourcesView({ me }: ResourcesViewProps) {
         )}
 
         {listState === "loaded" && resources.length > 0 && (
-          <ul className="mt-4 divide-y divide-[#F3F0E8]/10">
+          <ul className="mt-4 divide-y divide-border">
             {resources.map((item) => {
               const canDelete = isAdmin || item.uploaded_by_user_id === me.user.id;
               return (
@@ -439,35 +439,35 @@ export function ResourcesView({ me }: ResourcesViewProps) {
                   className="flex flex-col gap-3 py-3.5 text-sm sm:flex-row sm:items-center sm:justify-between"
                 >
                   <div className="flex min-w-0 items-start gap-3">
-                    <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#F3F0E8]/12 bg-[#101411]/80">
+                    <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-border bg-background">
                       <ResourceIcon mime={item.content_type} />
                     </div>
                     <div className="min-w-0">
-                      <p className="truncate font-medium text-[#F3F0E8]">{item.filename}</p>
-                      <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-[#A6B0A8]">
-                        <span className="rounded-full border border-[#F3F0E8]/14 bg-[#222B24] px-2 py-0.5 text-[11px] font-medium text-[#E3E1D8]">
+                      <p className="truncate font-medium text-foreground">{item.filename}</p>
+                      <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+                        <span className="rounded-full border border-border bg-secondary px-2 py-0.5 text-[11px] font-medium text-foreground/90">
                           {fileTypeLabel(item.content_type)}
                         </span>
                         <span>{formatBytes(item.size_bytes)}</span>
                         <span>·</span>
                         <span>{formatDate(item.created_at)}</span>
                         {item.malware_scan_status === "clean" && (
-                          <span className="rounded-full border border-[#8FAF94]/35 bg-[#8FAF94]/14 px-2 py-0.5 text-[10px] font-medium text-[#8FAF94]">
+                          <span className="rounded-full border border-primary/35 bg-primary/14 px-2 py-0.5 text-[10px] font-medium text-primary">
                             Verified Clean
                           </span>
                         )}
                         {item.malware_scan_status === "pending" && (
-                          <span className="rounded-full border border-[#D6C29F]/30 bg-[#D6C29F]/10 px-2 py-0.5 text-[10px] font-medium text-[#D6C29F]">
+                          <span className="rounded-full border border-ochre/30 bg-ochre/10 px-2 py-0.5 text-[10px] font-medium text-ochre">
                             Scanning…
                           </span>
                         )}
                         {item.malware_scan_status === "skipped" && (
-                          <span className="rounded-full border border-[#D6C29F]/35 bg-[#D6C29F]/12 px-2 py-0.5 text-[10px] font-medium text-[#D6C29F]">
+                          <span className="rounded-full border border-ochre/35 bg-ochre/12 px-2 py-0.5 text-[10px] font-medium text-ochre">
                             Scan Skipped
                           </span>
                         )}
                         {item.malware_scan_status === "infected" && (
-                          <span className="rounded-full border border-[#D97373]/60 bg-[#D97373]/22 px-2 py-0.5 text-[10px] font-semibold text-[#F4C2C2]">
+                          <span className="rounded-full border border-destructive/60 bg-destructive/22 px-2 py-0.5 text-[10px] font-semibold text-destructive">
                             Quarantined
                           </span>
                         )}
@@ -483,7 +483,7 @@ export function ResourcesView({ me }: ResourcesViewProps) {
                           type="button"
                           disabled={rescanningId === item.id}
                           onClick={() => void handleRescan(item)}
-                          className="inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-lg border border-[#D6C29F]/35 bg-[#D6C29F]/12 px-3 py-1.5 text-xs font-medium text-[#D6C29F] transition-colors hover:bg-[#D6C29F]/22 disabled:opacity-50"
+                          className="inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-lg border border-ochre/35 bg-ochre/12 px-3 py-1.5 text-xs font-medium text-ochre transition-colors hover:bg-ochre/22 disabled:opacity-50"
                         >
                           {rescanningId === item.id ? "Queuing..." : "Retry Scan"}
                         </button>
@@ -495,7 +495,7 @@ export function ResourcesView({ me }: ResourcesViewProps) {
                         item.malware_scan_status === "infected"
                       }
                       onClick={() => void handleDownload(item)}
-                      className="inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-lg border border-[#8FAF94]/35 bg-[#8FAF94]/12 px-3 py-1.5 text-xs font-medium text-[#8FAF94] transition-colors hover:bg-[#8FAF94]/22 disabled:cursor-not-allowed disabled:opacity-45"
+                      className="inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-lg border border-primary/35 bg-primary/12 px-3 py-1.5 text-xs font-medium text-primary transition-colors hover:bg-primary/22 disabled:cursor-not-allowed disabled:opacity-45"
                     >
                       <Download className="h-3.5 w-3.5" aria-hidden="true" />
                       {item.malware_scan_status === "infected"
@@ -510,7 +510,7 @@ export function ResourcesView({ me }: ResourcesViewProps) {
                         type="button"
                         disabled={deletingId === item.id}
                         onClick={() => void handleDelete(item)}
-                        className="inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-lg border border-[#D97373]/30 bg-[#D97373]/10 px-3 py-1.5 text-xs font-medium text-[#F4C2C2] transition-colors hover:bg-[#D97373]/20 disabled:opacity-50"
+                        className="inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-1.5 text-xs font-medium text-destructive transition-colors hover:bg-destructive/20 disabled:opacity-50"
                       >
                         <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                         {deletingId === item.id ? "Deleting..." : "Delete"}

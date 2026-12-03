@@ -35,7 +35,7 @@ function average(a: number, b: number): number {
  * Canvas2D educational primitives, and DOM overlay cards.
  */
 export function resolveFontFamilyCss(family?: TextFontFamily): string {
-  if (family === "Fredoka") return "Fredoka, Inter, sans-serif";
+  if (family === "Fredoka") return '"Plus Jakarta Sans", Inter, sans-serif';
   if (family === "JetBrains Mono") {
     return '"JetBrains Mono", ui-monospace, SFMono-Regular, monospace';
   }

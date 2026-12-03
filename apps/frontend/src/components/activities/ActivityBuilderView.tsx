@@ -44,6 +44,7 @@ import { getResourceDownloadURL, type ResourceItem } from "@/lib/resources";
 import { ActivityRuntimeHost } from "@/activity-runtime/ActivityRuntimeHost";
 import { DiagramPresetBackdrop } from "@/activity-runtime/DiagramLabelPlayer";
 import { OverlayPortal } from "@/components/ui/OverlayPortal";
+import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { ResourcePickerModal } from "@/components/studio/ResourcePickerModal";
 import {
   DropdownMenu,
@@ -299,8 +300,8 @@ export function ActivityBuilderView({ me }: ActivityBuilderViewProps) {
   if (loading) {
     return (
       <div className="flex flex-1 items-center justify-center p-6">
-        <div className="flex items-center gap-3 rounded-2xl border border-[#F3F0E8]/14 bg-[#181F1A]/85 px-5 py-4 text-sm text-[#A6B0A8] backdrop-blur-md">
-          <span className="h-2 w-2 animate-pulse rounded-full bg-[#8FAF94]" />
+        <div className="flex items-center gap-3 rounded-2xl border border-border bg-card px-5 py-4 text-sm text-muted-foreground backdrop-blur-md">
+          <span className="h-2 w-2 animate-pulse rounded-full bg-primary" />
           Loading Activity Studio...
         </div>
       </div>
@@ -310,17 +311,17 @@ export function ActivityBuilderView({ me }: ActivityBuilderViewProps) {
   if (loadError || !detail || !config) {
     return (
       <div className="flex flex-1 items-center justify-center p-6">
-        <div className="max-w-md rounded-2xl border border-[#D97373]/40 bg-[#181F1A]/90 p-6 text-center backdrop-blur-md">
-          <h1 className="font-display text-lg font-semibold text-[#F3F0E8]">
+        <div className="max-w-md rounded-2xl border border-destructive/40 bg-card/90 p-6 text-center backdrop-blur-md">
+          <h1 className="font-display text-lg font-semibold text-foreground">
             Unable to Open Activity
           </h1>
-          <p className="mt-2 text-xs text-[#F4C2C2]">
+          <p className="mt-2 text-xs text-destructive">
             {loadError ?? "Activity not found."}
           </p>
           <button
             type="button"
             onClick={() => navigate("/activities")}
-            className="mt-4 inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-xl bg-[#8FAF94] px-4 py-2 text-xs font-semibold text-[#101411]"
+            className="mt-4 inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-xl bg-primary px-4 py-2 text-xs font-semibold text-primary-foreground"
           >
             <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
             Back to Activities
@@ -337,13 +338,13 @@ export function ActivityBuilderView({ me }: ActivityBuilderViewProps) {
     <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
       {/* Pinned Transparent Top Slot with Frosted Micro-Bar */}
       <header className="shrink-0 bg-transparent px-3 pt-2.5 pb-2 sm:px-4">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#F3F0E8]/14 bg-[#181F1A]/88 px-3 py-2 backdrop-blur-md">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 rounded-2xl border border-border bg-card px-3 py-2 backdrop-blur-md">
           <div className="flex min-w-0 flex-1 items-center gap-2.5">
             <button
               type="button"
               onClick={() => navigate("/activities")}
               aria-label="Back to activities"
-              className="inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-xl border border-[#F3F0E8]/12 bg-[#101411]/70 text-[#A6B0A8] hover:text-[#F3F0E8]"
+              className="inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-xl border border-border bg-background text-muted-foreground hover:text-foreground"
             >
               <ArrowLeft className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -356,23 +357,23 @@ export function ActivityBuilderView({ me }: ActivityBuilderViewProps) {
                 setDirty(true);
               }}
               aria-label="Activity title"
-              className="min-w-0 flex-1 rounded-lg border border-transparent bg-transparent px-2 py-1 font-display text-base font-semibold text-[#F3F0E8] hover:border-[#F3F0E8]/12 focus:border-[#8FAF94]/50 focus:bg-[#101411]/70 focus:outline-none"
+              className="min-w-0 flex-1 rounded-lg border border-transparent bg-transparent px-2 py-1 font-display text-base font-semibold text-foreground hover:border-foreground/25 focus:border-primary focus:bg-background focus:outline-none"
             />
-            <span className="hidden rounded-full border border-[#D6C29F]/35 bg-[#D6C29F]/12 px-2.5 py-0.5 text-[11px] font-semibold text-[#D6C29F] sm:inline-flex">
+            <span className="hidden rounded-full border border-ochre/35 bg-ochre/12 px-2.5 py-0.5 text-[11px] font-semibold text-ochre sm:inline-flex">
               {typeMeta.label}
             </span>
           </div>
 
           <div className="flex items-center gap-1.5">
             {/* Edit / Preview Toggle */}
-            <div className="flex items-center rounded-xl border border-[#F3F0E8]/12 bg-[#101411]/75 p-0.5">
+            <div className="flex items-center rounded-xl border border-border bg-background p-0.5">
               <button
                 type="button"
                 onClick={() => setStudioTab("edit")}
                 className={`inline-flex cursor-pointer items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-medium ${
                   studioTab === "edit"
-                    ? "bg-[#8FAF94]/22 text-[#F3F0E8]"
-                    : "text-[#A6B0A8] hover:text-[#F3F0E8]"
+                    ? "bg-primary/22 text-foreground"
+                    : "text-muted-foreground hover:text-foreground"
                 }`}
               >
                 <Sliders className="h-3.5 w-3.5" aria-hidden="true" />
@@ -383,8 +384,8 @@ export function ActivityBuilderView({ me }: ActivityBuilderViewProps) {
                 onClick={() => setStudioTab("preview")}
                 className={`inline-flex cursor-pointer items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-medium ${
                   studioTab === "preview"
-                    ? "bg-[#8FAF94]/22 text-[#F3F0E8]"
-                    : "text-[#A6B0A8] hover:text-[#F3F0E8]"
+                    ? "bg-primary/22 text-foreground"
+                    : "text-muted-foreground hover:text-foreground"
                 }`}
               >
                 <Eye className="h-3.5 w-3.5" aria-hidden="true" />
@@ -394,7 +395,7 @@ export function ActivityBuilderView({ me }: ActivityBuilderViewProps) {
 
             {isTeacher && (
               <>
-                <span className="hidden items-center gap-1 px-2 text-[11px] text-[#A6B0A8] md:inline-flex">
+                <span className="hidden items-center gap-1 px-2 text-[11px] text-muted-foreground md:inline-flex">
                   {saving ? (
                     <>
                       <Clock className="h-3 w-3 animate-spin" aria-hidden="true" />
@@ -404,7 +405,7 @@ export function ActivityBuilderView({ me }: ActivityBuilderViewProps) {
                     "Unsaved"
                   ) : (
                     <>
-                      <Check className="h-3 w-3 text-[#8FAF94]" aria-hidden="true" />
+                      <Check className="h-3 w-3 text-primary" aria-hidden="true" />
                       {lastSavedAt ? `Saved ${lastSavedAt}` : `Rev ${detail.activity.draft_revision}`}
                     </>
                   )}
@@ -414,7 +415,7 @@ export function ActivityBuilderView({ me }: ActivityBuilderViewProps) {
                   type="button"
                   disabled={saving || !dirty}
                   onClick={() => void handleSave(false)}
-                  className="inline-flex h-8 cursor-pointer items-center gap-1 rounded-xl border border-[#F3F0E8]/14 bg-[#101411]/70 px-2.5 text-xs font-medium text-[#F3F0E8] hover:border-[#8FAF94]/50 disabled:opacity-45"
+                  className="inline-flex h-8 cursor-pointer items-center gap-1 rounded-xl border border-border bg-background px-2.5 text-xs font-medium text-foreground hover:border-primary/50 disabled:opacity-45"
                 >
                   <Save className="h-3.5 w-3.5" aria-hidden="true" />
                   <span className="hidden sm:inline">Save</span>
@@ -423,7 +424,7 @@ export function ActivityBuilderView({ me }: ActivityBuilderViewProps) {
                 <button
                   type="button"
                   onClick={() => setPublishOpen(true)}
-                  className="inline-flex h-8 cursor-pointer items-center gap-1 rounded-xl border border-[#D6C29F]/40 bg-[#D6C29F]/14 px-2.5 text-xs font-semibold text-[#D6C29F] hover:bg-[#D6C29F]/22"
+                  className="inline-flex h-8 cursor-pointer items-center gap-1 rounded-xl border border-ochre/40 bg-ochre/14 px-2.5 text-xs font-semibold text-ochre hover:bg-ochre/22"
                 >
                   <Send className="h-3.5 w-3.5" aria-hidden="true" />
                   Publish
@@ -432,25 +433,27 @@ export function ActivityBuilderView({ me }: ActivityBuilderViewProps) {
                 <button
                   type="button"
                   onClick={() => void handleOpenLaunch()}
-                  className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-xl bg-[#8FAF94] px-3 text-xs font-semibold text-[#101411] hover:bg-[#A3C2A8]"
+                  className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-xl bg-primary px-3 text-xs font-semibold text-primary-foreground hover:bg-primary/90"
                 >
                   <Play className="h-3.5 w-3.5" aria-hidden="true" />
                   Host Live
                 </button>
+
+                <ThemeToggle className="h-8 w-8" />
 
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
                     <button
                       type="button"
                       aria-label="More studio actions"
-                      className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-xl border border-[#F3F0E8]/12 bg-[#101411]/70 text-[#A6B0A8] hover:text-[#F3F0E8]"
+                      className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-xl border border-border bg-background text-muted-foreground hover:text-foreground"
                     >
                       <MoreHorizontal className="h-4 w-4" aria-hidden="true" />
                     </button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent
                     align="end"
-                    className="w-48 rounded-xl border border-[#F3F0E8]/14 bg-[#181F1A] text-[#F3F0E8]"
+                    className="w-48 rounded-xl border border-border bg-card text-foreground"
                   >
                     <DropdownMenuItem
                       onClick={() => void openVersionHistory()}
@@ -471,9 +474,9 @@ export function ActivityBuilderView({ me }: ActivityBuilderViewProps) {
       {studioTab === "preview" ? (
         <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-8">
           <div className="mx-auto max-w-4xl py-2">
-            <div className="mb-3 flex items-center justify-between rounded-xl border border-[#D6C29F]/30 bg-[#181F1A]/85 px-4 py-2.5 text-xs text-[#D6C29F] backdrop-blur-md">
+            <div className="mb-3 flex items-center justify-between rounded-xl border border-ochre/30 bg-card px-4 py-2.5 text-xs text-ochre backdrop-blur-md">
               <span>
-                Interactive Learner Preview — test your declarative config safely before hosting live.
+                Interactive Learner Preview: test your activity safely before hosting live.
               </span>
               <button
                 type="button"
@@ -483,7 +486,7 @@ export function ActivityBuilderView({ me }: ActivityBuilderViewProps) {
                 Return to Editor
               </button>
             </div>
-            <div className="rounded-2xl border border-[#F3F0E8]/14 bg-[#181F1A]/88 p-5 backdrop-blur-md">
+            <div className="rounded-2xl border border-border bg-card p-5 backdrop-blur-md">
               <ActivityRuntimeHost
                 activityType={activityType}
                 title={title}
@@ -499,19 +502,19 @@ export function ActivityBuilderView({ me }: ActivityBuilderViewProps) {
       ) : (
         <div className="mx-auto grid min-h-0 w-full max-w-7xl flex-1 grid-cols-1 gap-4 overflow-y-auto px-3 pb-6 sm:px-4 lg:grid-cols-[280px_minmax(0,1fr)] lg:overflow-hidden">
           {/* Left Metadata Rail */}
-          <aside className="space-y-4 rounded-2xl border border-[#F3F0E8]/14 bg-[#181F1A]/84 p-4 backdrop-blur-md lg:min-h-0 lg:overflow-y-auto">
+          <aside className="space-y-4 rounded-2xl border border-border bg-card p-4 backdrop-blur-md lg:min-h-0 lg:overflow-y-auto">
             <div>
-              <h2 className="font-display text-sm font-semibold text-[#F3F0E8]">
+              <h2 className="font-display text-sm font-semibold text-foreground">
                 Activity Details
               </h2>
-              <p className="mt-0.5 text-[11px] text-[#A6B0A8]">
+              <p className="mt-0.5 text-[11px] text-muted-foreground">
                 Metadata &amp; age-adaptive presentation settings.
               </p>
             </div>
 
             <div className="space-y-3">
               <div>
-                <label className="mb-1 block text-[11px] font-medium text-[#A6B0A8]">
+                <label className="mb-1 block text-[11px] font-medium text-muted-foreground">
                   Description
                 </label>
                 <textarea
@@ -522,12 +525,12 @@ export function ActivityBuilderView({ me }: ActivityBuilderViewProps) {
                     setDirty(true);
                   }}
                   placeholder="Learning goal or teacher notes..."
-                  className="w-full rounded-xl border border-[#F3F0E8]/12 bg-[#101411]/75 px-3 py-2 text-xs text-[#F3F0E8] focus:border-[#8FAF94]/55 focus:outline-none"
+                  className="w-full rounded-xl border border-border bg-background px-3 py-2 text-xs text-foreground focus:border-primary focus:outline-none"
                 />
               </div>
 
               <div>
-                <label className="mb-1 block text-[11px] font-medium text-[#A6B0A8]">
+                <label className="mb-1 block text-[11px] font-medium text-muted-foreground">
                   Subject
                 </label>
                 <input
@@ -538,12 +541,12 @@ export function ActivityBuilderView({ me }: ActivityBuilderViewProps) {
                     setDirty(true);
                   }}
                   placeholder="Mathematics, Science..."
-                  className="w-full rounded-xl border border-[#F3F0E8]/12 bg-[#101411]/75 px-3 py-1.5 text-xs text-[#F3F0E8] focus:border-[#8FAF94]/55 focus:outline-none"
+                  className="w-full rounded-xl border border-border bg-background px-3 py-1.5 text-xs text-foreground focus:border-primary focus:outline-none"
                 />
               </div>
 
               <div>
-                <label className="mb-1 block text-[11px] font-medium text-[#A6B0A8]">
+                <label className="mb-1 block text-[11px] font-medium text-muted-foreground">
                   Grade Band
                 </label>
                 <input
@@ -554,12 +557,12 @@ export function ActivityBuilderView({ me }: ActivityBuilderViewProps) {
                     setDirty(true);
                   }}
                   placeholder="Grades 6–8"
-                  className="w-full rounded-xl border border-[#F3F0E8]/12 bg-[#101411]/75 px-3 py-1.5 text-xs text-[#F3F0E8] focus:border-[#8FAF94]/55 focus:outline-none"
+                  className="w-full rounded-xl border border-border bg-background px-3 py-1.5 text-xs text-foreground focus:border-primary focus:outline-none"
                 />
               </div>
 
               <div>
-                <label className="mb-1 block text-[11px] font-medium text-[#A6B0A8]">
+                <label className="mb-1 block text-[11px] font-medium text-muted-foreground">
                   Age Density Profile
                 </label>
                 <select
@@ -568,7 +571,7 @@ export function ActivityBuilderView({ me }: ActivityBuilderViewProps) {
                     setDensityMode(e.target.value as DensityMode);
                     setDirty(true);
                   }}
-                  className="w-full rounded-xl border border-[#F3F0E8]/12 bg-[#101411]/90 px-3 py-1.5 text-xs text-[#F3F0E8] focus:border-[#8FAF94]/55 focus:outline-none"
+                  className="w-full rounded-xl border border-border bg-background px-3 py-1.5 text-xs text-foreground focus:border-primary focus:outline-none"
                 >
                   <option value="early_learners">Early Learners (Pre-K – 2)</option>
                   <option value="primary">Primary (Grades 3 – 5)</option>
@@ -578,11 +581,11 @@ export function ActivityBuilderView({ me }: ActivityBuilderViewProps) {
               </div>
             </div>
 
-            <div className="rounded-xl border border-[#F3F0E8]/10 bg-[#101411]/60 p-3 text-[11px] text-[#A6B0A8]">
-              <p className="font-semibold text-[#F3F0E8]">Publication Status</p>
+            <div className="rounded-xl border border-border bg-background p-3 text-[11px] text-muted-foreground">
+              <p className="font-semibold text-foreground">Publication Status</p>
               <p className="mt-1">
                 Status:{" "}
-                <span className="font-semibold text-[#8FAF94] uppercase">
+                <span className="font-semibold text-primary uppercase">
                   {detail.activity.status}
                 </span>
               </p>
@@ -596,7 +599,7 @@ export function ActivityBuilderView({ me }: ActivityBuilderViewProps) {
           </aside>
 
           {/* Main Declarative Config Editor */}
-          <section className="rounded-2xl border border-[#F3F0E8]/14 bg-[#181F1A]/86 p-4 backdrop-blur-md sm:p-5 lg:min-h-0 lg:overflow-y-auto">
+          <section className="rounded-2xl border border-border bg-card p-4 backdrop-blur-md sm:p-5 lg:min-h-0 lg:overflow-y-auto">
             {activityType === "quick_quiz" && (
               <QuickQuizEditor
                 cfg={config as QuickQuizConfig}
@@ -660,20 +663,20 @@ export function ActivityBuilderView({ me }: ActivityBuilderViewProps) {
             role="dialog"
             aria-modal="true"
             aria-labelledby="publish-activity-title"
-            className="fixed inset-0 z-50 flex items-center justify-center bg-[#101411]/75 p-4 backdrop-blur-sm"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-background p-4 backdrop-blur-sm"
           >
-            <div className="w-full max-w-md rounded-2xl border border-[#F3F0E8]/16 bg-[#181F1A]/95 p-5 text-[#F3F0E8]">
+            <div className="w-full max-w-md rounded-2xl border border-border bg-card/95 p-5 text-foreground">
               <h2
                 id="publish-activity-title"
-                className="font-display text-lg font-semibold text-[#F3F0E8]"
+                className="font-display text-lg font-semibold text-foreground"
               >
                 Publish Immutable Snapshot
               </h2>
-              <p className="mt-1.5 text-xs leading-relaxed text-[#A6B0A8]">
+              <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
                 Publishing locks a new immutable version for live runs, lessons, and whiteboards. Live gameplay never overwrites your source draft.
               </p>
               <div className="mt-4">
-                <label className="mb-1 block text-xs font-medium text-[#A6B0A8]">
+                <label className="mb-1 block text-xs font-medium text-muted-foreground">
                   Version Notes (optional)
                 </label>
                 <input
@@ -681,14 +684,14 @@ export function ActivityBuilderView({ me }: ActivityBuilderViewProps) {
                   value={changeSummary}
                   onChange={(e) => setChangeSummary(e.target.value)}
                   placeholder="e.g. Added question 4 and updated hints"
-                  className="w-full rounded-xl border border-[#F3F0E8]/14 bg-[#101411]/80 px-3 py-2 text-xs text-[#F3F0E8] focus:border-[#8FAF94]/60 focus:outline-none"
+                  className="w-full rounded-xl border border-border bg-background px-3 py-2 text-xs text-foreground focus:border-primary focus:outline-none"
                 />
               </div>
               <div className="mt-5 flex justify-end gap-2">
                 <button
                   type="button"
                   onClick={() => setPublishOpen(false)}
-                  className="inline-flex min-h-9 cursor-pointer items-center rounded-xl border border-[#F3F0E8]/14 bg-[#101411]/70 px-3.5 py-1.5 text-xs font-medium text-[#A6B0A8] hover:text-[#F3F0E8]"
+                  className="inline-flex min-h-9 cursor-pointer items-center rounded-xl border border-border bg-background px-3.5 py-1.5 text-xs font-medium text-muted-foreground hover:text-foreground"
                 >
                   Cancel
                 </button>
@@ -696,7 +699,7 @@ export function ActivityBuilderView({ me }: ActivityBuilderViewProps) {
                   type="button"
                   disabled={publishing}
                   onClick={() => void handlePublish()}
-                  className="inline-flex min-h-9 cursor-pointer items-center rounded-xl bg-[#8FAF94] px-4 py-1.5 text-xs font-semibold text-[#101411] hover:bg-[#A3C2A8] disabled:opacity-60"
+                  className="inline-flex min-h-9 cursor-pointer items-center rounded-xl bg-primary px-4 py-1.5 text-xs font-semibold text-primary-foreground hover:bg-primary/90 disabled:opacity-60"
                 >
                   {publishing ? "Publishing..." : "Publish Version"}
                 </button>
@@ -713,13 +716,13 @@ export function ActivityBuilderView({ me }: ActivityBuilderViewProps) {
             role="dialog"
             aria-modal="true"
             aria-labelledby="activity-versions-title"
-            className="fixed inset-0 z-50 flex justify-end bg-[#101411]/70 backdrop-blur-sm"
+            className="fixed inset-0 z-50 flex justify-end bg-background backdrop-blur-sm"
           >
-            <div className="flex h-full w-full max-w-md flex-col border-l border-[#F3F0E8]/14 bg-[#181F1A]/96 p-5 text-[#F3F0E8]">
-              <div className="flex items-center justify-between border-b border-[#F3F0E8]/10 pb-3">
+            <div className="flex h-full w-full max-w-md flex-col border-l border-border bg-card/96 p-5 text-foreground">
+              <div className="flex items-center justify-between border-b border-border pb-3">
                 <h2
                   id="activity-versions-title"
-                  className="font-display text-lg font-semibold text-[#F3F0E8]"
+                  className="font-display text-lg font-semibold text-foreground"
                 >
                   Published Versions
                 </h2>
@@ -727,32 +730,32 @@ export function ActivityBuilderView({ me }: ActivityBuilderViewProps) {
                   type="button"
                   onClick={() => setVersionsOpen(false)}
                   aria-label="Close version history"
-                  className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-[#F3F0E8]/12 bg-[#101411]/70 text-[#A6B0A8] hover:text-[#F3F0E8]"
+                  className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-border bg-background text-muted-foreground hover:text-foreground"
                 >
                   <X className="h-4 w-4" aria-hidden="true" />
                 </button>
               </div>
               <div className="mt-4 flex-1 space-y-2.5 overflow-y-auto">
                 {loadingVersions ? (
-                  <p className="text-xs text-[#A6B0A8]">Loading versions...</p>
+                  <p className="text-xs text-muted-foreground">Loading versions...</p>
                 ) : versions.length === 0 ? (
-                  <p className="text-xs text-[#A6B0A8]">
+                  <p className="text-xs text-muted-foreground">
                     No published versions yet. Click Publish to create Version 1.
                   </p>
                 ) : (
                   versions.map((v) => (
                     <div
                       key={v.id}
-                      className="flex items-start justify-between gap-3 rounded-xl border border-[#F3F0E8]/12 bg-[#101411]/65 p-3"
+                      className="flex items-start justify-between gap-3 rounded-xl border border-border bg-background p-3"
                     >
                       <div className="min-w-0">
-                        <p className="text-xs font-semibold text-[#F3F0E8]">
+                        <p className="text-xs font-semibold text-foreground">
                           Version {v.version_number}
                         </p>
-                        <p className="mt-0.5 text-[11px] text-[#A6B0A8]">
+                        <p className="mt-0.5 text-[11px] text-muted-foreground">
                           {v.change_summary || "No summary provided"}
                         </p>
-                        <p className="mt-1 text-[10px] text-[#7E8A80]">
+                        <p className="mt-1 text-[10px] text-muted-foreground">
                           {new Date(v.created_at).toLocaleString()}
                         </p>
                       </div>
@@ -762,7 +765,7 @@ export function ActivityBuilderView({ me }: ActivityBuilderViewProps) {
                         onClick={() =>
                           void handleRestoreVersion(v.version_number)
                         }
-                        className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-lg border border-[#8FAF94]/40 bg-[#8FAF94]/14 px-2.5 py-1 text-[11px] font-semibold text-[#8FAF94] hover:bg-[#8FAF94]/25 disabled:opacity-50"
+                        className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-lg border border-primary/40 bg-primary/14 px-2.5 py-1 text-[11px] font-semibold text-primary hover:bg-primary/25 disabled:opacity-50"
                       >
                         <RotateCcw className="h-3 w-3" aria-hidden="true" />
                         {restoringVersion === v.version_number
@@ -828,17 +831,17 @@ function QuickQuizEditor({
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h2 className="font-display text-base font-semibold text-[#F3F0E8]">
+          <h2 className="font-display text-base font-semibold text-foreground">
             Quick Quiz Questions
           </h2>
-          <p className="text-xs text-[#A6B0A8]">
-            Wrap math expressions in <code className="text-[#D6C29F]">$...$</code> for KaTeX rendering (e.g. <code className="text-[#D6C29F]">$y = 2x + 1$</code>).
+          <p className="text-xs text-muted-foreground">
+            Wrap math expressions in <code className="text-ochre">$...$</code> for KaTeX rendering (e.g. <code className="text-ochre">$y = 2x + 1$</code>).
           </p>
         </div>
         <button
           type="button"
           onClick={addQuestion}
-          className="inline-flex cursor-pointer items-center gap-1 rounded-xl bg-[#8FAF94] px-3 py-1.5 text-xs font-semibold text-[#101411] hover:bg-[#A3C2A8]"
+          className="inline-flex cursor-pointer items-center gap-1 rounded-xl bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground hover:bg-primary/90"
         >
           <Plus className="h-3.5 w-3.5" aria-hidden="true" />
           Add Question
@@ -846,14 +849,14 @@ function QuickQuizEditor({
       </div>
 
       <div>
-        <label className="mb-1 block text-[11px] font-medium text-[#A6B0A8]">
+        <label className="mb-1 block text-[11px] font-medium text-muted-foreground">
           Learner Instructions
         </label>
         <input
           type="text"
           value={cfg.instructions ?? ""}
           onChange={(e) => onChange({ ...cfg, instructions: e.target.value })}
-          className="w-full rounded-xl border border-[#F3F0E8]/12 bg-[#101411]/75 px-3 py-2 text-xs text-[#F3F0E8]"
+          className="w-full rounded-xl border border-border bg-background px-3 py-2 text-xs text-foreground"
         />
       </div>
 
@@ -861,14 +864,14 @@ function QuickQuizEditor({
         {questions.map((q, qIdx) => (
           <div
             key={q.id}
-            className="space-y-3 rounded-xl border border-[#F3F0E8]/12 bg-[#101411]/60 p-3.5"
+            className="space-y-3 rounded-xl border border-border bg-background p-3.5"
           >
             <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-semibold text-[#D6C29F]">
+              <span className="text-xs font-semibold text-ochre">
                 Question {qIdx + 1}
               </span>
               <div className="flex items-center gap-2">
-                <label className="flex items-center gap-1.5 text-[11px] text-[#A6B0A8]">
+                <label className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
                   Pts
                   <input
                     type="number"
@@ -880,7 +883,7 @@ function QuickQuizEditor({
                       next[qIdx] = { ...q, points: Number(e.target.value) || 10 };
                       onChange({ ...cfg, questions: next });
                     }}
-                    className="w-14 rounded-lg border border-[#F3F0E8]/12 bg-[#181F1A] px-2 py-0.5 text-xs text-[#F3F0E8]"
+                    className="w-14 rounded-lg border border-border bg-card px-2 py-0.5 text-xs text-foreground"
                   />
                 </label>
                 {questions.length > 1 && (
@@ -893,7 +896,7 @@ function QuickQuizEditor({
                         questions: questions.filter((_, i) => i !== qIdx),
                       })
                     }
-                    className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg border border-[#F3F0E8]/10 text-[#A6B0A8] hover:text-[#F4C2C2]"
+                    className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg border border-border text-muted-foreground hover:text-destructive"
                   >
                     <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                   </button>
@@ -910,7 +913,7 @@ function QuickQuizEditor({
                 onChange({ ...cfg, questions: next });
               }}
               placeholder="Enter question prompt..."
-              className="w-full rounded-xl border border-[#F3F0E8]/12 bg-[#181F1A]/85 px-3 py-2 text-xs text-[#F3F0E8]"
+              className="w-full rounded-xl border border-border bg-card px-3 py-2 text-xs text-foreground"
             />
 
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
@@ -919,8 +922,8 @@ function QuickQuizEditor({
                   key={opt.id}
                   className={`flex items-center gap-2 rounded-xl border px-2.5 py-1.5 ${
                     q.correct_option_id === opt.id
-                      ? "border-[#8FAF94]/60 bg-[#8FAF94]/12"
-                      : "border-[#F3F0E8]/10 bg-[#181F1A]/60"
+                      ? "border-primary/60 bg-primary/12"
+                      : "border-border bg-card"
                   }`}
                 >
                   <input
@@ -933,7 +936,7 @@ function QuickQuizEditor({
                       onChange({ ...cfg, questions: next });
                     }}
                     aria-label={`Mark option ${opt.id} as correct`}
-                    className="accent-[#8FAF94]"
+                    className="accent-primary"
                   />
                   <input
                     type="text"
@@ -945,7 +948,7 @@ function QuickQuizEditor({
                       next[qIdx] = { ...q, options: nextOpts };
                       onChange({ ...cfg, questions: next });
                     }}
-                    className="min-w-0 flex-1 bg-transparent text-xs text-[#F3F0E8] focus:outline-none"
+                    className="min-w-0 flex-1 bg-transparent text-xs text-foreground focus:outline-none"
                   />
                 </div>
               ))}
@@ -960,7 +963,7 @@ function QuickQuizEditor({
                 onChange({ ...cfg, questions: next });
               }}
               placeholder="Optional explanation shown after answering..."
-              className="w-full rounded-xl border border-[#F3F0E8]/10 bg-[#181F1A]/60 px-3 py-1.5 text-[11px] text-[#A6B0A8] focus:text-[#F3F0E8] focus:outline-none"
+              className="w-full rounded-xl border border-border bg-card px-3 py-1.5 text-[11px] text-muted-foreground focus:text-foreground focus:outline-none"
             />
           </div>
         ))}
@@ -1010,28 +1013,28 @@ function SortMatchEditor({
   return (
     <div className="space-y-5">
       <div>
-        <h2 className="font-display text-base font-semibold text-[#F3F0E8]">
+        <h2 className="font-display text-base font-semibold text-foreground">
           Sort &amp; Match (PixiJS Drag &amp; Drop)
         </h2>
-        <p className="text-xs text-[#A6B0A8]">
+        <p className="text-xs text-muted-foreground">
           Define drop-zone buckets and the cards learners sort into them.
         </p>
       </div>
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         <div className="sm:col-span-2">
-          <label className="mb-1 block text-[11px] font-medium text-[#A6B0A8]">
+          <label className="mb-1 block text-[11px] font-medium text-muted-foreground">
             Instructions
           </label>
           <input
             type="text"
             value={cfg.instructions ?? ""}
             onChange={(e) => onChange({ ...cfg, instructions: e.target.value })}
-            className="w-full rounded-xl border border-[#F3F0E8]/12 bg-[#101411]/75 px-3 py-1.5 text-xs text-[#F3F0E8]"
+            className="w-full rounded-xl border border-border bg-background px-3 py-1.5 text-xs text-foreground"
           />
         </div>
         <div>
-          <label className="mb-1 block text-[11px] font-medium text-[#A6B0A8]">
+          <label className="mb-1 block text-[11px] font-medium text-muted-foreground">
             Points per Card
           </label>
           <input
@@ -1042,7 +1045,7 @@ function SortMatchEditor({
             onChange={(e) =>
               onChange({ ...cfg, points_per_item: Number(e.target.value) || 10 })
             }
-            className="w-full rounded-xl border border-[#F3F0E8]/12 bg-[#101411]/75 px-3 py-1.5 text-xs text-[#F3F0E8]"
+            className="w-full rounded-xl border border-border bg-background px-3 py-1.5 text-xs text-foreground"
           />
         </div>
       </div>
@@ -1050,14 +1053,14 @@ function SortMatchEditor({
       {/* Categories */}
       <div className="space-y-2">
         <div className="flex items-center justify-between">
-          <h3 className="text-xs font-semibold text-[#D6C29F]">
+          <h3 className="text-xs font-semibold text-ochre">
             Categories ({categories.length})
           </h3>
           <button
             type="button"
             disabled={categories.length >= 6}
             onClick={addCategory}
-            className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-[#8FAF94]/40 bg-[#8FAF94]/14 px-2.5 py-1 text-[11px] font-semibold text-[#8FAF94] disabled:opacity-40"
+            className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-primary/40 bg-primary/14 px-2.5 py-1 text-[11px] font-semibold text-primary disabled:opacity-40"
           >
             <Plus className="h-3 w-3" aria-hidden="true" />
             Add Category
@@ -1067,7 +1070,7 @@ function SortMatchEditor({
           {categories.map((cat, idx) => (
             <div
               key={cat.id}
-              className="flex items-center gap-2 rounded-xl border border-[#F3F0E8]/12 bg-[#101411]/65 p-2.5"
+              className="flex items-center gap-2 rounded-xl border border-border bg-background p-2.5"
             >
               <input
                 type="color"
@@ -1088,7 +1091,7 @@ function SortMatchEditor({
                   next[idx] = { ...cat, label: e.target.value };
                   onChange({ ...cfg, categories: next });
                 }}
-                className="min-w-0 flex-1 bg-transparent text-xs text-[#F3F0E8] focus:outline-none"
+                className="min-w-0 flex-1 bg-transparent text-xs text-foreground focus:outline-none"
               />
               {categories.length > 2 && (
                 <button
@@ -1107,7 +1110,7 @@ function SortMatchEditor({
                       ),
                     });
                   }}
-                  className="text-[#A6B0A8] hover:text-[#F4C2C2]"
+                  className="text-muted-foreground hover:text-destructive"
                 >
                   <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                 </button>
@@ -1120,13 +1123,13 @@ function SortMatchEditor({
       {/* Items */}
       <div className="space-y-2">
         <div className="flex items-center justify-between">
-          <h3 className="text-xs font-semibold text-[#D6C29F]">
+          <h3 className="text-xs font-semibold text-ochre">
             Sortable Cards ({items.length})
           </h3>
           <button
             type="button"
             onClick={addItem}
-            className="inline-flex cursor-pointer items-center gap-1 rounded-lg bg-[#8FAF94] px-2.5 py-1 text-[11px] font-semibold text-[#101411]"
+            className="inline-flex cursor-pointer items-center gap-1 rounded-lg bg-primary px-2.5 py-1 text-[11px] font-semibold text-primary-foreground"
           >
             <Plus className="h-3 w-3" aria-hidden="true" />
             Add Card
@@ -1136,7 +1139,7 @@ function SortMatchEditor({
           {items.map((item, idx) => (
             <div
               key={item.id}
-              className="flex flex-wrap items-center gap-2 rounded-xl border border-[#F3F0E8]/10 bg-[#101411]/60 p-2.5"
+              className="flex flex-wrap items-center gap-2 rounded-xl border border-border bg-background p-2.5"
             >
               <input
                 type="text"
@@ -1146,7 +1149,7 @@ function SortMatchEditor({
                   next[idx] = { ...item, label: e.target.value };
                   onChange({ ...cfg, items: next });
                 }}
-                className="min-w-[160px] flex-1 rounded-lg border border-[#F3F0E8]/10 bg-[#181F1A] px-2.5 py-1.5 text-xs text-[#F3F0E8]"
+                className="min-w-[160px] flex-1 rounded-lg border border-border bg-card px-2.5 py-1.5 text-xs text-foreground"
               />
               <select
                 value={item.target_category_id ?? ""}
@@ -1155,7 +1158,7 @@ function SortMatchEditor({
                   next[idx] = { ...item, target_category_id: e.target.value };
                   onChange({ ...cfg, items: next });
                 }}
-                className="rounded-lg border border-[#F3F0E8]/12 bg-[#181F1A] px-2.5 py-1.5 text-xs text-[#F3F0E8]"
+                className="rounded-lg border border-border bg-card px-2.5 py-1.5 text-xs text-foreground"
               >
                 {categories.map((cat) => (
                   <option key={cat.id} value={cat.id}>
@@ -1173,7 +1176,7 @@ function SortMatchEditor({
                       items: items.filter((_, i) => i !== idx),
                     })
                   }
-                  className="text-[#A6B0A8] hover:text-[#F4C2C2]"
+                  className="text-muted-foreground hover:text-destructive"
                 >
                   <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                 </button>
@@ -1220,18 +1223,18 @@ function FillBlankEditor({
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h2 className="font-display text-base font-semibold text-[#F3F0E8]">
+          <h2 className="font-display text-base font-semibold text-foreground">
             Fill-in-the-Blank Cloze Passage
           </h2>
-          <p className="text-xs text-[#A6B0A8]">
+          <p className="text-xs text-muted-foreground">
             Reference each blank inside the passage using{" "}
-            <code className="text-[#D6C29F]">{"{{b1}}"}</code> syntax.
+            <code className="text-ochre">{"{{b1}}"}</code> syntax.
           </p>
         </div>
         <button
           type="button"
           onClick={insertNewBlank}
-          className="inline-flex cursor-pointer items-center gap-1 rounded-xl bg-[#8FAF94] px-3 py-1.5 text-xs font-semibold text-[#101411]"
+          className="inline-flex cursor-pointer items-center gap-1 rounded-xl bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground"
         >
           <Plus className="h-3.5 w-3.5" aria-hidden="true" />
           Insert Blank
@@ -1239,19 +1242,19 @@ function FillBlankEditor({
       </div>
 
       <div>
-        <label className="mb-1 block text-[11px] font-medium text-[#A6B0A8]">
+        <label className="mb-1 block text-[11px] font-medium text-muted-foreground">
           Passage Text
         </label>
         <textarea
           rows={4}
           value={cfg.passage}
           onChange={(e) => onChange({ ...cfg, passage: e.target.value })}
-          className="w-full rounded-xl border border-[#F3F0E8]/14 bg-[#101411]/75 px-3 py-2.5 font-mono text-xs leading-relaxed text-[#F3F0E8]"
+          className="w-full rounded-xl border border-border bg-background px-3 py-2.5 font-mono text-xs leading-relaxed text-foreground"
         />
       </div>
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-        <label className="flex cursor-pointer items-center justify-between rounded-xl border border-[#F3F0E8]/10 bg-[#101411]/55 px-3 py-2 text-xs text-[#F3F0E8]">
+        <label className="flex cursor-pointer items-center justify-between rounded-xl border border-border bg-background px-3 py-2 text-xs text-foreground">
           <span>Show Word Bank Chips</span>
           <input
             type="checkbox"
@@ -1259,12 +1262,12 @@ function FillBlankEditor({
             onChange={(e) =>
               onChange({ ...cfg, use_word_bank: e.target.checked })
             }
-            className="h-4 w-4 accent-[#8FAF94]"
+            className="h-4 w-4 accent-primary"
           />
         </label>
 
         <div>
-          <label className="mb-1 block text-[11px] font-medium text-[#A6B0A8]">
+          <label className="mb-1 block text-[11px] font-medium text-muted-foreground">
             Word Bank Distractors (comma-separated)
           </label>
           <input
@@ -1280,7 +1283,7 @@ function FillBlankEditor({
               })
             }
             placeholder="mitochondria, nitrogen"
-            className="w-full rounded-xl border border-[#F3F0E8]/12 bg-[#101411]/75 px-3 py-1.5 text-xs text-[#F3F0E8]"
+            className="w-full rounded-xl border border-border bg-background px-3 py-1.5 text-xs text-foreground"
           />
         </div>
       </div>
@@ -1289,10 +1292,10 @@ function FillBlankEditor({
         {blanks.map((blank, idx) => (
           <div
             key={blank.id}
-            className="space-y-2 rounded-xl border border-[#F3F0E8]/12 bg-[#101411]/60 p-3"
+            className="space-y-2 rounded-xl border border-border bg-background p-3"
           >
             <div className="flex items-center justify-between">
-              <span className="rounded-md bg-[#D6C29F]/15 px-2 py-0.5 font-mono text-xs font-semibold text-[#D6C29F]">
+              <span className="rounded-md bg-ochre/15 px-2 py-0.5 font-mono text-xs font-semibold text-ochre">
                 {`{{${blank.id}}}`}
               </span>
               {blanks.length > 1 && (
@@ -1305,7 +1308,7 @@ function FillBlankEditor({
                       blanks: blanks.filter((_, i) => i !== idx),
                     })
                   }
-                  className="text-[#A6B0A8] hover:text-[#F4C2C2]"
+                  className="text-muted-foreground hover:text-destructive"
                 >
                   <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                 </button>
@@ -1313,7 +1316,7 @@ function FillBlankEditor({
             </div>
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
               <div>
-                <label className="mb-0.5 block text-[10px] text-[#A6B0A8]">
+                <label className="mb-0.5 block text-[10px] text-muted-foreground">
                   Accepted Answers (comma-separated)
                 </label>
                 <input
@@ -1330,11 +1333,11 @@ function FillBlankEditor({
                     };
                     onChange({ ...cfg, blanks: next });
                   }}
-                  className="w-full rounded-lg border border-[#F3F0E8]/12 bg-[#181F1A] px-2.5 py-1.5 text-xs text-[#F3F0E8]"
+                  className="w-full rounded-lg border border-border bg-card px-2.5 py-1.5 text-xs text-foreground"
                 />
               </div>
               <div>
-                <label className="mb-0.5 block text-[10px] text-[#A6B0A8]">
+                <label className="mb-0.5 block text-[10px] text-muted-foreground">
                   Hint (optional)
                 </label>
                 <input
@@ -1345,7 +1348,7 @@ function FillBlankEditor({
                     next[idx] = { ...blank, hint: e.target.value };
                     onChange({ ...cfg, blanks: next });
                   }}
-                  className="w-full rounded-lg border border-[#F3F0E8]/12 bg-[#181F1A] px-2.5 py-1.5 text-xs text-[#F3F0E8]"
+                  className="w-full rounded-lg border border-border bg-card px-2.5 py-1.5 text-xs text-foreground"
                 />
               </div>
             </div>
@@ -1385,10 +1388,10 @@ function MemoryMatchEditor({
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h2 className="font-display text-base font-semibold text-[#F3F0E8]">
+          <h2 className="font-display text-base font-semibold text-foreground">
             Memory Match Pairs (PixiJS Card Flip)
           </h2>
-          <p className="text-xs text-[#A6B0A8]">
+          <p className="text-xs text-muted-foreground">
             Build 2–12 matching pairs. Cards are automatically shuffled with opaque IDs for learners.
           </p>
         </div>
@@ -1396,7 +1399,7 @@ function MemoryMatchEditor({
           type="button"
           disabled={pairs.length >= 12}
           onClick={addPair}
-          className="inline-flex cursor-pointer items-center gap-1 rounded-xl bg-[#8FAF94] px-3 py-1.5 text-xs font-semibold text-[#101411] disabled:opacity-40"
+          className="inline-flex cursor-pointer items-center gap-1 rounded-xl bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground disabled:opacity-40"
         >
           <Plus className="h-3.5 w-3.5" aria-hidden="true" />
           Add Pair
@@ -1407,7 +1410,7 @@ function MemoryMatchEditor({
         {pairs.map((pair, idx) => (
           <div
             key={pair.id}
-            className="grid grid-cols-1 gap-2 rounded-xl border border-[#F3F0E8]/12 bg-[#101411]/60 p-3 sm:grid-cols-[1fr_1fr_auto]"
+            className="grid grid-cols-1 gap-2 rounded-xl border border-border bg-background p-3 sm:grid-cols-[1fr_1fr_auto]"
           >
             <input
               type="text"
@@ -1418,7 +1421,7 @@ function MemoryMatchEditor({
                 onChange({ ...cfg, pairs: next });
               }}
               placeholder="Card A (e.g. Formula / Word)"
-              className="rounded-lg border border-[#F3F0E8]/12 bg-[#181F1A] px-2.5 py-1.5 text-xs text-[#F3F0E8]"
+              className="rounded-lg border border-border bg-card px-2.5 py-1.5 text-xs text-foreground"
             />
             <input
               type="text"
@@ -1429,7 +1432,7 @@ function MemoryMatchEditor({
                 onChange({ ...cfg, pairs: next });
               }}
               placeholder="Card B (Matching Definition / Value)"
-              className="rounded-lg border border-[#F3F0E8]/12 bg-[#181F1A] px-2.5 py-1.5 text-xs text-[#F3F0E8]"
+              className="rounded-lg border border-border bg-card px-2.5 py-1.5 text-xs text-foreground"
             />
             <button
               type="button"
@@ -1441,7 +1444,7 @@ function MemoryMatchEditor({
                   pairs: pairs.filter((_, i) => i !== idx),
                 })
               }
-              className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-[#F3F0E8]/10 text-[#A6B0A8] hover:text-[#F4C2C2] disabled:opacity-35"
+              className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-border text-muted-foreground hover:text-destructive disabled:opacity-35"
             >
               <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
             </button>
@@ -1509,10 +1512,10 @@ function DiagramLabelEditor({
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h2 className="font-display text-base font-semibold text-[#F3F0E8]">
+          <h2 className="font-display text-base font-semibold text-foreground">
             Diagram Labeling Hotspot Editor
           </h2>
-          <p className="text-xs text-[#A6B0A8]">
+          <p className="text-xs text-muted-foreground">
             {activePinId
               ? "Click anywhere on the diagram to move the selected pin."
               : "Click anywhere on the diagram to drop a new numbered hotspot pin."}
@@ -1521,7 +1524,7 @@ function DiagramLabelEditor({
         <button
           type="button"
           onClick={onOpenResourcePicker}
-          className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-[#8FAF94]/45 bg-[#8FAF94]/14 px-3 py-1.5 text-xs font-semibold text-[#8FAF94] hover:bg-[#8FAF94]/22"
+          className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-primary/45 bg-primary/14 px-3 py-1.5 text-xs font-semibold text-primary hover:bg-primary/22"
         >
           <ImageIcon className="h-3.5 w-3.5" aria-hidden="true" />
           Pick Custom Image (B2)
@@ -1547,8 +1550,8 @@ function DiagramLabelEditor({
             }}
             className={`cursor-pointer rounded-full border px-2.5 py-1 text-[11px] font-medium ${
               cfg.diagram_preset === preset.id
-                ? "border-[#8FAF94]/60 bg-[#8FAF94]/18 text-[#F3F0E8]"
-                : "border-[#F3F0E8]/12 bg-[#101411]/65 text-[#A6B0A8] hover:text-[#F3F0E8]"
+                ? "border-primary/60 bg-primary/18 text-foreground"
+                : "border-border bg-background text-muted-foreground hover:text-foreground"
             }`}
           >
             {preset.label}
@@ -1559,7 +1562,7 @@ function DiagramLabelEditor({
       {/* Interactive Click-to-Place Canvas */}
       <div
         onClick={handleDiagramClick}
-        className="relative aspect-[16/9] w-full cursor-crosshair overflow-hidden rounded-2xl border border-[#F3F0E8]/16 bg-[#101411]"
+        className="relative aspect-[16/9] w-full cursor-crosshair overflow-hidden rounded-2xl border border-border bg-background"
       >
         {cfg.diagram_preset === "custom_image" && bgUrl ? (
           <img
@@ -1588,8 +1591,8 @@ function DiagramLabelEditor({
               title={`${idx + 1}. ${pin.correct_label ?? ""} (click to reposition)`}
               className={`absolute flex h-7 w-7 -translate-x-1/2 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border-2 text-xs font-bold transition-transform ${
                 isSelected
-                  ? "scale-115 border-[#D6C29F] bg-[#D6C29F] text-[#101411]"
-                  : "border-[#101411] bg-[#8FAF94] text-[#101411]"
+                  ? "scale-115 border-ochre bg-ochre text-ochre-foreground"
+                  : "border-background bg-primary text-primary-foreground"
               }`}
             >
               {idx + 1}
@@ -1605,8 +1608,8 @@ function DiagramLabelEditor({
             key={pin.id}
             className={`flex flex-wrap items-center gap-2 rounded-xl border p-2.5 ${
               activePinId === pin.id
-                ? "border-[#D6C29F]/60 bg-[#D6C29F]/10"
-                : "border-[#F3F0E8]/10 bg-[#101411]/60"
+                ? "border-ochre/60 bg-ochre/10"
+                : "border-border bg-background"
             }`}
           >
             <button
@@ -1614,7 +1617,7 @@ function DiagramLabelEditor({
               onClick={() =>
                 onSelectPin(activePinId === pin.id ? null : pin.id)
               }
-              className="inline-flex h-7 items-center gap-1 rounded-lg border border-[#F3F0E8]/12 bg-[#181F1A] px-2 text-[11px] font-semibold text-[#D6C29F]"
+              className="inline-flex h-7 items-center gap-1 rounded-lg border border-border bg-card px-2 text-[11px] font-semibold text-ochre"
             >
               <MapPin className="h-3 w-3" aria-hidden="true" />#{idx + 1} (
               {Math.round(pin.x_percent)}%, {Math.round(pin.y_percent)}%)
@@ -1628,7 +1631,7 @@ function DiagramLabelEditor({
                 onChange({ ...cfg, pins: next });
               }}
               placeholder="Correct Label"
-              className="min-w-[140px] flex-1 rounded-lg border border-[#F3F0E8]/12 bg-[#181F1A] px-2.5 py-1.5 text-xs text-[#F3F0E8]"
+              className="min-w-[140px] flex-1 rounded-lg border border-border bg-card px-2.5 py-1.5 text-xs text-foreground"
             />
             <input
               type="text"
@@ -1639,7 +1642,7 @@ function DiagramLabelEditor({
                 onChange({ ...cfg, pins: next });
               }}
               placeholder="Optional hint..."
-              className="min-w-[140px] flex-1 rounded-lg border border-[#F3F0E8]/10 bg-[#181F1A] px-2.5 py-1.5 text-xs text-[#A6B0A8]"
+              className="min-w-[140px] flex-1 rounded-lg border border-border bg-card px-2.5 py-1.5 text-xs text-muted-foreground"
             />
             {pins.length > 2 && (
               <button
@@ -1651,7 +1654,7 @@ function DiagramLabelEditor({
                     pins: pins.filter((_, i) => i !== idx),
                   })
                 }
-                className="text-[#A6B0A8] hover:text-[#F4C2C2]"
+                className="text-muted-foreground hover:text-destructive"
               >
                 <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
               </button>
@@ -1661,7 +1664,7 @@ function DiagramLabelEditor({
       </div>
 
       <div>
-        <label className="mb-1 block text-[11px] font-medium text-[#A6B0A8]">
+        <label className="mb-1 block text-[11px] font-medium text-muted-foreground">
           Distractor Labels (comma-separated)
         </label>
         <input
@@ -1677,7 +1680,7 @@ function DiagramLabelEditor({
             })
           }
           placeholder="Flagellum, Ribosome"
-          className="w-full rounded-xl border border-[#F3F0E8]/12 bg-[#101411]/75 px-3 py-1.5 text-xs text-[#F3F0E8]"
+          className="w-full rounded-xl border border-border bg-background px-3 py-1.5 text-xs text-foreground"
         />
       </div>
     </div>

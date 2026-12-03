@@ -38,6 +38,7 @@ import {
   type WhiteboardTemplate,
   type WhiteboardTheme,
 } from "@/whiteboard/core/schema";
+import { useTheme } from "@/lib/theme-context";
 
 interface BoardsLibraryViewProps {
   me: MeResponse;
@@ -54,6 +55,7 @@ const STATUS_TABS: Array<{ id: StatusTab; label: string }> = [
 
 export function BoardsLibraryView({ me }: BoardsLibraryViewProps) {
   const navigate = useNavigate();
+  const { theme: appTheme } = useTheme();
   const activeMembership =
     me.memberships.find((m) => m.tenant_id === me.active_tenant_id) ?? null;
   const isLearner = activeMembership?.role === "learner";
@@ -70,7 +72,9 @@ export function BoardsLibraryView({ me }: BoardsLibraryViewProps) {
   const [newGradeBand, setNewGradeBand] = useState("");
   const [newDensity, setNewDensity] =
     useState<WhiteboardDensityMode>("middle");
-  const [newTheme, setNewTheme] = useState<WhiteboardTheme>("dark_slate");
+  const [newTheme, setNewTheme] = useState<WhiteboardTheme>(() =>
+    appTheme === "light" ? "light_paper" : "dark_slate",
+  );
   const [newTemplate, setNewTemplate] = useState<WhiteboardTemplate>("blank");
   const [creating, setCreating] = useState(false);
 
@@ -183,10 +187,10 @@ export function BoardsLibraryView({ me }: BoardsLibraryViewProps) {
     <section className="space-y-5 pb-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="font-display text-2xl font-semibold tracking-tight text-[#F3F0E8]">
+          <h1 className="font-display text-2xl font-semibold tracking-tight text-foreground">
             Whiteboards
           </h1>
-          <p className="mt-0.5 text-xs text-[#A6B0A8]">
+          <p className="mt-0.5 text-xs text-muted-foreground">
             {isLearner
               ? "Open published whiteboards or join active live sessions directly."
               : "Multi-page educational canvases with real-time collaboration and LiveKit audio/video."}
@@ -196,7 +200,7 @@ export function BoardsLibraryView({ me }: BoardsLibraryViewProps) {
           <button
             type="button"
             onClick={() => setCreateOpen(true)}
-            className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-xl bg-[#8FAF94] px-4 text-xs font-semibold text-[#101411] transition-colors hover:bg-[#A3C2A8]"
+            className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-xl bg-primary px-4 text-xs font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
           >
             <Plus className="h-4 w-4" aria-hidden="true" />
             New Whiteboard
@@ -205,9 +209,9 @@ export function BoardsLibraryView({ me }: BoardsLibraryViewProps) {
       </div>
 
       {/* Unified Linear-Style Frosted Table Card */}
-      <div className="overflow-hidden rounded-2xl border border-[#F3F0E8]/14 bg-[#181F1A]/85 backdrop-blur-md">
+      <div className="overflow-hidden rounded-2xl border border-border bg-card backdrop-blur-md">
         {/* Status Tabs & Search Toolbar */}
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#F3F0E8]/10 px-4 py-3">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-4 py-3">
           {!isLearner ? (
             <div className="flex items-center gap-1">
               {STATUS_TABS.map((t) => (
@@ -217,8 +221,8 @@ export function BoardsLibraryView({ me }: BoardsLibraryViewProps) {
                   onClick={() => setStatusTab(t.id)}
                   className={`cursor-pointer rounded-lg px-2.5 py-1.5 text-xs font-medium transition-colors ${
                     statusTab === t.id
-                      ? "border border-[#8FAF94]/40 bg-[#8FAF94]/18 text-[#F3F0E8]"
-                      : "border border-transparent text-[#A6B0A8] hover:text-[#F3F0E8]"
+                      ? "border border-primary/40 bg-primary/18 text-foreground"
+                      : "border border-transparent text-muted-foreground hover:text-foreground"
                   }`}
                 >
                   {t.label}
@@ -226,14 +230,14 @@ export function BoardsLibraryView({ me }: BoardsLibraryViewProps) {
               ))}
             </div>
           ) : (
-            <span className="text-xs font-medium text-[#A6B0A8]">
+            <span className="text-xs font-medium text-muted-foreground">
               Available Boards
             </span>
           )}
 
           <div className="relative w-full sm:w-64">
             <Search
-              className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#A6B0A8]"
+              className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground"
               aria-hidden="true"
             />
             <input
@@ -241,23 +245,23 @@ export function BoardsLibraryView({ me }: BoardsLibraryViewProps) {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search whiteboards..."
-              className="h-8 w-full rounded-xl border border-[#F3F0E8]/12 bg-[#101411]/75 pl-8 pr-3 text-xs text-[#F3F0E8] outline-none focus:border-[#8FAF94]/60"
+              className="h-8 w-full rounded-xl border border-border bg-background pl-8 pr-3 text-xs text-foreground outline-none focus:border-primary"
             />
           </div>
         </div>
 
         {/* Table Rows */}
         {loading ? (
-          <div className="px-6 py-12 text-center text-xs text-[#A6B0A8]">
+          <div className="px-6 py-12 text-center text-xs text-muted-foreground">
             Loading workspace whiteboards...
           </div>
         ) : boards.length === 0 ? (
           <div className="px-6 py-14 text-center">
-            <PenTool className="mx-auto h-7 w-7 text-[#8FAF94]/70" />
-            <p className="mt-3 font-display text-base font-medium text-[#F3F0E8]">
+            <PenTool className="mx-auto h-7 w-7 text-primary" />
+            <p className="mt-3 font-display text-base font-medium text-foreground">
               No whiteboards yet
             </p>
-            <p className="mt-1 text-xs text-[#A6B0A8]">
+            <p className="mt-1 text-xs text-muted-foreground">
               {isLearner
                 ? "When your teacher publishes a board or goes live, it will appear here."
                 : "Create a multi-page teaching board with math grids, hand-drawn RoughJS shapes, and versioned snapshots."}
@@ -266,7 +270,7 @@ export function BoardsLibraryView({ me }: BoardsLibraryViewProps) {
               <button
                 type="button"
                 onClick={() => setCreateOpen(true)}
-                className="mt-4 inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-[#8FAF94] px-4 py-2 text-xs font-semibold text-[#101411] hover:bg-[#A3C2A8]"
+                className="mt-4 inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-primary px-4 py-2 text-xs font-semibold text-primary-foreground hover:bg-primary/90"
               >
                 <Plus className="h-3.5 w-3.5" />
                 Create First Whiteboard
@@ -274,7 +278,7 @@ export function BoardsLibraryView({ me }: BoardsLibraryViewProps) {
             )}
           </div>
         ) : (
-          <div className="divide-y divide-[#F3F0E8]/8">
+          <div className="divide-y divide-border">
             {boards.map((item) => {
               const { board, can_edit } = item;
               return (
@@ -283,24 +287,24 @@ export function BoardsLibraryView({ me }: BoardsLibraryViewProps) {
                   className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 transition-colors hover:bg-white/[0.02]"
                 >
                   <div className="flex min-w-0 flex-1 items-center gap-3">
-                    <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#8FAF94]/25 bg-[#101411]/80 text-[#8FAF94]">
+                    <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-primary/25 bg-background text-primary">
                       <PenTool className="h-4 w-4" aria-hidden="true" />
                     </span>
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-2">
                         <Link
                           to={`/boards/${board.id}`}
-                          className="truncate text-sm font-medium text-[#F3F0E8] hover:text-[#8FAF94]"
+                          className="truncate text-sm font-medium text-foreground hover:text-primary"
                         >
                           {board.title}
                         </Link>
                         <span
                           className={`rounded-full border px-2 py-0.5 text-[10px] font-medium ${
                             board.status === "published"
-                              ? "border-[#8FAF94]/40 bg-[#8FAF94]/12 text-[#8FAF94]"
+                              ? "border-primary/40 bg-primary/12 text-primary"
                               : board.status === "archived"
-                                ? "border-[#D6C29F]/35 bg-[#D6C29F]/10 text-[#D6C29F]"
-                                : "border-white/15 bg-white/5 text-[#A6B0A8]"
+                                ? "border-ochre/35 bg-ochre/10 text-ochre"
+                                : "border-border bg-muted/60 text-muted-foreground"
                           }`}
                         >
                           {board.latest_published_version_number > 0
@@ -308,14 +312,14 @@ export function BoardsLibraryView({ me }: BoardsLibraryViewProps) {
                             : "Draft"}
                         </span>
                         {!can_edit && (
-                          <span className="rounded-full border border-white/10 px-2 py-0.5 text-[10px] text-[#A6B0A8]">
+                          <span className="rounded-full border border-border px-2 py-0.5 text-[10px] text-muted-foreground">
                             Shared
                           </span>
                         )}
                       </div>
-                      <div className="mt-0.5 flex flex-wrap items-center gap-2 text-[11px] text-[#A6B0A8]">
+                      <div className="mt-0.5 flex flex-wrap items-center gap-2 text-[11px] text-muted-foreground">
                         <span className="inline-flex items-center gap-1">
-                          <Layers className="h-3 w-3 text-[#D6C29F]" />
+                          <Layers className="h-3 w-3 text-ochre" />
                           {board.page_count}{" "}
                           {board.page_count === 1 ? "page" : "pages"}
                         </span>
@@ -338,13 +342,13 @@ export function BoardsLibraryView({ me }: BoardsLibraryViewProps) {
                   </div>
 
                   <div className="flex items-center gap-2">
-                    <span className="hidden text-[11px] text-[#7E8A80] md:inline">
+                    <span className="hidden text-[11px] text-muted-foreground md:inline">
                       Updated {new Date(board.updated_at).toLocaleDateString()}
                     </span>
 
                     <Link
                       to={`/boards/${board.id}`}
-                      className="inline-flex h-8 items-center rounded-lg border border-[#8FAF94]/35 bg-[#8FAF94]/15 px-3 text-xs font-medium text-[#F3F0E8] transition-colors hover:bg-[#8FAF94]/25"
+                      className="inline-flex h-8 items-center rounded-lg border border-primary/35 bg-primary/15 px-3 text-xs font-medium text-foreground transition-colors hover:bg-primary/25"
                     >
                       {can_edit ? "Open Board" : "Open"}
                     </Link>
@@ -355,26 +359,26 @@ export function BoardsLibraryView({ me }: BoardsLibraryViewProps) {
                           <button
                             type="button"
                             aria-label={`Actions for ${board.title}`}
-                            className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-white/10 bg-[#101411]/70 text-[#A6B0A8] hover:text-[#F3F0E8]"
+                            className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-border bg-background text-muted-foreground hover:text-foreground"
                           >
                             <MoreHorizontal className="h-4 w-4" />
                           </button>
                         </DropdownMenuTrigger>
                         <DropdownMenuContent
                           align="end"
-                          className="w-48 rounded-xl border border-[#F3F0E8]/15 bg-[#181F1A]/95 p-1 text-[#F3F0E8] shadow-none backdrop-blur-md"
+                          className="w-48 rounded-xl border border-border bg-card/95 p-1 text-foreground shadow-none backdrop-blur-md"
                         >
                           <DropdownMenuItem
                             onSelect={() => void handleDuplicate(board.id)}
-                            className="flex cursor-pointer items-center gap-2 rounded-lg px-2.5 py-1.5 text-xs focus:bg-[#222B24]"
+                            className="flex cursor-pointer items-center gap-2 rounded-lg px-2.5 py-1.5 text-xs focus:bg-secondary"
                           >
-                            <Copy className="h-3.5 w-3.5 text-[#A6B0A8]" />
+                            <Copy className="h-3.5 w-3.5 text-muted-foreground" />
                             Duplicate
                           </DropdownMenuItem>
                           {can_edit && (
                             <DropdownMenuItem
                               onSelect={() => void handleArchiveToggle(item)}
-                              className="flex cursor-pointer items-center gap-2 rounded-lg px-2.5 py-1.5 text-xs text-[#D6C29F] focus:bg-[#222B24]"
+                              className="flex cursor-pointer items-center gap-2 rounded-lg px-2.5 py-1.5 text-xs text-ochre focus:bg-secondary"
                             >
                               {board.status === "archived" ? (
                                 <>
@@ -392,10 +396,10 @@ export function BoardsLibraryView({ me }: BoardsLibraryViewProps) {
                           {can_edit &&
                             board.latest_published_version_number === 0 && (
                               <>
-                                <DropdownMenuSeparator className="my-1 bg-white/10" />
+                                <DropdownMenuSeparator className="my-1 bg-muted/60" />
                                 <DropdownMenuItem
                                   onSelect={() => setDeleteTarget(item)}
-                                  className="flex cursor-pointer items-center gap-2 rounded-lg px-2.5 py-1.5 text-xs text-[#F4C2C2] focus:bg-[#D97373]/18"
+                                  className="flex cursor-pointer items-center gap-2 rounded-lg px-2.5 py-1.5 text-xs text-destructive focus:bg-destructive/18"
                                 >
                                   <Trash2 className="h-3.5 w-3.5" />
                                   Delete Draft
@@ -417,15 +421,15 @@ export function BoardsLibraryView({ me }: BoardsLibraryViewProps) {
       {createOpen && (
         <OverlayPortal>
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 p-4 backdrop-blur-sm">
-            <div className="w-full max-w-lg rounded-2xl border border-[#F3F0E8]/15 bg-[#181F1A] p-6">
+            <div className="w-full max-w-lg rounded-2xl border border-border bg-card p-6">
               <div className="flex items-center justify-between">
-                <h2 className="font-display text-lg font-semibold text-[#F3F0E8]">
+                <h2 className="font-display text-lg font-semibold text-foreground">
                   New Educational Whiteboard
                 </h2>
                 <button
                   type="button"
                   onClick={() => setCreateOpen(false)}
-                  className="rounded-lg p-1 text-[#A6B0A8] hover:bg-white/10 hover:text-[#F3F0E8]"
+                  className="rounded-lg p-1 text-muted-foreground hover:bg-muted/60 hover:text-foreground"
                 >
                   <X className="h-4 w-4" />
                 </button>
@@ -433,7 +437,7 @@ export function BoardsLibraryView({ me }: BoardsLibraryViewProps) {
 
               <div className="mt-4 space-y-3.5">
                 <label className="block space-y-1">
-                  <span className="text-xs font-medium text-[#F3F0E8]">
+                  <span className="text-xs font-medium text-foreground">
                     Title
                   </span>
                   <input
@@ -442,41 +446,41 @@ export function BoardsLibraryView({ me }: BoardsLibraryViewProps) {
                     value={newTitle}
                     onChange={(e) => setNewTitle(e.target.value)}
                     placeholder="e.g. Grade 7 Linear Graphing Lab"
-                    className="w-full rounded-xl border border-white/12 bg-[#101411] px-3 py-2 text-sm text-[#F3F0E8] outline-none focus:border-[#8FAF94]"
+                    className="w-full rounded-xl border border-border bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-primary"
                   />
                 </label>
 
                 <div className="grid grid-cols-2 gap-3">
                   <label className="block space-y-1">
-                    <span className="text-xs text-[#A6B0A8]">Subject</span>
+                    <span className="text-xs text-muted-foreground">Subject</span>
                     <input
                       type="text"
                       value={newSubject}
                       onChange={(e) => setNewSubject(e.target.value)}
                       placeholder="Mathematics"
-                      className="w-full rounded-xl border border-white/12 bg-[#101411] px-3 py-2 text-xs text-[#F3F0E8] outline-none focus:border-[#8FAF94]"
+                      className="w-full rounded-xl border border-border bg-background px-3 py-2 text-xs text-foreground outline-none focus:border-primary"
                     />
                   </label>
                   <label className="block space-y-1">
-                    <span className="text-xs text-[#A6B0A8]">Grade Band</span>
+                    <span className="text-xs text-muted-foreground">Grade Band</span>
                     <input
                       type="text"
                       value={newGradeBand}
                       onChange={(e) => setNewGradeBand(e.target.value)}
                       placeholder="Grades 6-8"
-                      className="w-full rounded-xl border border-white/12 bg-[#101411] px-3 py-2 text-xs text-[#F3F0E8] outline-none focus:border-[#8FAF94]"
+                      className="w-full rounded-xl border border-border bg-background px-3 py-2 text-xs text-foreground outline-none focus:border-primary"
                     />
                   </label>
                 </div>
 
                 <label className="block space-y-1">
-                  <span className="text-xs text-[#A6B0A8]">Age Density</span>
+                  <span className="text-xs text-muted-foreground">Age Density</span>
                   <select
                     value={newDensity}
                     onChange={(e) =>
                       setNewDensity(e.target.value as WhiteboardDensityMode)
                     }
-                    className="w-full rounded-xl border border-white/12 bg-[#101411] px-3 py-2 text-xs text-[#F3F0E8] outline-none focus:border-[#8FAF94]"
+                    className="w-full rounded-xl border border-border bg-background px-3 py-2 text-xs text-foreground outline-none focus:border-primary"
                   >
                     <option value="early_learners">Early Learners (Pre-K – K)</option>
                     <option value="primary">Primary (Grades 1–5)</option>
@@ -486,7 +490,7 @@ export function BoardsLibraryView({ me }: BoardsLibraryViewProps) {
                 </label>
 
                 <div className="space-y-1.5">
-                  <span className="text-xs text-[#A6B0A8]">Canvas Surface</span>
+                  <span className="text-xs text-muted-foreground">Canvas Surface</span>
                   <div className="grid grid-cols-3 gap-2">
                     {(Object.keys(WHITEBOARD_SURFACE_THEMES) as WhiteboardTheme[]).map(
                       (tk) => {
@@ -498,13 +502,13 @@ export function BoardsLibraryView({ me }: BoardsLibraryViewProps) {
                             onClick={() => setNewTheme(tk)}
                             className={`flex flex-col items-center gap-1 rounded-xl border p-2 text-xs ${
                               newTheme === tk
-                                ? "border-[#8FAF94] bg-[#8FAF94]/15 text-[#F3F0E8]"
-                                : "border-white/10 bg-[#101411]/60 text-[#A6B0A8]"
+                                ? "border-primary bg-primary/15 text-foreground"
+                                : "border-border bg-background text-muted-foreground"
                             }`}
                           >
                             <span
                               style={{ backgroundColor: t.canvasFill }}
-                              className="h-5 w-full rounded border border-white/20"
+                              className="h-5 w-full rounded border border-border"
                             />
                             <span>{t.label}</span>
                           </button>
@@ -515,7 +519,7 @@ export function BoardsLibraryView({ me }: BoardsLibraryViewProps) {
                 </div>
 
                 <div className="space-y-1.5">
-                  <span className="text-xs text-[#A6B0A8]">
+                  <span className="text-xs text-muted-foreground">
                     Starter Page Template
                   </span>
                   <div className="grid grid-cols-2 gap-1.5">
@@ -526,8 +530,8 @@ export function BoardsLibraryView({ me }: BoardsLibraryViewProps) {
                         onClick={() => setNewTemplate(tpl.id)}
                         className={`rounded-xl border px-3 py-2 text-left text-xs ${
                           newTemplate === tpl.id
-                            ? "border-[#8FAF94]/50 bg-[#8FAF94]/18 text-[#F3F0E8]"
-                            : "border-white/10 bg-[#101411]/60 text-[#A6B0A8]"
+                            ? "border-primary/50 bg-primary/18 text-foreground"
+                            : "border-border bg-background text-muted-foreground"
                         }`}
                       >
                         {tpl.label}
@@ -541,7 +545,7 @@ export function BoardsLibraryView({ me }: BoardsLibraryViewProps) {
                 <button
                   type="button"
                   onClick={() => setCreateOpen(false)}
-                  className="rounded-xl border border-white/12 px-4 py-2 text-xs text-[#A6B0A8] hover:text-[#F3F0E8]"
+                  className="rounded-xl border border-border px-4 py-2 text-xs text-muted-foreground hover:text-foreground"
                 >
                   Cancel
                 </button>
@@ -549,7 +553,7 @@ export function BoardsLibraryView({ me }: BoardsLibraryViewProps) {
                   type="button"
                   disabled={creating}
                   onClick={() => void handleCreate()}
-                  className="rounded-xl bg-[#8FAF94] px-4 py-2 text-xs font-semibold text-[#101411] hover:bg-[#A3C2A8] disabled:opacity-50"
+                  className="rounded-xl bg-primary px-4 py-2 text-xs font-semibold text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
                 >
                   {creating ? "Creating..." : "Create & Open"}
                 </button>
@@ -563,13 +567,13 @@ export function BoardsLibraryView({ me }: BoardsLibraryViewProps) {
       {deleteTarget && (
         <OverlayPortal>
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 p-4 backdrop-blur-sm">
-            <div className="w-full max-w-sm rounded-2xl border border-[#D97373]/35 bg-[#181F1A] p-6">
-              <h2 className="font-display text-lg font-semibold text-[#F3F0E8]">
+            <div className="w-full max-w-sm rounded-2xl border border-destructive/35 bg-card p-6">
+              <h2 className="font-display text-lg font-semibold text-foreground">
                 Delete Draft Whiteboard?
               </h2>
-              <p className="mt-2 text-xs leading-relaxed text-[#A6B0A8]">
+              <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
                 Permanently delete{" "}
-                <strong className="text-[#F3F0E8]">
+                <strong className="text-foreground">
                   {deleteTarget.board.title}
                 </strong>
                 ? This unpublished draft cannot be recovered.
@@ -578,7 +582,7 @@ export function BoardsLibraryView({ me }: BoardsLibraryViewProps) {
                 <button
                   type="button"
                   onClick={() => setDeleteTarget(null)}
-                  className="rounded-xl border border-white/12 px-3.5 py-2 text-xs text-[#A6B0A8] hover:text-[#F3F0E8]"
+                  className="rounded-xl border border-border px-3.5 py-2 text-xs text-muted-foreground hover:text-foreground"
                 >
                   Cancel
                 </button>
@@ -586,7 +590,7 @@ export function BoardsLibraryView({ me }: BoardsLibraryViewProps) {
                   type="button"
                   disabled={deleting}
                   onClick={() => void handleConfirmDelete()}
-                  className="rounded-xl border border-[#D97373]/50 bg-[#D97373]/20 px-3.5 py-2 text-xs font-semibold text-[#F4C2C2] hover:bg-[#D97373]/30 disabled:opacity-50"
+                  className="rounded-xl border border-destructive/50 bg-destructive/20 px-3.5 py-2 text-xs font-semibold text-destructive hover:bg-destructive/30 disabled:opacity-50"
                 >
                   {deleting ? "Deleting..." : "Delete Draft"}
                 </button>

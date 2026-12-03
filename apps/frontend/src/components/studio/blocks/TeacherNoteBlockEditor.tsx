@@ -25,12 +25,12 @@ export function TeacherNoteBlockEditor({
     TEACHER_NOTE_TYPE_OPTIONS.find((opt) => opt.value === noteType)?.label ?? "Preparation";
 
   return (
-    <div className="space-y-2.5 rounded-xl border border-[#D6C29F]/35 bg-[#D6C29F]/7 p-3.5">
+    <div className="space-y-2.5 rounded-xl border border-ochre/35 bg-ochre/7 p-3.5">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <EyeOff className="h-3.5 w-3.5 text-[#D6C29F]" aria-hidden="true" />
-          <span className="text-[11px] font-semibold text-[#D6C29F]">
-            Teacher Only — Hidden from Learners
+          <EyeOff className="h-3.5 w-3.5 text-ochre" aria-hidden="true" />
+          <span className="text-[11px] font-semibold text-ochre">
+            Teacher Only (Hidden from Learners)
           </span>
         </div>
 
@@ -44,7 +44,7 @@ export function TeacherNoteBlockEditor({
                 note_type: e.target.value as TeacherNoteType,
               })
             }
-            className="min-h-7 rounded-lg border border-[#D6C29F]/30 bg-[#101411]/90 px-2 py-0.5 text-[11px] font-medium text-[#D6C29F] focus-visible:border-[#D6C29F] focus-visible:outline-none"
+            className="min-h-7 rounded-lg border border-ochre/30 bg-background px-2 py-0.5 text-[11px] font-medium text-ochre focus-visible:border-ochre focus-visible:outline-none"
           >
             {TEACHER_NOTE_TYPE_OPTIONS.map((opt) => (
               <option key={opt.value} value={opt.value}>
@@ -53,7 +53,7 @@ export function TeacherNoteBlockEditor({
             ))}
           </select>
         ) : (
-          <span className="rounded-full border border-[#D6C29F]/30 bg-[#101411]/80 px-2 py-0.5 text-[10px] font-medium text-[#D6C29F]">
+          <span className="rounded-full border border-ochre/30 bg-background px-2 py-0.5 text-[10px] font-medium text-ochre">
             {noteLabel}
           </span>
         )}

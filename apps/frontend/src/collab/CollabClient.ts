@@ -425,7 +425,7 @@ export class CollabClient {
     if (op.seq <= this.authoritativeSeq) return;
 
     if (op.seq > this.authoritativeSeq + 1) {
-      // Gap detected — run authoritative catchup cleanly
+      // Gap detected: run authoritative catchup cleanly
       void this.catchUpActiveWorkspace();
       return;
     }
@@ -507,14 +507,14 @@ export class CollabClient {
           this.emitEffectiveDocument();
         } catch (err) {
           if (err instanceof AuthApiError && (err.status === 403 || err.status === 400 || err.status === 409)) {
-            // Permission revoked or invalid while queued — roll back cleanly!
+            // Permission revoked or invalid while queued: roll back cleanly!
             this.pendingQueue.shift();
             this.emitEffectiveDocument();
             this.callbacks.onPermissionRollback?.(
               err.message || "Your pending board change was rejected because permissions changed.",
             );
           } else {
-            // Network/transient outage — preserve remaining bounded queue until reconnect
+            // Network/transient outage: preserve remaining bounded queue until reconnect
             break;
           }
         }

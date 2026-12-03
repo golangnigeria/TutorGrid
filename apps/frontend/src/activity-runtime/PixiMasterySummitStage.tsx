@@ -305,13 +305,13 @@ export function PixiMasterySummitStage({
 
   return (
     <div
-      className={`relative w-full overflow-hidden rounded-2xl border border-[#F3F0E8]/12 bg-[#101411] ${
+      className={`relative w-full overflow-hidden rounded-2xl border border-border bg-background ${
         compact ? "h-40" : "aspect-[860/340]"
       }`}
     >
       <div ref={hostRef} className="h-full w-full" />
-      <div className="pointer-events-none absolute right-3 bottom-2.5 flex items-center gap-2 rounded-full border border-white/10 bg-[#181F1A]/88 px-2.5 py-1 text-[10px] text-[#A6B0A8] backdrop-blur-sm">
-        <span className="h-2 w-2 rounded-full bg-[#8FAF94]" />
+      <div className="pointer-events-none absolute right-3 bottom-2.5 flex items-center gap-2 rounded-full border border-border bg-card px-2.5 py-1 text-[10px] text-muted-foreground backdrop-blur-sm">
+        <span className="h-2 w-2 rounded-full bg-primary" />
         <span>
           {participants.length} {participants.length === 1 ? "climber" : "climbers"} ·{" "}
           {participants.filter((p) => p.summit_tier >= 100).length} at summit

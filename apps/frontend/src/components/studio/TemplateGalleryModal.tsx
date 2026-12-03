@@ -200,24 +200,24 @@ export function TemplateGalleryModal({
         role="dialog"
         aria-modal="true"
         aria-labelledby="template-gallery-title"
-        className="fixed inset-0 z-50 flex items-center justify-center bg-[#101411]/80 p-4 backdrop-blur-sm"
+        className="fixed inset-0 z-50 flex items-center justify-center bg-background p-4 backdrop-blur-sm"
       onClick={(e) => {
         if (e.target === e.currentTarget && !creating) onClose();
       }}
     >
-      <div className="flex max-h-[88vh] w-full max-w-4xl flex-col rounded-2xl border border-[#F3F0E8]/16 bg-[#181F1A]">
+      <div className="flex max-h-[88vh] w-full max-w-4xl flex-col rounded-2xl border border-border bg-card">
         {/* Header */}
-        <div className="flex items-start justify-between gap-3 border-b border-[#F3F0E8]/10 px-6 py-4">
+        <div className="flex items-start justify-between gap-3 border-b border-border px-6 py-4">
           <div className="flex items-center gap-2.5">
-            <LayoutTemplate className="h-5 w-5 text-[#8FAF94]" aria-hidden="true" />
+            <LayoutTemplate className="h-5 w-5 text-primary" aria-hidden="true" />
             <div>
               <h2
                 id="template-gallery-title"
-                className="font-display text-lg font-semibold text-[#F3F0E8]"
+                className="font-display text-lg font-semibold text-foreground"
               >
                 Lesson Template Gallery
               </h2>
-              <p className="text-xs text-[#A6B0A8]">
+              <p className="text-xs text-muted-foreground">
                 Start with a Pre-K–12 instructional blueprint or deep-copy a saved workspace
                 template.
               </p>
@@ -228,15 +228,15 @@ export function TemplateGalleryModal({
             disabled={creating}
             aria-label="Close template gallery"
             onClick={onClose}
-            className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-[#F3F0E8]/14 text-[#A6B0A8] hover:bg-[#222B24] hover:text-[#F3F0E8]"
+            className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-border text-muted-foreground hover:bg-secondary hover:text-foreground"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
         </div>
 
         {/* Tabs & Search */}
-        <div className="flex flex-col gap-3 border-b border-[#F3F0E8]/10 px-6 py-3 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex flex-wrap items-center gap-1 rounded-xl border border-[#F3F0E8]/12 bg-[#101411]/70 p-1">
+        <div className="flex flex-col gap-3 border-b border-border px-6 py-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-wrap items-center gap-1 rounded-xl border border-border bg-background p-1">
             {(
               [
                 { id: "curated", label: `Starter Blueprints (${curated.length})` },
@@ -250,8 +250,8 @@ export function TemplateGalleryModal({
                 onClick={() => setTab(t.id)}
                 className={`cursor-pointer rounded-lg px-3 py-1 text-xs font-medium transition-colors ${
                   tab === t.id
-                    ? "bg-[#8FAF94]/20 text-[#F3F0E8]"
-                    : "text-[#A6B0A8] hover:text-[#F3F0E8]"
+                    ? "bg-primary/20 text-foreground"
+                    : "text-muted-foreground hover:text-foreground"
                 }`}
               >
                 {t.label}
@@ -261,7 +261,7 @@ export function TemplateGalleryModal({
 
           <div className="relative sm:w-56">
             <Search
-              className="pointer-events-none absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 text-[#A6B0A8]"
+              className="pointer-events-none absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground"
               aria-hidden="true"
             />
             <input
@@ -270,19 +270,19 @@ export function TemplateGalleryModal({
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search subject, grade, tag..."
-              className="min-h-8 w-full rounded-xl border border-[#F3F0E8]/14 bg-[#101411]/85 py-1.5 pr-3 pl-9 text-xs text-[#F3F0E8] placeholder:text-[#7E8A80] focus-visible:border-[#8FAF94] focus-visible:outline-none"
+              className="min-h-8 w-full rounded-xl border border-border bg-background py-1.5 pr-3 pl-9 text-xs text-foreground placeholder:text-muted-foreground focus-visible:border-primary focus-visible:outline-none"
             />
           </div>
         </div>
 
         {/* Template Grid */}
         <div className="min-h-0 flex-1 overflow-y-auto p-6">
-          {loading && <p className="text-sm text-[#A6B0A8]">Loading templates...</p>}
+          {loading && <p className="text-sm text-muted-foreground">Loading templates...</p>}
 
           {!loading && tab === "curated" && (
             <div className="grid gap-3 sm:grid-cols-2">
               {filteredCurated.length === 0 && (
-                <p className="col-span-full py-8 text-center text-xs text-[#A6B0A8]">
+                <p className="col-span-full py-8 text-center text-xs text-muted-foreground">
                   No starter blueprints match your filter.
                 </p>
               )}
@@ -296,48 +296,48 @@ export function TemplateGalleryModal({
                     onClick={() => handleSelectCurated(tpl)}
                     className={`flex cursor-pointer flex-col justify-between rounded-2xl border p-4 text-left transition-colors ${
                       isSelected
-                        ? "border-[#8FAF94] bg-[#8FAF94]/14"
-                        : "border-[#F3F0E8]/12 bg-[#101411]/65 hover:border-[#F3F0E8]/26"
+                        ? "border-primary bg-primary/14"
+                        : "border-border bg-background hover:border-foreground/25"
                     }`}
                   >
                     <div>
                       <div className="flex items-start justify-between gap-2">
-                        <h3 className="font-display text-sm font-semibold text-[#F3F0E8]">
+                        <h3 className="font-display text-sm font-semibold text-foreground">
                           {tpl.title}
                         </h3>
                         {isSelected && (
-                          <span className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#8FAF94] text-[#101411]">
+                          <span className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground">
                             <Check className="h-3 w-3" aria-hidden="true" />
                           </span>
                         )}
                       </div>
-                      <p className="mt-1.5 text-xs leading-relaxed text-[#A6B0A8]">
+                      <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
                         {tpl.description}
                       </p>
                     </div>
 
-                    <div className="mt-3 flex flex-wrap items-center gap-1.5 text-[10px] text-[#A6B0A8]">
+                    <div className="mt-3 flex flex-wrap items-center gap-1.5 text-[10px] text-muted-foreground">
                       {tpl.subject && (
-                        <span className="rounded-full border border-[#8FAF94]/30 bg-[#8FAF94]/10 px-2 py-0.5 text-[#8FAF94]">
+                        <span className="rounded-full border border-primary/30 bg-primary/10 px-2 py-0.5 text-primary">
                           {tpl.subject}
                         </span>
                       )}
                       {tpl.grade_band && (
-                        <span className="rounded-full border border-[#F3F0E8]/12 bg-[#181F1A] px-2 py-0.5 text-[#E3E1D8]">
+                        <span className="rounded-full border border-border bg-card px-2 py-0.5 text-foreground/90">
                           {tpl.grade_band}
                         </span>
                       )}
-                      <span className="inline-flex items-center gap-1 rounded-full border border-[#F3F0E8]/10 px-2 py-0.5">
+                      <span className="inline-flex items-center gap-1 rounded-full border border-border px-2 py-0.5">
                         <Layers className="h-2.5 w-2.5" aria-hidden="true" />
                         {tpl.section_count} sections
                       </span>
                       {tpl.estimated_duration_minutes > 0 && (
-                        <span className="inline-flex items-center gap-1 rounded-full border border-[#F3F0E8]/10 px-2 py-0.5">
+                        <span className="inline-flex items-center gap-1 rounded-full border border-border px-2 py-0.5">
                           <Clock className="h-2.5 w-2.5" aria-hidden="true" />
                           {tpl.estimated_duration_minutes} min
                         </span>
                       )}
-                      <span className="text-[#7E8A80]">{densityModeLabel(tpl.density_mode)}</span>
+                      <span className="text-muted-foreground">{densityModeLabel(tpl.density_mode)}</span>
                     </div>
                   </button>
                 );
@@ -348,13 +348,13 @@ export function TemplateGalleryModal({
           {!loading && tab !== "curated" && (
             <div className="grid gap-3 sm:grid-cols-2">
               {filteredCustom.length === 0 && (
-                <div className="col-span-full rounded-xl border border-dashed border-[#F3F0E8]/14 bg-[#101411]/45 px-4 py-10 text-center">
-                  <p className="text-sm font-medium text-[#F3F0E8]">
+                <div className="col-span-full rounded-xl border border-dashed border-border bg-background px-4 py-10 text-center">
+                  <p className="text-sm font-medium text-foreground">
                     No {tab === "personal" ? "personal" : "workspace-shared"} templates yet
                   </p>
-                  <p className="mt-1 text-xs text-[#A6B0A8]">
+                  <p className="mt-1 text-xs text-muted-foreground">
                     Open any lesson in Lesson Studio and click{" "}
-                    <strong className="text-[#E3E1D8]">Save as Template</strong> to build your
+                    <strong className="text-foreground/90">Save as Template</strong> to build your
                     reusable catalog.
                   </p>
                 </div>
@@ -383,20 +383,20 @@ export function TemplateGalleryModal({
                     }}
                     className={`flex cursor-pointer flex-col justify-between rounded-2xl border p-4 text-left transition-colors ${
                       isSelected
-                        ? "border-[#8FAF94] bg-[#8FAF94]/14"
-                        : "border-[#F3F0E8]/12 bg-[#101411]/65 hover:border-[#F3F0E8]/26"
+                        ? "border-primary bg-primary/14"
+                        : "border-border bg-background hover:border-foreground/25"
                     }`}
                   >
                     <div>
                       <div className="flex items-start justify-between gap-2">
-                        <h3 className="font-display text-sm font-semibold text-[#F3F0E8]">
+                        <h3 className="font-display text-sm font-semibold text-foreground">
                           {it.title}
                         </h3>
                         <span
                           className={`inline-flex shrink-0 items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-medium ${
                             it.scope === "workspace"
-                              ? "border-[#8FAF94]/35 bg-[#8FAF94]/12 text-[#8FAF94]"
-                              : "border-[#D6C29F]/30 bg-[#D6C29F]/10 text-[#D6C29F]"
+                              ? "border-primary/35 bg-primary/12 text-primary"
+                              : "border-ochre/30 bg-ochre/10 text-ochre"
                           }`}
                         >
                           {it.scope === "workspace" ? (
@@ -408,32 +408,32 @@ export function TemplateGalleryModal({
                         </span>
                       </div>
                       {it.description && (
-                        <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-[#A6B0A8]">
+                        <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-muted-foreground">
                           {it.description}
                         </p>
                       )}
                     </div>
 
                     <div className="mt-3 space-y-2.5">
-                      <div className="flex flex-wrap items-center gap-1.5 text-[10px] text-[#A6B0A8]">
+                      <div className="flex flex-wrap items-center gap-1.5 text-[10px] text-muted-foreground">
                         {it.subject && (
-                          <span className="rounded-full border border-[#8FAF94]/30 bg-[#8FAF94]/10 px-2 py-0.5 text-[#8FAF94]">
+                          <span className="rounded-full border border-primary/30 bg-primary/10 px-2 py-0.5 text-primary">
                             {it.subject}
                           </span>
                         )}
                         {it.grade_band && (
-                          <span className="rounded-full border border-[#F3F0E8]/12 bg-[#181F1A] px-2 py-0.5 text-[#E3E1D8]">
+                          <span className="rounded-full border border-border bg-card px-2 py-0.5 text-foreground/90">
                             {it.grade_band}
                           </span>
                         )}
-                        <span className="inline-flex items-center gap-1 rounded-full border border-[#F3F0E8]/10 px-2 py-0.5">
+                        <span className="inline-flex items-center gap-1 rounded-full border border-border px-2 py-0.5">
                           <Layers className="h-2.5 w-2.5" aria-hidden="true" />
                           {secCount} sections
                         </span>
                         {it.tags.slice(0, 3).map((tag) => (
                           <span
                             key={tag}
-                            className="rounded-full border border-[#F3F0E8]/10 px-2 py-0.5 text-[#A6B0A8]"
+                            className="rounded-full border border-border px-2 py-0.5 text-muted-foreground"
                           >
                             #{tag}
                           </span>
@@ -442,19 +442,19 @@ export function TemplateGalleryModal({
 
                       {entry.can_manage && (
                         <div
-                          className="flex items-center justify-end gap-1.5 border-t border-[#F3F0E8]/8 pt-2"
+                          className="flex items-center justify-end gap-1.5 border-t border-border pt-2"
                           onClick={(e) => e.stopPropagation()}
                         >
                           {confirming ? (
                             <>
-                              <span className="mr-auto text-[11px] text-[#F4C2C2]">
+                              <span className="mr-auto text-[11px] text-destructive">
                                 Delete template?
                               </span>
                               <button
                                 type="button"
                                 disabled={busy}
                                 onClick={() => setConfirmDeleteId(null)}
-                                className="cursor-pointer rounded-md border border-[#F3F0E8]/14 px-2 py-0.5 text-[11px] text-[#A6B0A8] hover:text-[#F3F0E8]"
+                                className="cursor-pointer rounded-md border border-border px-2 py-0.5 text-[11px] text-muted-foreground hover:text-foreground"
                               >
                                 Cancel
                               </button>
@@ -462,7 +462,7 @@ export function TemplateGalleryModal({
                                 type="button"
                                 disabled={busy}
                                 onClick={() => void handleDeleteCustom(it.id)}
-                                className="cursor-pointer rounded-md bg-[#D97373]/28 px-2 py-0.5 text-[11px] font-semibold text-[#F4C2C2] hover:bg-[#D97373]/40"
+                                className="cursor-pointer rounded-md bg-destructive/28 px-2 py-0.5 text-[11px] font-semibold text-destructive hover:bg-destructive/40"
                               >
                                 {busy ? "..." : "Confirm"}
                               </button>
@@ -473,7 +473,7 @@ export function TemplateGalleryModal({
                                 type="button"
                                 disabled={busy}
                                 onClick={() => void handleToggleScope(entry)}
-                                className="cursor-pointer rounded-md border border-[#F3F0E8]/12 px-2 py-0.5 text-[11px] text-[#A6B0A8] hover:border-[#8FAF94]/40 hover:text-[#F3F0E8]"
+                                className="cursor-pointer rounded-md border border-border px-2 py-0.5 text-[11px] text-muted-foreground hover:border-primary/40 hover:text-foreground"
                               >
                                 {it.scope === "personal" ? "Share to Workspace" : "Make Personal"}
                               </button>
@@ -482,7 +482,7 @@ export function TemplateGalleryModal({
                                 disabled={busy}
                                 aria-label={`Delete template ${it.title}`}
                                 onClick={() => setConfirmDeleteId(it.id)}
-                                className="inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-md text-[#F4C2C2] hover:bg-[#D97373]/18"
+                                className="inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-md text-destructive hover:bg-destructive/18"
                               >
                                 <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                               </button>
@@ -499,11 +499,11 @@ export function TemplateGalleryModal({
         </div>
 
         {/* Footer Action Bar */}
-        <div className="flex flex-col gap-3 border-t border-[#F3F0E8]/10 bg-[#141A16] px-6 py-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-3 border-t border-border bg-muted/75 px-6 py-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="min-w-0 flex-1">
             <label
               htmlFor="template-new-lesson-title"
-              className="block text-[11px] font-medium text-[#A6B0A8]"
+              className="block text-[11px] font-medium text-muted-foreground"
             >
               New Lesson Title (optional override)
             </label>
@@ -514,7 +514,7 @@ export function TemplateGalleryModal({
               value={customTitle}
               onChange={(e) => setCustomTitle(e.target.value)}
               placeholder="Select a template above..."
-              className="mt-1 w-full rounded-xl border border-[#F3F0E8]/14 bg-[#101411]/85 px-3 py-1.5 text-xs text-[#F3F0E8] placeholder:text-[#6E7A70] focus-visible:border-[#8FAF94] focus-visible:outline-none disabled:opacity-50"
+              className="mt-1 w-full rounded-xl border border-border bg-background px-3 py-1.5 text-xs text-foreground placeholder:text-muted-foreground focus-visible:border-primary focus-visible:outline-none disabled:opacity-50"
             />
           </div>
 
@@ -523,7 +523,7 @@ export function TemplateGalleryModal({
               type="button"
               disabled={creating}
               onClick={onClose}
-              className="min-h-9 cursor-pointer rounded-xl border border-[#F3F0E8]/14 px-4 py-1.5 text-xs font-medium text-[#A6B0A8] hover:text-[#F3F0E8]"
+              className="min-h-9 cursor-pointer rounded-xl border border-border px-4 py-1.5 text-xs font-medium text-muted-foreground hover:text-foreground"
             >
               Cancel
             </button>
@@ -531,7 +531,7 @@ export function TemplateGalleryModal({
               type="button"
               disabled={!selected || creating}
               onClick={() => void handleCreate()}
-              className="min-h-9 cursor-pointer rounded-xl bg-[#8FAF94] px-4 py-1.5 text-xs font-semibold text-[#101411] hover:bg-[#A3C2A8] disabled:opacity-50"
+              className="min-h-9 cursor-pointer rounded-xl bg-primary px-4 py-1.5 text-xs font-semibold text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
             >
               {creating ? "Creating Lesson..." : "Create Lesson from Template"}
             </button>

@@ -42,10 +42,10 @@ export function WorkedExampleBlockEditor({
   };
 
   return (
-    <div className="space-y-3 rounded-xl border border-[#8FAF94]/25 bg-[#101411]/75 p-4">
+    <div className="space-y-3 rounded-xl border border-primary/25 bg-background p-4">
       {/* Problem Prompt */}
       <div>
-        <label className="block text-[11px] font-semibold uppercase tracking-wide text-[#8FAF94]">
+        <label className="block text-[11px] font-semibold uppercase tracking-wide text-primary">
           Problem / Prompt
         </label>
         {editable ? (
@@ -54,10 +54,10 @@ export function WorkedExampleBlockEditor({
             value={payload.prompt}
             onChange={(e) => onChange({ ...payload, prompt: e.target.value })}
             placeholder="State the worked example problem or sentence to analyze..."
-            className="mt-1 w-full rounded-xl border border-[#F3F0E8]/14 bg-[#181F1A]/90 px-3 py-2 text-xs text-[#F3F0E8] placeholder:text-[#6E7A70] focus-visible:border-[#8FAF94] focus-visible:outline-none"
+            className="mt-1 w-full rounded-xl border border-border bg-card/90 px-3 py-2 text-xs text-foreground placeholder:text-muted-foreground focus-visible:border-primary focus-visible:outline-none"
           />
         ) : (
-          <p className="mt-1 text-sm font-medium text-[#F3F0E8]">
+          <p className="mt-1 text-sm font-medium text-foreground">
             {payload.prompt || "Worked example"}
           </p>
         )}
@@ -66,7 +66,7 @@ export function WorkedExampleBlockEditor({
       {/* Ordered Steps */}
       <div className="space-y-2.5">
         <div className="flex items-center justify-between">
-          <span className="text-[11px] font-semibold uppercase tracking-wide text-[#A6B0A8]">
+          <span className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
             Guided Steps ({steps.length})
           </span>
           {editable && (
@@ -74,7 +74,7 @@ export function WorkedExampleBlockEditor({
               type="button"
               disabled={steps.length >= 20}
               onClick={addStep}
-              className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-[#8FAF94]/35 bg-[#8FAF94]/14 px-2.5 py-1 text-[11px] font-medium text-[#8FAF94] hover:bg-[#8FAF94]/24 disabled:opacity-40"
+              className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-primary/35 bg-primary/14 px-2.5 py-1 text-[11px] font-medium text-primary hover:bg-primary/24 disabled:opacity-40"
             >
               <Plus className="h-3 w-3" aria-hidden="true" />
               Add Step
@@ -85,11 +85,11 @@ export function WorkedExampleBlockEditor({
         {steps.map((step, idx) => (
           <div
             key={idx}
-            className="space-y-2 rounded-xl border border-[#F3F0E8]/10 bg-[#181F1A]/82 p-3"
+            className="space-y-2 rounded-xl border border-border bg-card p-3"
           >
             <div className="flex items-center justify-between gap-2">
               <div className="flex min-w-0 flex-1 items-center gap-2">
-                <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-[#8FAF94]/40 bg-[#8FAF94]/15 text-[10px] font-semibold text-[#8FAF94]">
+                <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-primary/40 bg-primary/15 text-[10px] font-semibold text-primary">
                   {idx + 1}
                 </span>
                 {editable ? (
@@ -99,10 +99,10 @@ export function WorkedExampleBlockEditor({
                     value={step.label}
                     onChange={(e) => updateStep(idx, { label: e.target.value })}
                     placeholder={`Step ${idx + 1}`}
-                    className="w-full bg-transparent text-xs font-semibold text-[#F3F0E8] focus-visible:outline-none"
+                    className="w-full bg-transparent text-xs font-semibold text-foreground focus-visible:outline-none"
                   />
                 ) : (
-                  <span className="text-xs font-semibold text-[#F3F0E8]">
+                  <span className="text-xs font-semibold text-foreground">
                     {step.label || `Step ${idx + 1}`}
                   </span>
                 )}
@@ -114,7 +114,7 @@ export function WorkedExampleBlockEditor({
                     type="button"
                     disabled={idx === 0}
                     onClick={() => moveStep(idx, "up")}
-                    className="inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded text-[#A6B0A8] hover:bg-[#222B24] disabled:opacity-30"
+                    className="inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded text-muted-foreground hover:bg-secondary disabled:opacity-30"
                   >
                     <ArrowUp className="h-3 w-3" aria-hidden="true" />
                   </button>
@@ -122,14 +122,14 @@ export function WorkedExampleBlockEditor({
                     type="button"
                     disabled={idx === steps.length - 1}
                     onClick={() => moveStep(idx, "down")}
-                    className="inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded text-[#A6B0A8] hover:bg-[#222B24] disabled:opacity-30"
+                    className="inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded text-muted-foreground hover:bg-secondary disabled:opacity-30"
                   >
                     <ArrowDown className="h-3 w-3" aria-hidden="true" />
                   </button>
                   <button
                     type="button"
                     onClick={() => removeStep(idx)}
-                    className="inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded text-[#F4C2C2] hover:bg-[#D97373]/18"
+                    className="inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded text-destructive hover:bg-destructive/18"
                   >
                     <Trash2 className="h-3 w-3" aria-hidden="true" />
                   </button>
@@ -145,7 +145,7 @@ export function WorkedExampleBlockEditor({
                   value={step.explanation}
                   onChange={(e) => updateStep(idx, { explanation: e.target.value })}
                   placeholder="Explain the reasoning for this step..."
-                  className="w-full rounded-lg border border-[#F3F0E8]/10 bg-[#101411]/80 px-2.5 py-1.5 text-xs text-[#E3E1D8] placeholder:text-[#6E7A70] focus-visible:border-[#8FAF94] focus-visible:outline-none"
+                  className="w-full rounded-lg border border-border bg-background px-2.5 py-1.5 text-xs text-foreground/90 placeholder:text-muted-foreground focus-visible:border-primary focus-visible:outline-none"
                 />
                 <input
                   type="text"
@@ -153,17 +153,17 @@ export function WorkedExampleBlockEditor({
                   value={step.latex}
                   onChange={(e) => updateStep(idx, { latex: e.target.value })}
                   placeholder="Optional LaTeX formula (e.g., 2x = 8)"
-                  className="w-full rounded-lg border border-[#F3F0E8]/10 bg-[#101411]/80 px-2.5 py-1 font-mono text-[11px] text-[#D6C29F] placeholder:text-[#6E7A70] focus-visible:border-[#8FAF94] focus-visible:outline-none"
+                  className="w-full rounded-lg border border-border bg-background px-2.5 py-1 font-mono text-[11px] text-ochre placeholder:text-muted-foreground focus-visible:border-primary focus-visible:outline-none"
                 />
               </div>
             ) : (
               step.explanation && (
-                <p className="text-xs leading-relaxed text-[#E3E1D8]">{step.explanation}</p>
+                <p className="text-xs leading-relaxed text-foreground/90">{step.explanation}</p>
               )
             )}
 
             {step.latex.trim() !== "" && (
-              <div className="rounded-lg border border-[#8FAF94]/18 bg-[#101411]/75 px-3 py-1.5">
+              <div className="rounded-lg border border-primary/18 bg-background px-3 py-1.5">
                 <KaTeXFormula latex={step.latex} displayMode={false} />
               </div>
             )}
@@ -172,8 +172,8 @@ export function WorkedExampleBlockEditor({
       </div>
 
       {/* Final Answer */}
-      <div className="rounded-xl border border-[#8FAF94]/35 bg-[#8FAF94]/10 p-3">
-        <div className="flex items-center gap-1.5 text-[11px] font-semibold text-[#8FAF94]">
+      <div className="rounded-xl border border-primary/35 bg-primary/10 p-3">
+        <div className="flex items-center gap-1.5 text-[11px] font-semibold text-primary">
           <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
           Final Answer / Takeaway
         </div>
@@ -184,11 +184,11 @@ export function WorkedExampleBlockEditor({
             value={payload.final_answer}
             onChange={(e) => onChange({ ...payload, final_answer: e.target.value })}
             placeholder="e.g., x = 2 or x = 3"
-            className="mt-1.5 w-full rounded-lg border border-[#8FAF94]/25 bg-[#101411]/85 px-2.5 py-1.5 text-xs font-medium text-[#F3F0E8] placeholder:text-[#6E7A70] focus-visible:border-[#8FAF94] focus-visible:outline-none"
+            className="mt-1.5 w-full rounded-lg border border-primary/25 bg-background px-2.5 py-1.5 text-xs font-medium text-foreground placeholder:text-muted-foreground focus-visible:border-primary focus-visible:outline-none"
           />
         ) : (
-          <p className="mt-1 text-xs font-semibold text-[#F3F0E8]">
-            {payload.final_answer || "—"}
+          <p className="mt-1 text-xs font-semibold text-foreground">
+            {payload.final_answer || "-"}
           </p>
         )}
       </div>

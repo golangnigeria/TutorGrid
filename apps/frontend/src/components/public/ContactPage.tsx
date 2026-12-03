@@ -86,190 +86,198 @@ export function ContactPage() {
   };
 
   return (
-    <div className="space-y-8 py-4 sm:py-6">
-      <motion.section
-        initial={{ opacity: 0, y: 10 }}
-        animate={{ opacity: 1, y: 0 }}
-        className="rounded-2xl border border-[#F3F0E8]/14 bg-[#181F1A]/86 p-6 backdrop-blur-md sm:p-8"
-      >
-        <span className="inline-flex items-center gap-1.5 rounded-full border border-[#D6C29F]/35 bg-[#D6C29F]/12 px-3 py-1 text-xs font-medium text-[#D6C29F]">
-          <Mail className="h-3.5 w-3.5" aria-hidden="true" />
-          Contact &amp; Founding Pilot
-        </span>
-        <h1 className="mt-4 font-display text-3xl font-semibold tracking-tight text-[#F3F0E8] sm:text-4xl">
-          Talk directly with the TutorGrid team.
-        </h1>
-        <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[#A6B0A8]">
-          Apply for the Founding Educator &amp; Center Pilot, discuss team live credit packs, or ask
-          a question. Every submission goes straight into our operator inbox.
-        </p>
+    <div className="tg-grid-bg">
+      <div className="mx-auto max-w-3xl px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
+        <motion.section
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="tg-card rounded-2xl p-6 sm:p-8"
+        >
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-ochre/12 px-3 py-1 text-xs font-semibold text-ochre">
+            <Mail className="h-3.5 w-3.5" aria-hidden="true" />
+            Contact &amp; Founding Pilot
+          </span>
+          <h1 className="mt-4 font-display text-3xl font-extrabold tracking-[-0.03em] text-foreground sm:text-4xl">
+            Talk directly with the TutorGrid team.
+          </h1>
+          <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+            Apply for the Founding Educator &amp; Center Pilot, discuss team live credit packs, or
+            ask a question. Every submission goes straight into our operator inbox.
+          </p>
 
-        {submittedId ? (
-          <div className="mt-6 rounded-2xl border border-[#8FAF94]/40 bg-[#101411]/80 p-6">
-            <div className="flex items-center gap-2.5 text-[#8FAF94]">
-              <CheckCircle2 className="h-5 w-5" aria-hidden="true" />
-              <h2 className="font-display text-lg font-semibold text-[#F3F0E8]">
-                We received your message
-              </h2>
-            </div>
-            <p className="mt-2 text-xs leading-relaxed text-[#A6B0A8]">
-              Thank you, <strong className="text-[#F3F0E8]">{name}</strong>. Your inquiry has been
-              recorded under reference <code className="text-[#D6C29F]">{submittedId}</code> and our
-              team will respond to <strong className="text-[#F3F0E8]">{email}</strong> shortly.
-            </p>
-            <button
-              type="button"
-              onClick={() => {
-                setSubmittedId(null);
-                setSubject("");
-                setMessage("");
-              }}
-              className="mt-4 inline-flex min-h-10 cursor-pointer items-center rounded-xl border border-[#F3F0E8]/18 bg-[#222B24] px-4 py-2 text-xs font-medium text-[#F3F0E8] hover:border-[#D6C29F]/45"
-            >
-              Send Another Message
-            </button>
-          </div>
-        ) : (
-          <form onSubmit={(e) => void handleSubmit(e)} className="mt-6 space-y-5">
-            <div>
-              <label className="block text-xs font-medium text-[#D6C29F]">Inquiry Type</label>
-              <div className="mt-2 grid gap-2 sm:grid-cols-2">
-                {INQUIRY_OPTIONS.map((opt) => {
-                  const selected = inquiryType === opt.value;
-                  return (
-                    <button
-                      key={opt.value}
-                      type="button"
-                      onClick={() => setInquiryType(opt.value)}
-                      className={`cursor-pointer rounded-xl border p-3 text-left transition-colors ${
-                        selected
-                          ? "border-[#8FAF94]/55 bg-[#8FAF94]/14 text-[#F3F0E8]"
-                          : "border-[#F3F0E8]/12 bg-[#101411]/60 text-[#A6B0A8] hover:border-[#F3F0E8]/25"
-                      }`}
-                    >
-                      <p className="text-xs font-semibold text-[#F3F0E8]">{opt.label}</p>
-                      <p className="mt-0.5 text-[11px] text-[#A6B0A8]">{opt.hint}</p>
-                    </button>
-                  );
-                })}
+          {submittedId ? (
+            <div className="mt-6 rounded-xl border border-primary/35 bg-accent/50 p-6">
+              <div className="flex items-center gap-2.5 text-primary">
+                <CheckCircle2 className="h-5 w-5" aria-hidden="true" />
+                <h2 className="font-display text-lg font-bold text-foreground">
+                  We received your message
+                </h2>
               </div>
-            </div>
-
-            <div className="grid gap-4 sm:grid-cols-2">
-              <div>
-                <label htmlFor="contact-name" className="block text-xs font-medium text-[#E3E1D8]">
-                  Full Name *
-                </label>
-                <input
-                  id="contact-name"
-                  required
-                  minLength={2}
-                  maxLength={120}
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  placeholder="Ada Okafor"
-                  className="mt-1.5 w-full rounded-xl border border-[#F3F0E8]/14 bg-[#101411]/80 px-3.5 py-2.5 text-sm text-[#F3F0E8] placeholder:text-[#7E8A80] focus:border-[#8FAF94] focus:outline-none"
-                />
-              </div>
-              <div>
-                <label htmlFor="contact-email" className="block text-xs font-medium text-[#E3E1D8]">
-                  Email Address *
-                </label>
-                <input
-                  id="contact-email"
-                  type="email"
-                  required
-                  maxLength={180}
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="ada@school.edu"
-                  className="mt-1.5 w-full rounded-xl border border-[#F3F0E8]/14 bg-[#101411]/80 px-3.5 py-2.5 text-sm text-[#F3F0E8] placeholder:text-[#7E8A80] focus:border-[#8FAF94] focus:outline-none"
-                />
-              </div>
-            </div>
-
-            <div className="grid gap-4 sm:grid-cols-2">
-              <div>
-                <label htmlFor="contact-org" className="block text-xs font-medium text-[#E3E1D8]">
-                  School / Tutoring Center (Optional)
-                </label>
-                <input
-                  id="contact-org"
-                  maxLength={160}
-                  value={organization}
-                  onChange={(e) => setOrganization(e.target.value)}
-                  placeholder="Bright Oaks Tutoring"
-                  className="mt-1.5 w-full rounded-xl border border-[#F3F0E8]/14 bg-[#101411]/80 px-3.5 py-2.5 text-sm text-[#F3F0E8] placeholder:text-[#7E8A80] focus:border-[#8FAF94] focus:outline-none"
-                />
-              </div>
-              <div>
-                <label htmlFor="contact-role" className="block text-xs font-medium text-[#E3E1D8]">
-                  Your Role (Optional)
-                </label>
-                <input
-                  id="contact-role"
-                  maxLength={120}
-                  value={roleTitle}
-                  onChange={(e) => setRoleTitle(e.target.value)}
-                  placeholder="Independent Math Tutor / Center Director"
-                  className="mt-1.5 w-full rounded-xl border border-[#F3F0E8]/14 bg-[#101411]/80 px-3.5 py-2.5 text-sm text-[#F3F0E8] placeholder:text-[#7E8A80] focus:border-[#8FAF94] focus:outline-none"
-                />
-              </div>
-            </div>
-
-            <div>
-              <label htmlFor="contact-subject" className="block text-xs font-medium text-[#E3E1D8]">
-                Subject *
-              </label>
-              <input
-                id="contact-subject"
-                required
-                minLength={3}
-                maxLength={160}
-                value={subject}
-                onChange={(e) => setSubject(e.target.value)}
-                placeholder="Founding Pilot application for 15 weekly STEM classes"
-                className="mt-1.5 w-full rounded-xl border border-[#F3F0E8]/14 bg-[#101411]/80 px-3.5 py-2.5 text-sm text-[#F3F0E8] placeholder:text-[#7E8A80] focus:border-[#8FAF94] focus:outline-none"
-              />
-            </div>
-
-            <div>
-              <label htmlFor="contact-message" className="block text-xs font-medium text-[#E3E1D8]">
-                Message *
-              </label>
-              <textarea
-                id="contact-message"
-                required
-                rows={5}
-                minLength={10}
-                maxLength={4000}
-                value={message}
-                onChange={(e) => setMessage(e.target.value)}
-                placeholder="Tell us about your learners, subjects, weekly live teaching hours, or how we can help..."
-                className="mt-1.5 w-full rounded-xl border border-[#F3F0E8]/14 bg-[#101411]/80 px-3.5 py-2.5 text-sm text-[#F3F0E8] placeholder:text-[#7E8A80] focus:border-[#8FAF94] focus:outline-none"
-              />
-            </div>
-
-            {errorMsg && (
-              <p
-                role="alert"
-                className="rounded-xl border border-[#D97373]/40 bg-[#101411]/85 px-3.5 py-2.5 text-xs text-[#F4C2C2]"
-              >
-                {errorMsg}
+              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                Thank you, <strong className="text-foreground">{name}</strong>. Your inquiry has
+                been recorded under reference{" "}
+                <code className="rounded bg-card px-1.5 py-0.5 font-mono text-xs text-primary border border-border">
+                  {submittedId}
+                </code>{" "}
+                and our team will respond to <strong className="text-foreground">{email}</strong>{" "}
+                shortly.
               </p>
-            )}
+              <button
+                type="button"
+                onClick={() => {
+                  setSubmittedId(null);
+                  setSubject("");
+                  setMessage("");
+                }}
+                className="mt-4 inline-flex min-h-10 cursor-pointer items-center rounded-xl border border-border bg-card px-4 py-2 text-sm font-semibold text-foreground hover:bg-muted"
+              >
+                Send Another Message
+              </button>
+            </div>
+          ) : (
+            <form onSubmit={(e) => void handleSubmit(e)} className="mt-7 space-y-5">
+              <div>
+                <label className="block text-xs font-semibold tracking-wider text-muted-foreground uppercase">
+                  Inquiry Type
+                </label>
+                <div className="mt-2 grid gap-2.5 sm:grid-cols-2">
+                  {INQUIRY_OPTIONS.map((opt) => {
+                    const selected = inquiryType === opt.value;
+                    return (
+                      <button
+                        key={opt.value}
+                        type="button"
+                        onClick={() => setInquiryType(opt.value)}
+                        className={`cursor-pointer rounded-xl border p-3.5 text-left transition-colors ${
+                          selected
+                            ? "border-primary bg-accent/60 text-foreground"
+                            : "border-border bg-background text-muted-foreground hover:bg-muted/60"
+                        }`}
+                      >
+                        <p className="text-sm font-semibold text-foreground">{opt.label}</p>
+                        <p className="mt-0.5 text-xs text-muted-foreground">{opt.hint}</p>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
 
-            <button
-              type="submit"
-              disabled={submitting}
-              className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-xl bg-[#8FAF94] px-5 py-2.5 text-sm font-semibold text-[#101411] transition-colors hover:bg-[#A3C2A8] disabled:opacity-60"
-            >
-              <Send className="h-4 w-4" aria-hidden="true" />
-              {submitting ? "Sending..." : "Submit Inquiry"}
-            </button>
-          </form>
-        )}
-      </motion.section>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div>
+                  <label htmlFor="contact-name" className="block text-sm font-medium text-foreground">
+                    Full Name *
+                  </label>
+                  <input
+                    id="contact-name"
+                    required
+                    minLength={2}
+                    maxLength={120}
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    placeholder="Ada Okafor"
+                    className="mt-1.5 h-10 w-full rounded-xl border border-input bg-background px-3.5 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label htmlFor="contact-email" className="block text-sm font-medium text-foreground">
+                    Email Address *
+                  </label>
+                  <input
+                    id="contact-email"
+                    type="email"
+                    required
+                    maxLength={180}
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="ada@school.edu"
+                    className="mt-1.5 h-10 w-full rounded-xl border border-input bg-background px-3.5 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none"
+                  />
+                </div>
+              </div>
+
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div>
+                  <label htmlFor="contact-org" className="block text-sm font-medium text-foreground">
+                    School / Tutoring Center (Optional)
+                  </label>
+                  <input
+                    id="contact-org"
+                    maxLength={160}
+                    value={organization}
+                    onChange={(e) => setOrganization(e.target.value)}
+                    placeholder="Bright Oaks Tutoring"
+                    className="mt-1.5 h-10 w-full rounded-xl border border-input bg-background px-3.5 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label htmlFor="contact-role" className="block text-sm font-medium text-foreground">
+                    Your Role (Optional)
+                  </label>
+                  <input
+                    id="contact-role"
+                    maxLength={120}
+                    value={roleTitle}
+                    onChange={(e) => setRoleTitle(e.target.value)}
+                    placeholder="Math Tutor / Center Director"
+                    className="mt-1.5 h-10 w-full rounded-xl border border-input bg-background px-3.5 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label htmlFor="contact-subject" className="block text-sm font-medium text-foreground">
+                  Subject *
+                </label>
+                <input
+                  id="contact-subject"
+                  required
+                  minLength={3}
+                  maxLength={160}
+                  value={subject}
+                  onChange={(e) => setSubject(e.target.value)}
+                  placeholder="Founding Pilot application for 15 weekly STEM classes"
+                  className="mt-1.5 h-10 w-full rounded-xl border border-input bg-background px-3.5 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none"
+                />
+              </div>
+
+              <div>
+                <label htmlFor="contact-message" className="block text-sm font-medium text-foreground">
+                  Message *
+                </label>
+                <textarea
+                  id="contact-message"
+                  required
+                  rows={5}
+                  minLength={10}
+                  maxLength={4000}
+                  value={message}
+                  onChange={(e) => setMessage(e.target.value)}
+                  placeholder="Tell us about your learners, subjects, weekly live teaching hours, or how we can help..."
+                  className="mt-1.5 w-full rounded-xl border border-input bg-background px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none"
+                />
+              </div>
+
+              {errorMsg && (
+                <p
+                  role="alert"
+                  className="rounded-xl border border-destructive/40 bg-destructive/10 px-3.5 py-2.5 text-sm text-destructive"
+                >
+                  {errorMsg}
+                </p>
+              )}
+
+              <button
+                type="submit"
+                disabled={submitting}
+                className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-xl bg-primary px-6 py-2.5 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-92 disabled:opacity-60"
+              >
+                <Send className="h-4 w-4" aria-hidden="true" />
+                {submitting ? "Sending..." : "Submit Inquiry"}
+              </button>
+            </form>
+          )}
+        </motion.section>
+      </div>
 
       <PublicFooter />
     </div>

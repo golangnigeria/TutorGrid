@@ -31,7 +31,7 @@ export function CodeSnippetBlockEditor({
   const codeText = payload.code || "";
 
   return (
-    <div className="space-y-3 rounded-xl border border-[#F3F0E8]/12 bg-[#101411]/78 p-4">
+    <div className="space-y-3 rounded-xl border border-border bg-background p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-2">
           {editable ? (
@@ -40,7 +40,7 @@ export function CodeSnippetBlockEditor({
                 aria-label="Code language"
                 value={payload.language}
                 onChange={(e) => onChange({ ...payload, language: e.target.value })}
-                className="min-h-8 rounded-lg border border-[#F3F0E8]/14 bg-[#181F1A] px-2.5 py-1 text-xs text-[#F3F0E8] focus-visible:border-[#8FAF94] focus-visible:outline-none"
+                className="min-h-8 rounded-lg border border-border bg-card px-2.5 py-1 text-xs text-foreground focus-visible:border-primary focus-visible:outline-none"
               >
                 {CODE_LANGUAGE_OPTIONS.map((opt) => (
                   <option key={opt.value} value={opt.value}>
@@ -55,30 +55,30 @@ export function CodeSnippetBlockEditor({
                 value={payload.filename}
                 onChange={(e) => onChange({ ...payload, filename: e.target.value })}
                 placeholder="filename.py (optional)"
-                className="min-h-8 w-44 rounded-lg border border-[#F3F0E8]/14 bg-[#181F1A] px-2.5 py-1 font-mono text-xs text-[#E3E1D8] placeholder:text-[#6E7A70] focus-visible:border-[#8FAF94] focus-visible:outline-none"
+                className="min-h-8 w-44 rounded-lg border border-border bg-card px-2.5 py-1 font-mono text-xs text-foreground/90 placeholder:text-muted-foreground focus-visible:border-primary focus-visible:outline-none"
               />
             </>
           ) : (
             <div className="flex items-center gap-2 text-xs">
-              <span className="rounded-md border border-[#8FAF94]/30 bg-[#8FAF94]/12 px-2 py-0.5 font-mono text-[11px] text-[#8FAF94]">
+              <span className="rounded-md border border-primary/30 bg-primary/12 px-2 py-0.5 font-mono text-[11px] text-primary">
                 {payload.language}
               </span>
               {payload.filename && (
-                <span className="font-mono text-[#E3E1D8]">{payload.filename}</span>
+                <span className="font-mono text-foreground/90">{payload.filename}</span>
               )}
             </div>
           )}
         </div>
 
         {editable && (
-          <label className="inline-flex cursor-pointer items-center gap-1.5 text-[11px] text-[#A6B0A8]">
+          <label className="inline-flex cursor-pointer items-center gap-1.5 text-[11px] text-muted-foreground">
             <input
               type="checkbox"
               checked={payload.show_line_numbers}
               onChange={(e) =>
                 onChange({ ...payload, show_line_numbers: e.target.checked })
               }
-              className="accent-[#8FAF94]"
+              className="accent-primary"
             />
             Line numbers
           </label>
@@ -93,12 +93,12 @@ export function CodeSnippetBlockEditor({
           value={codeText}
           onChange={(e) => onChange({ ...payload, code: e.target.value })}
           placeholder="Write or paste example code..."
-          className="w-full rounded-xl border border-[#F3F0E8]/14 bg-[#141A16] p-3 font-mono text-xs leading-relaxed text-[#F3F0E8] placeholder:text-[#6E7A70] focus-visible:border-[#8FAF94] focus-visible:outline-none"
+          className="w-full rounded-xl border border-border bg-muted/75 p-3 font-mono text-xs leading-relaxed text-foreground placeholder:text-muted-foreground focus-visible:border-primary focus-visible:outline-none"
         />
       )}
 
       {codeText.trim() !== "" && (
-        <div className="overflow-x-auto rounded-xl border border-[#F3F0E8]/10 bg-[#0D110E] p-3">
+        <div className="overflow-x-auto rounded-xl border border-border bg-[#0D110E] p-3">
           <Highlight
             theme={themes.nightOwl}
             code={codeText}
@@ -109,7 +109,7 @@ export function CodeSnippetBlockEditor({
                 {tokens.map((line, i) => (
                   <div key={i} {...getLineProps({ line })} className="table-row">
                     {payload.show_line_numbers && (
-                      <span className="table-cell select-none pr-3 text-right text-[11px] text-[#6E7A70]">
+                      <span className="table-cell select-none pr-3 text-right text-[11px] text-muted-foreground">
                         {i + 1}
                       </span>
                     )}

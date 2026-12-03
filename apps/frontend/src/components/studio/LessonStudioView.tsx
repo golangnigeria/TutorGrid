@@ -78,6 +78,7 @@ import type { ActivityDetail } from "@/lib/activities";
 import { OutlineSidebar } from "@/components/studio/OutlineSidebar";
 import { BlockRenderer } from "@/components/studio/BlockRenderer";
 import { ResourcePickerModal } from "@/components/studio/ResourcePickerModal";
+import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { WhiteboardPickerModal } from "@/components/studio/WhiteboardPickerModal";
 import { ActivityPickerModal } from "@/components/studio/ActivityPickerModal";
 import { LessonMetadataInspector } from "@/components/studio/LessonMetadataInspector";
@@ -425,11 +426,11 @@ export function LessonStudioView({ me }: LessonStudioViewProps) {
   if (isLearner) {
     return (
       <div className="flex flex-1 items-center justify-center p-4">
-        <section className="w-full max-w-xl rounded-2xl border border-[#D6C29F]/30 bg-[#181F1A]/84 p-6 backdrop-blur-md">
-          <h1 className="font-display text-xl font-semibold text-[#F3F0E8]">
+        <section className="w-full max-w-xl rounded-2xl border border-ochre/30 bg-card p-6 backdrop-blur-md">
+          <h1 className="font-display text-xl font-semibold text-foreground">
             Teacher &amp; Admin Studio Only
           </h1>
-          <p className="mt-2 text-sm text-[#A6B0A8]">
+          <p className="mt-2 text-sm text-muted-foreground">
             Lesson Studio authoring is restricted to teachers and organization admins.
           </p>
         </section>
@@ -442,9 +443,9 @@ export function LessonStudioView({ me }: LessonStudioViewProps) {
       <div className="flex flex-1 items-center justify-center p-4">
         <div
           role="status"
-          className="flex w-full max-w-md items-center justify-center gap-3 rounded-2xl border border-[#F3F0E8]/14 bg-[#181F1A]/82 px-6 py-8 text-sm text-[#A6B0A8] backdrop-blur-md"
+          className="flex w-full max-w-md items-center justify-center gap-3 rounded-2xl border border-border bg-card px-6 py-8 text-sm text-muted-foreground backdrop-blur-md"
         >
-          <span className="h-2 w-2 animate-pulse rounded-full bg-[#8FAF94]" />
+          <span className="h-2 w-2 animate-pulse rounded-full bg-primary" />
           Opening Lesson Studio...
         </div>
       </div>
@@ -454,13 +455,13 @@ export function LessonStudioView({ me }: LessonStudioViewProps) {
   if (loadState === "error" || !doc) {
     return (
       <div className="flex flex-1 items-center justify-center p-4">
-        <div className="w-full max-w-md rounded-2xl border border-[#D97373]/40 bg-[#181F1A]/88 p-6 text-center backdrop-blur-md">
-          <p role="alert" className="text-sm text-[#F4C2C2]">
+        <div className="w-full max-w-md rounded-2xl border border-destructive/40 bg-card p-6 text-center backdrop-blur-md">
+          <p role="alert" className="text-sm text-destructive">
             {loadError ?? "Lesson could not be loaded."}
           </p>
           <Link
             to="/lessons"
-            className="mt-4 inline-flex min-h-9 items-center justify-center rounded-xl bg-[#8FAF94] px-4 py-1.5 text-xs font-semibold text-[#101411]"
+            className="mt-4 inline-flex min-h-9 items-center justify-center rounded-xl bg-primary px-4 py-1.5 text-xs font-semibold text-primary-foreground"
           >
             Back to Lessons
           </Link>
@@ -1076,7 +1077,7 @@ export function LessonStudioView({ me }: LessonStudioViewProps) {
     };
     setSaveLibraryTarget({
       itemType: "block",
-      defaultTitle: `${blockTypeLabel(block.block_type)} — ${activeSection?.title ?? doc.lesson.title}`,
+      defaultTitle: `${blockTypeLabel(block.block_type)} · ${activeSection?.title ?? doc.lesson.title}`,
       defaultDescription: `Saved from "${doc.lesson.title}"`,
       defaultSubject: doc.lesson.subject,
       defaultGradeBand: doc.lesson.grade_band,
@@ -1122,7 +1123,7 @@ export function LessonStudioView({ me }: LessonStudioViewProps) {
     <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
       {/* Compact 2-Row Frosted Studio Micro-Bar inside a transparent outer top slot */}
       <header className="w-full shrink-0 bg-transparent px-4 pt-3 sm:px-6">
-        <div className="mx-auto w-full max-w-[1440px] rounded-2xl border border-[#F3F0E8]/12 bg-[#181F1A]/86 backdrop-blur-md">
+        <div className="mx-auto w-full max-w-[1440px] rounded-2xl border border-border bg-card backdrop-blur-md">
           {/* Row 1: Back · Title · Status Chip | Preview · Publish · More Menu */}
           <div className="flex h-11 items-center justify-between gap-2 px-2.5 sm:px-3.5">
             <div className="flex min-w-0 flex-1 items-center gap-2">
@@ -1130,7 +1131,7 @@ export function LessonStudioView({ me }: LessonStudioViewProps) {
                 to="/lessons"
                 aria-label="Back to Lessons"
                 title="Back to Lessons"
-                className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-[#F3F0E8]/12 bg-[#101411]/70 text-[#A6B0A8] transition-colors hover:border-[#8FAF94]/45 hover:text-[#F3F0E8]"
+                className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-border bg-background text-muted-foreground transition-colors hover:border-primary/45 hover:text-foreground"
               >
                 <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
               </Link>
@@ -1146,7 +1147,7 @@ export function LessonStudioView({ me }: LessonStudioViewProps) {
                     lesson: { ...prev.lesson, title: e.target.value },
                   }))
                 }
-                className="min-w-0 flex-1 truncate bg-transparent font-display text-sm font-semibold text-[#F3F0E8] focus-visible:outline-none disabled:opacity-90 sm:text-[15px]"
+                className="min-w-0 flex-1 truncate bg-transparent font-display text-sm font-semibold text-foreground focus-visible:outline-none disabled:opacity-90 sm:text-[15px]"
               />
 
               {doc.lesson.latest_published_version_number > 0 ? (
@@ -1154,14 +1155,14 @@ export function LessonStudioView({ me }: LessonStudioViewProps) {
                   type="button"
                   onClick={() => setHistoryOpen(true)}
                   title="Open published version history"
-                  className="hidden shrink-0 cursor-pointer items-center gap-1 rounded-full border border-[#8FAF94]/35 bg-[#8FAF94]/12 px-2 py-0.5 text-[10px] font-semibold text-[#8FAF94] transition-colors hover:bg-[#8FAF94]/22 sm:inline-flex"
+                  className="hidden shrink-0 cursor-pointer items-center gap-1 rounded-full border border-primary/35 bg-primary/12 px-2 py-0.5 text-[10px] font-semibold text-primary transition-colors hover:bg-primary/22 sm:inline-flex"
                 >
                   <span className="capitalize">{doc.lesson.status}</span>
                   <span>·</span>
                   <span>v{doc.lesson.latest_published_version_number}</span>
                 </button>
               ) : (
-                <span className="hidden shrink-0 rounded-full border border-[#F3F0E8]/14 bg-[#222B24] px-2 py-0.5 text-[10px] font-medium capitalize text-[#C7CFC8] sm:inline-flex">
+                <span className="hidden shrink-0 rounded-full border border-border bg-secondary px-2 py-0.5 text-[10px] font-medium capitalize text-muted-foreground sm:inline-flex">
                   {doc.lesson.status}
                 </span>
               )}
@@ -1171,9 +1172,9 @@ export function LessonStudioView({ me }: LessonStudioViewProps) {
               <button
                 type="button"
                 onClick={handleOpenDraftPreview}
-                className="inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-lg border border-[#F3F0E8]/16 bg-[#222B24]/90 px-2.5 text-[11px] font-medium text-[#F3F0E8] transition-colors hover:border-[#8FAF94]/45 hover:text-[#8FAF94]"
+                className="inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-lg border border-border bg-secondary px-2.5 text-[11px] font-medium text-foreground transition-colors hover:border-primary/45 hover:text-primary"
               >
-                <Eye className="h-3.5 w-3.5 text-[#8FAF94]" aria-hidden="true" />
+                <Eye className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
                 <span>Preview</span>
               </button>
 
@@ -1181,12 +1182,14 @@ export function LessonStudioView({ me }: LessonStudioViewProps) {
                 <button
                   type="button"
                   onClick={() => setPublishOpen(true)}
-                  className="inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-lg bg-[#8FAF94] px-2.5 text-[11px] font-semibold text-[#101411] transition-colors hover:bg-[#A3C2A8]"
+                  className="inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-lg bg-primary px-2.5 text-[11px] font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
                 >
                   <Send className="h-3 w-3" aria-hidden="true" />
                   <span>Publish</span>
                 </button>
               )}
+
+              <ThemeToggle className="h-7 w-7" />
 
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
@@ -1194,28 +1197,28 @@ export function LessonStudioView({ me }: LessonStudioViewProps) {
                     type="button"
                     aria-label="More lesson actions"
                     title="More actions & lesson details"
-                    className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg border border-[#F3F0E8]/14 bg-[#101411]/70 text-[#A6B0A8] transition-colors hover:border-[#F3F0E8]/28 hover:text-[#F3F0E8]"
+                    className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg border border-border bg-background text-muted-foreground transition-colors hover:border-foreground/25 hover:text-foreground"
                   >
                     <MoreHorizontal className="h-4 w-4" aria-hidden="true" />
                   </button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent
                   align="end"
-                  className="w-64 rounded-xl border border-[#F3F0E8]/14 bg-[#1A221C]/96 p-1.5 text-[#F3F0E8] shadow-none backdrop-blur-md"
+                  className="w-64 rounded-xl border border-border bg-popover p-1.5 text-foreground shadow-none backdrop-blur-md"
                 >
                   <DropdownMenuLabel className="space-y-1 px-2.5 py-2">
                     {activeMembership && (
-                      <div className="flex items-center gap-1.5 text-[11px] font-medium text-[#E3E1D8]">
-                        <Building2 className="h-3 w-3 shrink-0 text-[#8FAF94]" aria-hidden="true" />
+                      <div className="flex items-center gap-1.5 text-[11px] font-medium text-foreground/90">
+                        <Building2 className="h-3 w-3 shrink-0 text-primary" aria-hidden="true" />
                         <span className="truncate">{activeMembership.tenant_name}</span>
                       </div>
                     )}
-                    <div className="flex flex-wrap items-center gap-1.5 text-[10px] font-normal text-[#A6B0A8]">
+                    <div className="flex flex-wrap items-center gap-1.5 text-[10px] font-normal text-muted-foreground">
                       <span className="capitalize">{doc.lesson.status}</span>
                       {doc.lesson.latest_published_version_number > 0 && (
                         <>
                           <span>·</span>
-                          <span className="text-[#8FAF94]">
+                          <span className="text-primary">
                             v{doc.lesson.latest_published_version_number}
                           </span>
                         </>
@@ -1223,51 +1226,51 @@ export function LessonStudioView({ me }: LessonStudioViewProps) {
                       <span>·</span>
                       <span>Rev {doc.lesson.draft_revision}</span>
                     </div>
-                    <p className="truncate text-[10px] font-normal text-[#7E8A80]">
+                    <p className="truncate text-[10px] font-normal text-muted-foreground">
                       {[doc.lesson.subject, densityModeLabel(doc.lesson.density_mode)]
                         .filter(Boolean)
                         .join(" · ")}
                     </p>
                   </DropdownMenuLabel>
 
-                  <DropdownMenuSeparator className="my-1 bg-[#F3F0E8]/10" />
+                  <DropdownMenuSeparator className="my-1 bg-foreground/10" />
 
                   {doc.can_edit && (
                     <DropdownMenuItem
                       disabled={saveState.status === "saving"}
                       onSelect={() => void performSave()}
-                      className="flex cursor-pointer items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 text-xs text-[#F3F0E8] focus:bg-[#222B24]"
+                      className="flex cursor-pointer items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 text-xs text-foreground focus:bg-secondary"
                     >
                       <span className="inline-flex items-center gap-2">
-                        <Save className="h-3.5 w-3.5 text-[#8FAF94]" aria-hidden="true" />
+                        <Save className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
                         Save Draft Now
                       </span>
-                      <span className="text-[10px] text-[#7E8A80]">Ctrl+S</span>
+                      <span className="text-[10px] text-muted-foreground">Ctrl+S</span>
                     </DropdownMenuItem>
                   )}
 
                   <DropdownMenuItem
                     onSelect={handleSaveLessonAsTemplate}
-                    className="flex cursor-pointer items-center gap-2 rounded-lg px-2.5 py-1.5 text-xs text-[#F3F0E8] focus:bg-[#222B24]"
+                    className="flex cursor-pointer items-center gap-2 rounded-lg px-2.5 py-1.5 text-xs text-foreground focus:bg-secondary"
                   >
-                    <BookmarkPlus className="h-3.5 w-3.5 text-[#D6C29F]" aria-hidden="true" />
+                    <BookmarkPlus className="h-3.5 w-3.5 text-ochre" aria-hidden="true" />
                     Save as Template
                   </DropdownMenuItem>
 
                   <DropdownMenuItem
                     onSelect={() => void handleDuplicateCurrentLesson()}
-                    className="flex cursor-pointer items-center gap-2 rounded-lg px-2.5 py-1.5 text-xs text-[#F3F0E8] focus:bg-[#222B24]"
+                    className="flex cursor-pointer items-center gap-2 rounded-lg px-2.5 py-1.5 text-xs text-foreground focus:bg-secondary"
                   >
-                    <Copy className="h-3.5 w-3.5 text-[#A6B0A8]" aria-hidden="true" />
+                    <Copy className="h-3.5 w-3.5 text-muted-foreground" aria-hidden="true" />
                     Duplicate Lesson
                   </DropdownMenuItem>
 
                   {doc.can_edit && (
                     <>
-                      <DropdownMenuSeparator className="my-1 bg-[#F3F0E8]/10" />
+                      <DropdownMenuSeparator className="my-1 bg-foreground/10" />
                       <DropdownMenuItem
                         onSelect={() => void handleToggleArchive()}
-                        className="flex cursor-pointer items-center gap-2 rounded-lg px-2.5 py-1.5 text-xs text-[#D6C29F] focus:bg-[#D6C29F]/12 focus:text-[#D6C29F]"
+                        className="flex cursor-pointer items-center gap-2 rounded-lg px-2.5 py-1.5 text-xs text-ochre focus:bg-ochre/12 focus:text-ochre"
                       >
                         {doc.lesson.status === "archived" ? (
                           <>
@@ -1289,7 +1292,7 @@ export function LessonStudioView({ me }: LessonStudioViewProps) {
           </div>
 
           {/* Row 2: Slim Utility Sub-Strip (Undo/Redo · Save Status | Library · Versions · Inspector) */}
-          <div className="flex min-h-8 flex-wrap items-center justify-between gap-2 border-t border-[#F3F0E8]/8 px-2.5 py-1 sm:px-3.5">
+          <div className="flex min-h-8 flex-wrap items-center justify-between gap-2 border-t border-border px-2.5 py-1 sm:px-3.5">
             <div className="flex items-center gap-1.5">
               {doc.can_edit && (
                 <>
@@ -1300,7 +1303,7 @@ export function LessonStudioView({ me }: LessonStudioViewProps) {
                       aria-label="Undo"
                       disabled={undoStack.length === 0}
                       onClick={handleUndo}
-                      className="inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-md text-[#C7CFC8] transition-colors hover:bg-[#222B24] hover:text-[#F3F0E8] disabled:cursor-not-allowed disabled:opacity-30"
+                      className="inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-30"
                     >
                       <Undo2 className="h-3.5 w-3.5" aria-hidden="true" />
                     </button>
@@ -1310,22 +1313,22 @@ export function LessonStudioView({ me }: LessonStudioViewProps) {
                       aria-label="Redo"
                       disabled={redoStack.length === 0}
                       onClick={handleRedo}
-                      className="inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-md text-[#C7CFC8] transition-colors hover:bg-[#222B24] hover:text-[#F3F0E8] disabled:cursor-not-allowed disabled:opacity-30"
+                      className="inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-30"
                     >
                       <Redo2 className="h-3.5 w-3.5" aria-hidden="true" />
                     </button>
                   </div>
 
-                  <span aria-hidden="true" className="h-3.5 w-px bg-[#F3F0E8]/12" />
+                  <span aria-hidden="true" className="h-3.5 w-px bg-foreground/12" />
 
                   <button
                     type="button"
                     title="Save draft (Ctrl+S)"
                     disabled={saveState.status === "saving"}
                     onClick={() => void performSave()}
-                    className="inline-flex h-6 cursor-pointer items-center gap-1 rounded-md px-2 text-[11px] font-medium text-[#C7CFC8] transition-colors hover:bg-[#222B24] hover:text-[#8FAF94] disabled:opacity-50"
+                    className="inline-flex h-6 cursor-pointer items-center gap-1 rounded-md px-2 text-[11px] font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-primary disabled:opacity-50"
                   >
-                    <Save className="h-3 w-3 text-[#8FAF94]" aria-hidden="true" />
+                    <Save className="h-3 w-3 text-primary" aria-hidden="true" />
                     <span>Save</span>
                   </button>
                 </>
@@ -1334,19 +1337,19 @@ export function LessonStudioView({ me }: LessonStudioViewProps) {
               {/* Quiet Inline Save State Indicator */}
               <div role="status" className="text-[11px]">
                 {saveState.status === "saving" && (
-                  <span className="inline-flex items-center gap-1 text-[#A6B0A8]">
-                    <Loader2 className="h-3 w-3 animate-spin text-[#8FAF94]" aria-hidden="true" />
+                  <span className="inline-flex items-center gap-1 text-muted-foreground">
+                    <Loader2 className="h-3 w-3 animate-spin text-primary" aria-hidden="true" />
                     Saving...
                   </span>
                 )}
                 {saveState.status === "dirty" && (
-                  <span className="inline-flex items-center gap-1 text-[#D6C29F]">
-                    <span className="h-1.5 w-1.5 rounded-full bg-[#D6C29F]" />
+                  <span className="inline-flex items-center gap-1 text-ochre">
+                    <span className="h-1.5 w-1.5 rounded-full bg-ochre" />
                     Unsaved
                   </span>
                 )}
                 {saveState.status === "saved" && (
-                  <span className="inline-flex items-center gap-1 text-[#8FAF94]">
+                  <span className="inline-flex items-center gap-1 text-primary">
                     <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
                     Saved {saveState.at}
                   </span>
@@ -1355,17 +1358,17 @@ export function LessonStudioView({ me }: LessonStudioViewProps) {
                   <button
                     type="button"
                     onClick={() => void loadDocument()}
-                    className="inline-flex cursor-pointer items-center gap-1 rounded-md bg-[#D97373]/18 px-2 py-0.5 text-[#F4C2C2] hover:bg-[#D97373]/28"
+                    className="inline-flex cursor-pointer items-center gap-1 rounded-md bg-destructive/18 px-2 py-0.5 text-destructive hover:bg-destructive/28"
                   >
                     <RefreshCw className="h-3 w-3" aria-hidden="true" />
-                    Conflict — Reload
+                    Conflict (Reload)
                   </button>
                 )}
                 {saveState.status === "error" && (
                   <button
                     type="button"
                     onClick={() => void performSave()}
-                    className="inline-flex cursor-pointer items-center gap-1 rounded-md bg-[#D97373]/18 px-2 py-0.5 text-[#F4C2C2] hover:bg-[#D97373]/28"
+                    className="inline-flex cursor-pointer items-center gap-1 rounded-md bg-destructive/18 px-2 py-0.5 text-destructive hover:bg-destructive/28"
                   >
                     <AlertCircle className="h-3 w-3" aria-hidden="true" />
                     Retry save
@@ -1378,9 +1381,9 @@ export function LessonStudioView({ me }: LessonStudioViewProps) {
               <button
                 type="button"
                 onClick={() => setLibraryOpen(true)}
-                className="inline-flex h-6 cursor-pointer items-center gap-1 rounded-md px-2 text-[11px] font-medium text-[#C7CFC8] transition-colors hover:bg-[#222B24] hover:text-[#F3F0E8]"
+                className="inline-flex h-6 cursor-pointer items-center gap-1 rounded-md px-2 text-[11px] font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
               >
-                <Bookmark className="h-3 w-3 text-[#D6C29F]" aria-hidden="true" />
+                <Bookmark className="h-3 w-3 text-ochre" aria-hidden="true" />
                 <span>Library</span>
               </button>
 
@@ -1388,9 +1391,9 @@ export function LessonStudioView({ me }: LessonStudioViewProps) {
                 <button
                   type="button"
                   onClick={() => setHistoryOpen(true)}
-                  className="inline-flex h-6 cursor-pointer items-center gap-1 rounded-md px-2 text-[11px] font-medium text-[#C7CFC8] transition-colors hover:bg-[#222B24] hover:text-[#F3F0E8]"
+                  className="inline-flex h-6 cursor-pointer items-center gap-1 rounded-md px-2 text-[11px] font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
                 >
-                  <History className="h-3 w-3 text-[#D6C29F]" aria-hidden="true" />
+                  <History className="h-3 w-3 text-ochre" aria-hidden="true" />
                   <span>Versions ({doc.lesson.latest_published_version_number})</span>
                 </button>
               )}
@@ -1401,11 +1404,11 @@ export function LessonStudioView({ me }: LessonStudioViewProps) {
                 onClick={() => setInspectorOpen((prev) => !prev)}
                 className={`inline-flex h-6 cursor-pointer items-center gap-1 rounded-md px-2 text-[11px] font-medium transition-colors ${
                   inspectorOpen
-                    ? "bg-[#8FAF94]/18 text-[#F3F0E8]"
-                    : "text-[#C7CFC8] hover:bg-[#222B24] hover:text-[#F3F0E8]"
+                    ? "bg-primary/18 text-foreground"
+                    : "text-muted-foreground hover:bg-secondary hover:text-foreground"
                 }`}
               >
-                <SlidersHorizontal className="h-3 w-3 text-[#8FAF94]" aria-hidden="true" />
+                <SlidersHorizontal className="h-3 w-3 text-primary" aria-hidden="true" />
                 <span>Inspector</span>
               </button>
             </div>
@@ -1418,10 +1421,10 @@ export function LessonStudioView({ me }: LessonStudioViewProps) {
           {!doc.can_edit && (
             <div
               role="status"
-              className="rounded-xl border border-[#D6C29F]/30 bg-[#181F1A]/86 px-4 py-2.5 text-xs text-[#D6C29F]"
+              className="rounded-xl border border-ochre/30 bg-card px-4 py-2.5 text-xs text-ochre"
             >
               You are viewing another teacher&apos;s lesson in read-only mode. Open{" "}
-              <strong className="text-[#F3F0E8]">••• → Duplicate Lesson</strong> to create your own
+              <strong className="text-foreground">••• → Duplicate Lesson</strong> to create your own
               editable copy.
             </div>
           )}
@@ -1429,7 +1432,7 @@ export function LessonStudioView({ me }: LessonStudioViewProps) {
           {saveState.status === "conflict" && (
             <div
               role="alert"
-              className="rounded-xl border border-[#D97373]/40 bg-[#181F1A]/90 px-4 py-2.5 text-xs text-[#F4C2C2]"
+              className="rounded-xl border border-destructive/40 bg-card/90 px-4 py-2.5 text-xs text-destructive"
             >
               {saveState.message}
             </div>
@@ -1463,16 +1466,16 @@ export function LessonStudioView({ me }: LessonStudioViewProps) {
 
             <section
               aria-label="Active section editor"
-              className="min-h-[60vh] rounded-2xl border border-[#F3F0E8]/14 bg-[#181F1A]/86 p-5 backdrop-blur-md sm:p-6 lg:h-full lg:min-h-0 lg:overflow-y-auto"
+              className="min-h-[60vh] rounded-2xl border border-border bg-card p-5 backdrop-blur-md sm:p-6 lg:h-full lg:min-h-0 lg:overflow-y-auto"
             >
           {!activeSection ? (
             <div className="py-16 text-center">
-              <p className="text-sm text-[#A6B0A8]">No section selected.</p>
+              <p className="text-sm text-muted-foreground">No section selected.</p>
               {doc.can_edit && (
                 <button
                   type="button"
                   onClick={handleAddRootSection}
-                  className="mt-3 inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-[#8FAF94] px-4 py-2 text-xs font-semibold text-[#101411]"
+                  className="mt-3 inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-primary px-4 py-2 text-xs font-semibold text-primary-foreground"
                 >
                   Add First Section
                 </button>
@@ -1481,9 +1484,9 @@ export function LessonStudioView({ me }: LessonStudioViewProps) {
           ) : (
             <div className={densityCanvasClass(doc.lesson.density_mode)}>
               {/* Section Header Controls */}
-              <div className="flex flex-col gap-3 border-b border-[#F3F0E8]/10 pb-4 sm:flex-row sm:items-end sm:justify-between">
+              <div className="flex flex-col gap-3 border-b border-border pb-4 sm:flex-row sm:items-end sm:justify-between">
                 <div className="min-w-0 flex-1">
-                  <span className="text-[11px] font-medium uppercase tracking-wide text-[#8FAF94]">
+                  <span className="text-[11px] font-medium uppercase tracking-wide text-primary">
                     {activeSection.parent_section_id ? "Subsection / Step" : "Section"}
                   </span>
                   <input
@@ -1494,7 +1497,7 @@ export function LessonStudioView({ me }: LessonStudioViewProps) {
                     onChange={(e) =>
                       handleUpdateSection(activeSection.id, { title: e.target.value })
                     }
-                    className="mt-1 w-full bg-transparent font-display text-xl font-semibold text-[#F3F0E8] focus-visible:outline-none disabled:opacity-90"
+                    className="mt-1 w-full bg-transparent font-display text-xl font-semibold text-foreground focus-visible:outline-none disabled:opacity-90"
                   />
                 </div>
 
@@ -1508,7 +1511,7 @@ export function LessonStudioView({ me }: LessonStudioViewProps) {
                         stage_tag: (e.target.value || null) as StageTag | null,
                       })
                     }
-                    className="min-h-8 rounded-lg border border-[#F3F0E8]/14 bg-[#101411]/85 px-2.5 py-1 text-xs text-[#E3E1D8] focus-visible:border-[#8FAF94] focus-visible:outline-none disabled:opacity-65"
+                    className="min-h-8 rounded-lg border border-border bg-background px-2.5 py-1 text-xs text-foreground/90 focus-visible:border-primary focus-visible:outline-none disabled:opacity-65"
                   >
                     <option value="">Stage tag (optional)</option>
                     {STAGE_TAG_OPTIONS.map((opt) => (
@@ -1518,7 +1521,7 @@ export function LessonStudioView({ me }: LessonStudioViewProps) {
                     ))}
                   </select>
 
-                  <div className="flex items-center gap-1 rounded-lg border border-[#F3F0E8]/14 bg-[#101411]/85 px-2 py-1">
+                  <div className="flex items-center gap-1 rounded-lg border border-border bg-background px-2 py-1">
                     <input
                       type="number"
                       aria-label="Section duration minutes"
@@ -1533,18 +1536,18 @@ export function LessonStudioView({ me }: LessonStudioViewProps) {
                         });
                       }}
                       placeholder="0"
-                      className="w-12 bg-transparent text-right text-xs text-[#F3F0E8] focus-visible:outline-none disabled:opacity-65"
+                      className="w-12 bg-transparent text-right text-xs text-foreground focus-visible:outline-none disabled:opacity-65"
                     />
-                    <span className="text-[11px] text-[#7E8A80]">min</span>
+                    <span className="text-[11px] text-muted-foreground">min</span>
                   </div>
 
                   <button
                     type="button"
                     title="Save this section to Reusable Library"
                     onClick={handleSaveActiveSectionToLibrary}
-                    className="inline-flex min-h-8 cursor-pointer items-center gap-1 rounded-lg border border-[#F3F0E8]/14 bg-[#101411]/85 px-2.5 py-1 text-xs font-medium text-[#A6B0A8] hover:border-[#8FAF94]/45 hover:text-[#F3F0E8]"
+                    className="inline-flex min-h-8 cursor-pointer items-center gap-1 rounded-lg border border-border bg-background px-2.5 py-1 text-xs font-medium text-muted-foreground hover:border-primary/45 hover:text-foreground"
                   >
-                    <BookmarkPlus className="h-3.5 w-3.5 text-[#8FAF94]" aria-hidden="true" />
+                    <BookmarkPlus className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
                     Save Section
                   </button>
                 </div>
@@ -1553,7 +1556,7 @@ export function LessonStudioView({ me }: LessonStudioViewProps) {
               {/* Typed Content Blocks */}
               <div className="space-y-4">
                 {activeSectionBlocks.length === 0 && (
-                  <div className="rounded-xl border border-dashed border-[#F3F0E8]/14 bg-[#101411]/45 px-4 py-8 text-center text-xs text-[#A6B0A8]">
+                  <div className="rounded-xl border border-dashed border-border bg-background px-4 py-8 text-center text-xs text-muted-foreground">
                     This section has no content blocks yet. Add rich text or attach a Resource
                     Library file below.
                   </div>
@@ -1562,14 +1565,14 @@ export function LessonStudioView({ me }: LessonStudioViewProps) {
                 {activeSectionBlocks.map((block, idx) => (
                   <div
                     key={block.id}
-                    className="group relative rounded-2xl border border-[#F3F0E8]/10 bg-[#141A16]/75 p-3"
+                    className="group relative rounded-2xl border border-border bg-muted/75 p-3"
                   >
                     <div className="mb-2 flex items-center justify-between gap-2">
                       <span
                         className={`text-[10px] font-semibold uppercase tracking-wider ${
                           block.block_type === "teacher_note"
-                            ? "text-[#D6C29F]"
-                            : "text-[#A6B0A8]"
+                            ? "text-ochre"
+                            : "text-muted-foreground"
                         }`}
                       >
                         {blockTypeLabel(block.block_type)}
@@ -1580,7 +1583,7 @@ export function LessonStudioView({ me }: LessonStudioViewProps) {
                           type="button"
                           title="Save block to Reusable Library"
                           onClick={() => handleSaveBlockToLibrary(block)}
-                          className="inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-md text-[#A6B0A8] hover:bg-[#222B24] hover:text-[#8FAF94]"
+                          className="inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-md text-muted-foreground hover:bg-secondary hover:text-primary"
                         >
                           <BookmarkPlus className="h-3 w-3" aria-hidden="true" />
                         </button>
@@ -1591,7 +1594,7 @@ export function LessonStudioView({ me }: LessonStudioViewProps) {
                               title="Move block up"
                               disabled={idx === 0}
                               onClick={() => handleMoveBlock(block.id, "up")}
-                              className="inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-md text-[#A6B0A8] hover:bg-[#222B24] disabled:opacity-30"
+                              className="inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-md text-muted-foreground hover:bg-secondary disabled:opacity-30"
                             >
                               <ArrowUp className="h-3 w-3" aria-hidden="true" />
                             </button>
@@ -1600,7 +1603,7 @@ export function LessonStudioView({ me }: LessonStudioViewProps) {
                               title="Move block down"
                               disabled={idx === activeSectionBlocks.length - 1}
                               onClick={() => handleMoveBlock(block.id, "down")}
-                              className="inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-md text-[#A6B0A8] hover:bg-[#222B24] disabled:opacity-30"
+                              className="inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-md text-muted-foreground hover:bg-secondary disabled:opacity-30"
                             >
                               <ArrowDown className="h-3 w-3" aria-hidden="true" />
                             </button>
@@ -1608,7 +1611,7 @@ export function LessonStudioView({ me }: LessonStudioViewProps) {
                               type="button"
                               title="Duplicate block"
                               onClick={() => handleDuplicateBlock(block.id)}
-                              className="inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-md text-[#A6B0A8] hover:bg-[#222B24]"
+                              className="inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-md text-muted-foreground hover:bg-secondary"
                             >
                               <Copy className="h-3 w-3" aria-hidden="true" />
                             </button>
@@ -1616,7 +1619,7 @@ export function LessonStudioView({ me }: LessonStudioViewProps) {
                               type="button"
                               title="Delete block"
                               onClick={() => handleDeleteBlock(block.id)}
-                              className="inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-md text-[#F4C2C2] hover:bg-[#D97373]/18"
+                              className="inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-md text-destructive hover:bg-destructive/18"
                             >
                               <Trash2 className="h-3 w-3" aria-hidden="true" />
                             </button>
@@ -1647,15 +1650,15 @@ export function LessonStudioView({ me }: LessonStudioViewProps) {
 
               {/* Add Block Bar */}
               {doc.can_edit && (
-                <div className="space-y-2 border-t border-[#F3F0E8]/10 pt-4">
-                  <p className="text-[10px] font-semibold uppercase tracking-wider text-[#7E8A80]">
+                <div className="space-y-2 border-t border-border pt-4">
+                  <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
                     Insert Content Block
                   </p>
                   <div className="flex flex-wrap items-center gap-2">
                     <button
                       type="button"
                       onClick={() => handleAddBlock(activeSection.id, "rich_text")}
-                      className="inline-flex min-h-8 cursor-pointer items-center gap-1.5 rounded-xl border border-[#8FAF94]/35 bg-[#8FAF94]/12 px-3 py-1.5 text-xs font-medium text-[#8FAF94] hover:bg-[#8FAF94]/22"
+                      className="inline-flex min-h-8 cursor-pointer items-center gap-1.5 rounded-xl border border-primary/35 bg-primary/12 px-3 py-1.5 text-xs font-medium text-primary hover:bg-primary/22"
                     >
                       <FilePlus2 className="h-3.5 w-3.5" aria-hidden="true" />
                       Rich Text
@@ -1663,39 +1666,39 @@ export function LessonStudioView({ me }: LessonStudioViewProps) {
                     <button
                       type="button"
                       onClick={() => handleAddBlock(activeSection.id, "math_equation")}
-                      className="inline-flex min-h-8 cursor-pointer items-center gap-1.5 rounded-xl border border-[#F3F0E8]/16 bg-[#101411]/75 px-3 py-1.5 text-xs font-medium text-[#E3E1D8] hover:border-[#8FAF94]/45 hover:text-[#8FAF94]"
+                      className="inline-flex min-h-8 cursor-pointer items-center gap-1.5 rounded-xl border border-border bg-background px-3 py-1.5 text-xs font-medium text-foreground/90 hover:border-primary/45 hover:text-primary"
                     >
-                      <Sigma className="h-3.5 w-3.5 text-[#8FAF94]" aria-hidden="true" />
+                      <Sigma className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
                       Math (KaTeX)
                     </button>
                     <button
                       type="button"
                       onClick={() => handleAddBlock(activeSection.id, "code_snippet")}
-                      className="inline-flex min-h-8 cursor-pointer items-center gap-1.5 rounded-xl border border-[#F3F0E8]/16 bg-[#101411]/75 px-3 py-1.5 text-xs font-medium text-[#E3E1D8] hover:border-[#8FAF94]/45 hover:text-[#8FAF94]"
+                      className="inline-flex min-h-8 cursor-pointer items-center gap-1.5 rounded-xl border border-border bg-background px-3 py-1.5 text-xs font-medium text-foreground/90 hover:border-primary/45 hover:text-primary"
                     >
-                      <Code2 className="h-3.5 w-3.5 text-[#8FAF94]" aria-hidden="true" />
+                      <Code2 className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
                       Code
                     </button>
                     <button
                       type="button"
                       onClick={() => handleAddBlock(activeSection.id, "table")}
-                      className="inline-flex min-h-8 cursor-pointer items-center gap-1.5 rounded-xl border border-[#F3F0E8]/16 bg-[#101411]/75 px-3 py-1.5 text-xs font-medium text-[#E3E1D8] hover:border-[#8FAF94]/45 hover:text-[#8FAF94]"
+                      className="inline-flex min-h-8 cursor-pointer items-center gap-1.5 rounded-xl border border-border bg-background px-3 py-1.5 text-xs font-medium text-foreground/90 hover:border-primary/45 hover:text-primary"
                     >
-                      <Table2 className="h-3.5 w-3.5 text-[#8FAF94]" aria-hidden="true" />
+                      <Table2 className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
                       Table
                     </button>
                     <button
                       type="button"
                       onClick={() => handleAddBlock(activeSection.id, "worked_example")}
-                      className="inline-flex min-h-8 cursor-pointer items-center gap-1.5 rounded-xl border border-[#F3F0E8]/16 bg-[#101411]/75 px-3 py-1.5 text-xs font-medium text-[#E3E1D8] hover:border-[#8FAF94]/45 hover:text-[#8FAF94]"
+                      className="inline-flex min-h-8 cursor-pointer items-center gap-1.5 rounded-xl border border-border bg-background px-3 py-1.5 text-xs font-medium text-foreground/90 hover:border-primary/45 hover:text-primary"
                     >
-                      <ListChecks className="h-3.5 w-3.5 text-[#8FAF94]" aria-hidden="true" />
+                      <ListChecks className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
                       Worked Example
                     </button>
                     <button
                       type="button"
                       onClick={() => handleAddBlock(activeSection.id, "teacher_note")}
-                      className="inline-flex min-h-8 cursor-pointer items-center gap-1.5 rounded-xl border border-[#D6C29F]/35 bg-[#D6C29F]/10 px-3 py-1.5 text-xs font-medium text-[#D6C29F] hover:bg-[#D6C29F]/20"
+                      className="inline-flex min-h-8 cursor-pointer items-center gap-1.5 rounded-xl border border-ochre/35 bg-ochre/10 px-3 py-1.5 text-xs font-medium text-ochre hover:bg-ochre/20"
                     >
                       <EyeOff className="h-3.5 w-3.5" aria-hidden="true" />
                       Teacher Note
@@ -1705,7 +1708,7 @@ export function LessonStudioView({ me }: LessonStudioViewProps) {
                       onClick={() =>
                         setPickerState({ open: true, mode: "add", sectionId: activeSection.id })
                       }
-                      className="inline-flex min-h-8 cursor-pointer items-center gap-1.5 rounded-xl border border-[#D6C29F]/35 bg-[#D6C29F]/10 px-3 py-1.5 text-xs font-medium text-[#D6C29F] hover:bg-[#D6C29F]/20"
+                      className="inline-flex min-h-8 cursor-pointer items-center gap-1.5 rounded-xl border border-ochre/35 bg-ochre/10 px-3 py-1.5 text-xs font-medium text-ochre hover:bg-ochre/20"
                     >
                       <Paperclip className="h-3.5 w-3.5" aria-hidden="true" />
                       Attach File
@@ -1715,7 +1718,7 @@ export function LessonStudioView({ me }: LessonStudioViewProps) {
                       onClick={() =>
                         setBoardPickerState({ open: true, mode: "add", sectionId: activeSection.id })
                       }
-                      className="inline-flex min-h-8 cursor-pointer items-center gap-1.5 rounded-xl border border-[#8FAF94]/35 bg-[#8FAF94]/12 px-3 py-1.5 text-xs font-medium text-[#8FAF94] hover:bg-[#8FAF94]/22"
+                      className="inline-flex min-h-8 cursor-pointer items-center gap-1.5 rounded-xl border border-primary/35 bg-primary/12 px-3 py-1.5 text-xs font-medium text-primary hover:bg-primary/22"
                     >
                       <PenTool className="h-3.5 w-3.5" aria-hidden="true" />
                       Whiteboard
@@ -1729,7 +1732,7 @@ export function LessonStudioView({ me }: LessonStudioViewProps) {
                           sectionId: activeSection.id,
                         })
                       }
-                      className="inline-flex min-h-8 cursor-pointer items-center gap-1.5 rounded-xl border border-[#D6C29F]/40 bg-[#D6C29F]/14 px-3 py-1.5 text-xs font-medium text-[#D6C29F] hover:bg-[#D6C29F]/24"
+                      className="inline-flex min-h-8 cursor-pointer items-center gap-1.5 rounded-xl border border-ochre/40 bg-ochre/14 px-3 py-1.5 text-xs font-medium text-ochre hover:bg-ochre/24"
                     >
                       <Gamepad2 className="h-3.5 w-3.5" aria-hidden="true" />
                       Activity / Game
@@ -1737,9 +1740,9 @@ export function LessonStudioView({ me }: LessonStudioViewProps) {
                     <button
                       type="button"
                       onClick={() => setLibraryOpen(true)}
-                      className="inline-flex min-h-8 cursor-pointer items-center gap-1.5 rounded-xl border border-[#F3F0E8]/16 bg-[#222B24] px-3 py-1.5 text-xs font-medium text-[#E3E1D8] hover:border-[#8FAF94]/45 hover:text-[#8FAF94]"
+                      className="inline-flex min-h-8 cursor-pointer items-center gap-1.5 rounded-xl border border-border bg-secondary px-3 py-1.5 text-xs font-medium text-foreground/90 hover:border-primary/45 hover:text-primary"
                     >
-                      <Bookmark className="h-3.5 w-3.5 text-[#D6C29F]" aria-hidden="true" />
+                      <Bookmark className="h-3.5 w-3.5 text-ochre" aria-hidden="true" />
                       From Library
                     </button>
                   </div>

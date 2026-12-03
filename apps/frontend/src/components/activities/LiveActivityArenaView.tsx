@@ -296,7 +296,7 @@ export function LiveActivityArenaView({ me }: LiveActivityArenaViewProps) {
         prev ? { ...prev, my_participant: res.participant } : prev,
       );
       if (res.shield_absorbed) {
-        toast.info("Streak Shield absorbed that miss — try again!");
+        toast.info("Streak Shield absorbed that miss. Try again!");
       } else if (res.earned_powerup) {
         const puMeta = POWERUP_META[res.earned_powerup];
         toast.success(`Power-Up Earned: ${puMeta?.label ?? res.earned_powerup}!`);
@@ -328,7 +328,7 @@ export function LiveActivityArenaView({ me }: LiveActivityArenaViewProps) {
       (myParticipant?.redemption_queue?.length ?? 0) > 0
     ) {
       setInRedemptionMode(true);
-      toast.info("Redemption Round — retry missed questions to climb to the Summit!");
+      toast.info("Redemption Round: retry missed questions to climb to the Summit!");
     } else {
       setLocalStepIdx(quizQuestions.length);
     }
@@ -391,8 +391,8 @@ export function LiveActivityArenaView({ me }: LiveActivityArenaViewProps) {
 
   if (loading) {
     return (
-      <div className="flex h-dvh items-center justify-center bg-[#101411] text-sm text-[#A6B0A8]">
-        <div className="rounded-2xl border border-white/10 bg-[#181F1A]/85 px-6 py-4 backdrop-blur-md">
+      <div className="flex h-dvh items-center justify-center bg-background text-sm text-muted-foreground">
+        <div className="rounded-2xl border border-border bg-card px-6 py-4 backdrop-blur-md">
           Entering Live Game Arena...
         </div>
       </div>
@@ -401,18 +401,18 @@ export function LiveActivityArenaView({ me }: LiveActivityArenaViewProps) {
 
   if (loadError || !detail || !run) {
     return (
-      <div className="flex h-dvh flex-col items-center justify-center bg-[#101411] px-4 text-center">
-        <div className="max-w-md rounded-2xl border border-white/12 bg-[#181F1A]/90 p-6">
-          <h1 className="font-display text-xl font-semibold text-[#F3F0E8]">
+      <div className="flex h-dvh flex-col items-center justify-center bg-background px-4 text-center">
+        <div className="max-w-md rounded-2xl border border-border bg-card/90 p-6">
+          <h1 className="font-display text-xl font-semibold text-foreground">
             Unable to open game run
           </h1>
-          <p className="mt-2 text-xs text-[#A6B0A8]">
+          <p className="mt-2 text-xs text-muted-foreground">
             {loadError ?? "Activity run not found."}
           </p>
           <button
             type="button"
             onClick={() => navigate("/activities")}
-            className="mt-4 inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-[#8FAF94] px-4 py-2 text-xs font-semibold text-[#101411]"
+            className="mt-4 inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-primary px-4 py-2 text-xs font-semibold text-primary-foreground"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
             Back to Activities
@@ -442,36 +442,36 @@ export function LiveActivityArenaView({ me }: LiveActivityArenaViewProps) {
   const showTeacherCommand = detail.can_manage && teacherTab === "command";
 
   return (
-    <div className="flex h-dvh w-full flex-col overflow-hidden bg-[#101411] text-[#F3F0E8]">
+    <div className="flex h-dvh w-full flex-col overflow-hidden bg-background text-foreground">
       {/* Pinned Compact Frosted Arena Top Bar */}
-      <header className="z-20 flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-white/10 bg-[#181F1A]/92 px-3.5 py-2 backdrop-blur-md">
+      <header className="z-20 flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-border bg-card/92 px-3.5 py-2 backdrop-blur-md">
         <div className="flex min-w-0 items-center gap-2.5">
           <button
             type="button"
             onClick={() => navigate("/activities")}
             title="Back to Activities"
-            className="inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-white/10 bg-[#101411]/75 text-[#A6B0A8] hover:border-[#8FAF94]/45 hover:text-[#F3F0E8]"
+            className="inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-border bg-background text-muted-foreground hover:border-primary/45 hover:text-foreground"
           >
             <ArrowLeft className="h-4 w-4" />
           </button>
 
           <div className="min-w-0">
             <div className="flex items-center gap-2">
-              <h1 className="truncate font-display text-base font-semibold text-[#F3F0E8]">
+              <h1 className="truncate font-display text-base font-semibold text-foreground">
                 {run.title}
               </h1>
-              <span className="hidden rounded-full border border-[#8FAF94]/40 bg-[#8FAF94]/15 px-2 py-0.5 text-[10px] font-semibold text-[#8FAF94] sm:inline-flex">
+              <span className="hidden rounded-full border border-primary/40 bg-primary/15 px-2 py-0.5 text-[10px] font-semibold text-primary sm:inline-flex">
                 {modeMeta.label}
               </span>
               <span
                 className={`rounded-full border px-2 py-0.5 text-[10px] font-semibold uppercase ${
                   run.state === "active"
-                    ? "border-[#8FAF94]/50 bg-[#8FAF94]/18 text-[#8FAF94]"
+                    ? "border-primary/50 bg-primary/18 text-primary"
                     : run.state === "paused"
-                      ? "border-[#D6C29F]/45 bg-[#D6C29F]/15 text-[#D6C29F]"
+                      ? "border-ochre/45 bg-ochre/15 text-ochre"
                       : run.state === "reviewing"
-                        ? "border-[#7AAED6]/45 bg-[#7AAED6]/15 text-[#7AAED6]"
-                        : "border-white/15 bg-white/5 text-[#A6B0A8]"
+                        ? "border-sky-600/35 dark:border-sky-400/40 bg-sky-500/12 text-sky-700 dark:text-sky-300"
+                        : "border-border bg-muted/60 text-muted-foreground"
                 }`}
               >
                 {run.state}
@@ -490,7 +490,7 @@ export function LiveActivityArenaView({ me }: LiveActivityArenaViewProps) {
                 toast.success(`Copied join code ${run.join_code}`);
               }}
               title="Click to copy workspace Join Code"
-              className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg border border-[#D6C29F]/45 bg-[#D6C29F]/14 px-2.5 text-xs font-semibold tracking-widest text-[#D6C29F] hover:bg-[#D6C29F]/22"
+              className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg border border-ochre/45 bg-ochre/14 px-2.5 text-xs font-semibold tracking-widest text-ochre hover:bg-ochre/22"
             >
               <span>{run.join_code}</span>
               <Copy className="h-3 w-3" />
@@ -500,13 +500,13 @@ export function LiveActivityArenaView({ me }: LiveActivityArenaViewProps) {
           {/* Realtime status dot */}
           <span
             title={`Realtime sync: ${connState}`}
-            className="hidden items-center gap-1.5 rounded-lg border border-white/10 bg-[#101411]/70 px-2.5 py-1 text-[11px] text-[#A6B0A8] md:inline-flex"
+            className="hidden items-center gap-1.5 rounded-lg border border-border bg-background px-2.5 py-1 text-[11px] text-muted-foreground md:inline-flex"
           >
             <span
               className={`h-2 w-2 rounded-full ${
                 connState === "connected"
-                  ? "bg-[#8FAF94]"
-                  : "animate-pulse bg-[#D6C29F]"
+                  ? "bg-primary"
+                  : "animate-pulse bg-ochre"
               }`}
             />
             {participants.length} live
@@ -515,14 +515,14 @@ export function LiveActivityArenaView({ me }: LiveActivityArenaViewProps) {
           {/* Teacher Controls */}
           {detail.can_manage && (
             <>
-              <div className="flex items-center rounded-lg border border-white/10 bg-[#101411]/75 p-0.5 text-[11px]">
+              <div className="flex items-center rounded-lg border border-border bg-background p-0.5 text-[11px]">
                 <button
                   type="button"
                   onClick={() => setTeacherTab("command")}
                   className={`cursor-pointer rounded-md px-2 py-1 font-medium ${
                     teacherTab === "command"
-                      ? "bg-[#8FAF94]/22 text-[#F3F0E8]"
-                      : "text-[#A6B0A8]"
+                      ? "bg-primary/22 text-foreground"
+                      : "text-muted-foreground"
                   }`}
                 >
                   Command
@@ -532,8 +532,8 @@ export function LiveActivityArenaView({ me }: LiveActivityArenaViewProps) {
                   onClick={() => setTeacherTab("play")}
                   className={`cursor-pointer rounded-md px-2 py-1 font-medium ${
                     teacherTab === "play"
-                      ? "bg-[#8FAF94]/22 text-[#F3F0E8]"
-                      : "text-[#A6B0A8]"
+                      ? "bg-primary/22 text-foreground"
+                      : "text-muted-foreground"
                   }`}
                 >
                   Play View
@@ -545,7 +545,7 @@ export function LiveActivityArenaView({ me }: LiveActivityArenaViewProps) {
                   type="button"
                   disabled={acting}
                   onClick={() => void handleTransitionState("active")}
-                  className="inline-flex h-8 cursor-pointer items-center gap-1 rounded-lg bg-[#8FAF94] px-3 text-xs font-semibold text-[#101411] hover:bg-[#A3C2A8] disabled:opacity-50"
+                  className="inline-flex h-8 cursor-pointer items-center gap-1 rounded-lg bg-primary px-3 text-xs font-semibold text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
                 >
                   <Play className="h-3.5 w-3.5" />
                   {run.state === "paused" ? "Resume" : "Start"}
@@ -555,7 +555,7 @@ export function LiveActivityArenaView({ me }: LiveActivityArenaViewProps) {
                   type="button"
                   disabled={acting}
                   onClick={() => void handleTransitionState("paused")}
-                  className="inline-flex h-8 cursor-pointer items-center gap-1 rounded-lg border border-[#D6C29F]/45 bg-[#D6C29F]/15 px-2.5 text-xs font-medium text-[#D6C29F]"
+                  className="inline-flex h-8 cursor-pointer items-center gap-1 rounded-lg border border-ochre/45 bg-ochre/15 px-2.5 text-xs font-medium text-ochre"
                 >
                   <Pause className="h-3.5 w-3.5" />
                   Pause
@@ -569,7 +569,7 @@ export function LiveActivityArenaView({ me }: LiveActivityArenaViewProps) {
                     type="button"
                     disabled={acting || run.current_step_index + 1 >= detail.total_steps}
                     onClick={() => void handleTeacherAdvanceStep()}
-                    className="inline-flex h-8 cursor-pointer items-center gap-1 rounded-lg border border-[#8FAF94]/45 bg-[#8FAF94]/18 px-2.5 text-xs font-medium text-[#F3F0E8] disabled:opacity-40"
+                    className="inline-flex h-8 cursor-pointer items-center gap-1 rounded-lg border border-primary/45 bg-primary/18 px-2.5 text-xs font-medium text-foreground disabled:opacity-40"
                   >
                     <span>
                       Next ({run.current_step_index + 1}/{detail.total_steps})
@@ -583,7 +583,7 @@ export function LiveActivityArenaView({ me }: LiveActivityArenaViewProps) {
                   type="button"
                   disabled={acting}
                   onClick={() => void handleTransitionState("reviewing")}
-                  className="inline-flex h-8 cursor-pointer items-center gap-1 rounded-lg border border-[#7AAED6]/45 bg-[#7AAED6]/15 px-2.5 text-xs font-medium text-[#B8D7F0]"
+                  className="inline-flex h-8 cursor-pointer items-center gap-1 rounded-lg border border-sky-600/35 dark:border-sky-400/40 bg-sky-500/12 px-2.5 text-xs font-medium text-sky-700 dark:text-sky-300"
                 >
                   <Eye className="h-3.5 w-3.5" />
                   Review
@@ -595,7 +595,7 @@ export function LiveActivityArenaView({ me }: LiveActivityArenaViewProps) {
                   type="button"
                   disabled={acting}
                   onClick={() => void handleTransitionState("ended")}
-                  className="inline-flex h-8 cursor-pointer items-center gap-1 rounded-lg border border-[#D97373]/45 bg-[#D97373]/16 px-2.5 text-xs font-medium text-[#F4C2C2]"
+                  className="inline-flex h-8 cursor-pointer items-center gap-1 rounded-lg border border-destructive/45 bg-destructive/16 px-2.5 text-xs font-medium text-destructive"
                 >
                   <Square className="h-3 w-3" />
                   End
@@ -614,39 +614,39 @@ export function LiveActivityArenaView({ me }: LiveActivityArenaViewProps) {
             <>
               {/* Top Stats Strip */}
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-                <div className="rounded-2xl border border-white/10 bg-[#181F1A]/85 p-3.5">
-                  <div className="flex items-center justify-between text-[11px] text-[#A6B0A8]">
+                <div className="rounded-2xl border border-border bg-card p-3.5">
+                  <div className="flex items-center justify-between text-[11px] text-muted-foreground">
                     <span>Active Players</span>
-                    <Users className="h-3.5 w-3.5 text-[#8FAF94]" />
+                    <Users className="h-3.5 w-3.5 text-primary" />
                   </div>
-                  <p className="mt-1 font-display text-2xl font-semibold tabular-nums text-[#F3F0E8]">
+                  <p className="mt-1 font-display text-2xl font-semibold tabular-nums text-foreground">
                     {participants.length}
                   </p>
                 </div>
-                <div className="rounded-2xl border border-white/10 bg-[#181F1A]/85 p-3.5">
-                  <div className="flex items-center justify-between text-[11px] text-[#A6B0A8]">
+                <div className="rounded-2xl border border-border bg-card p-3.5">
+                  <div className="flex items-center justify-between text-[11px] text-muted-foreground">
                     <span>Class True Accuracy</span>
-                    <BarChart3 className="h-3.5 w-3.5 text-[#8FAF94]" />
+                    <BarChart3 className="h-3.5 w-3.5 text-primary" />
                   </div>
-                  <p className="mt-1 font-display text-2xl font-semibold tabular-nums text-[#8FAF94]">
+                  <p className="mt-1 font-display text-2xl font-semibold tabular-nums text-primary">
                     {avgAccuracy}%
                   </p>
                 </div>
-                <div className="rounded-2xl border border-white/10 bg-[#181F1A]/85 p-3.5">
-                  <div className="flex items-center justify-between text-[11px] text-[#A6B0A8]">
+                <div className="rounded-2xl border border-border bg-card p-3.5">
+                  <div className="flex items-center justify-between text-[11px] text-muted-foreground">
                     <span>At Mastery Goal ({run.mastery_goal_percent}%)</span>
-                    <Mountain className="h-3.5 w-3.5 text-[#D6C29F]" />
+                    <Mountain className="h-3.5 w-3.5 text-ochre" />
                   </div>
-                  <p className="mt-1 font-display text-2xl font-semibold tabular-nums text-[#D6C29F]">
+                  <p className="mt-1 font-display text-2xl font-semibold tabular-nums text-ochre">
                     {atSummitCount} / {participants.length}
                   </p>
                 </div>
-                <div className="rounded-2xl border border-white/10 bg-[#181F1A]/85 p-3.5">
-                  <div className="flex items-center justify-between text-[11px] text-[#A6B0A8]">
+                <div className="rounded-2xl border border-border bg-card p-3.5">
+                  <div className="flex items-center justify-between text-[11px] text-muted-foreground">
                     <span>Top Streak</span>
-                    <Flame className="h-3.5 w-3.5 text-[#D6C29F]" />
+                    <Flame className="h-3.5 w-3.5 text-ochre" />
                   </div>
-                  <p className="mt-1 font-display text-2xl font-semibold tabular-nums text-[#F3F0E8]">
+                  <p className="mt-1 font-display text-2xl font-semibold tabular-nums text-foreground">
                     {topStreak}
                   </p>
                 </div>
@@ -665,8 +665,8 @@ export function LiveActivityArenaView({ me }: LiveActivityArenaViewProps) {
               {(run.state === "ended" || run.state === "reviewing") &&
                 run.show_leaderboard &&
                 participants.length > 0 && (
-                  <div className="rounded-2xl border border-[#D6C29F]/30 bg-[#181F1A]/90 p-5">
-                    <div className="flex items-center gap-2 font-display text-base font-semibold text-[#D6C29F]">
+                  <div className="rounded-2xl border border-ochre/30 bg-card/90 p-5">
+                    <div className="flex items-center gap-2 font-display text-base font-semibold text-ochre">
                       <Trophy className="h-4.5 w-4.5" />
                       <span>Final Podium</span>
                     </div>
@@ -676,20 +676,20 @@ export function LiveActivityArenaView({ me }: LiveActivityArenaViewProps) {
                           key={p.user_id}
                           className={`rounded-xl border p-4 text-center ${
                             idx === 0
-                              ? "border-[#D6C29F]/60 bg-[#D6C29F]/12"
-                              : "border-white/12 bg-[#101411]/75"
+                              ? "border-ochre/60 bg-ochre/12"
+                              : "border-border bg-background"
                           }`}
                         >
-                          <p className="text-[11px] font-semibold uppercase tracking-wider text-[#A6B0A8]">
+                          <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
                             #{idx + 1} Place
                           </p>
-                          <p className="mt-1 truncate font-display text-base font-semibold text-[#F3F0E8]">
+                          <p className="mt-1 truncate font-display text-base font-semibold text-foreground">
                             {p.display_name || "Learner"}
                           </p>
-                          <p className="mt-1 text-sm font-semibold tabular-nums text-[#D6C29F]">
+                          <p className="mt-1 text-sm font-semibold tabular-nums text-ochre">
                             {p.game_points} pts
                           </p>
-                          <p className="text-[11px] text-[#8FAF94]">
+                          <p className="text-[11px] text-primary">
                             True Accuracy: {p.accuracy_percent}% · Best Streak {p.best_streak}
                           </p>
                         </div>
@@ -701,15 +701,15 @@ export function LiveActivityArenaView({ me }: LiveActivityArenaViewProps) {
               {/* Split Live Roster & Class Accuracy Heatmap */}
               <div className="grid gap-4 lg:grid-cols-2">
                 {/* Live Leaderboard / Mastery Roster */}
-                <div className="rounded-2xl border border-white/12 bg-[#181F1A]/85 p-4">
-                  <div className="flex items-center justify-between border-b border-white/10 pb-2.5">
-                    <h2 className="font-display text-sm font-semibold text-[#F3F0E8]">
+                <div className="rounded-2xl border border-border bg-card p-4">
+                  <div className="flex items-center justify-between border-b border-border pb-2.5">
+                    <h2 className="font-display text-sm font-semibold text-foreground">
                       {run.show_leaderboard ? "Live Leaderboard & Mastery" : "Participant Mastery"}
                     </h2>
                     <button
                       type="button"
                       onClick={() => void loadRun(true)}
-                      className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-white/10 px-2 py-1 text-[11px] text-[#A6B0A8] hover:text-[#F3F0E8]"
+                      className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-border px-2 py-1 text-[11px] text-muted-foreground hover:text-foreground"
                     >
                       <RefreshCw className="h-3 w-3" />
                       Sync
@@ -717,32 +717,32 @@ export function LiveActivityArenaView({ me }: LiveActivityArenaViewProps) {
                   </div>
 
                   {participants.length === 0 ? (
-                    <div className="py-10 text-center text-xs text-[#A6B0A8]">
+                    <div className="py-10 text-center text-xs text-muted-foreground">
                       Waiting for learners to join via{" "}
-                      <strong className="text-[#D6C29F]">{run.join_code}</strong> or{" "}
-                      <span className="text-[#F3F0E8]">/activities</span>.
+                      <strong className="text-ochre">{run.join_code}</strong> or{" "}
+                      <span className="text-foreground">/activities</span>.
                     </div>
                   ) : (
                     <div className="mt-3 space-y-2">
                       {participants.map((p, idx) => (
                         <div
                           key={p.user_id}
-                          className="flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-[#101411]/75 px-3 py-2.5"
+                          className="flex items-center justify-between gap-3 rounded-xl border border-border bg-background px-3 py-2.5"
                         >
                           <div className="flex min-w-0 items-center gap-2.5">
-                            <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-white/12 bg-[#181F1A] text-[11px] font-semibold tabular-nums text-[#D6C29F]">
+                            <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-border bg-card text-[11px] font-semibold tabular-nums text-ochre">
                               {idx + 1}
                             </span>
                             <div className="min-w-0">
-                              <p className="truncate text-xs font-semibold text-[#F3F0E8]">
+                              <p className="truncate text-xs font-semibold text-foreground">
                                 {p.display_name || "Learner"}
                               </p>
-                              <div className="mt-0.5 flex items-center gap-2 text-[10px] text-[#A6B0A8]">
-                                <span className="text-[#8FAF94]">
+                              <div className="mt-0.5 flex items-center gap-2 text-[10px] text-muted-foreground">
+                                <span className="text-primary">
                                   Accuracy {p.accuracy_percent}%
                                 </span>
                                 {p.current_streak > 0 && (
-                                  <span className="inline-flex items-center gap-0.5 text-[#D6C29F]">
+                                  <span className="inline-flex items-center gap-0.5 text-ochre">
                                     <Flame className="h-2.5 w-2.5" />
                                     {p.current_streak}
                                   </span>
@@ -756,11 +756,11 @@ export function LiveActivityArenaView({ me }: LiveActivityArenaViewProps) {
 
                           <div className="text-right">
                             {run.gameplay_mode !== "classic_focus" && (
-                              <p className="text-xs font-semibold tabular-nums text-[#F3F0E8]">
+                              <p className="text-xs font-semibold tabular-nums text-foreground">
                                 {p.game_points} pts
                               </p>
                             )}
-                            <p className="text-[10px] tabular-nums text-[#7E8A80]">
+                            <p className="text-[10px] tabular-nums text-muted-foreground">
                               {p.raw_score}/{p.max_raw_score || "?"} raw
                             </p>
                           </div>
@@ -771,12 +771,12 @@ export function LiveActivityArenaView({ me }: LiveActivityArenaViewProps) {
                 </div>
 
                 {/* Live Class Comprehension Heatmap */}
-                <div className="rounded-2xl border border-white/12 bg-[#181F1A]/85 p-4">
-                  <div className="border-b border-white/10 pb-2.5">
-                    <h2 className="font-display text-sm font-semibold text-[#F3F0E8]">
+                <div className="rounded-2xl border border-border bg-card p-4">
+                  <div className="border-b border-border pb-2.5">
+                    <h2 className="font-display text-sm font-semibold text-foreground">
                       Comprehension Heatmap
                     </h2>
-                    <p className="text-[11px] text-[#A6B0A8]">
+                    <p className="text-[11px] text-muted-foreground">
                       True academic accuracy per item (unaffected by game Power-Ups)
                     </p>
                   </div>
@@ -787,21 +787,21 @@ export function LiveActivityArenaView({ me }: LiveActivityArenaViewProps) {
                         item.attempts === 0
                           ? "bg-white/15"
                           : item.accuracy_percent >= 80
-                            ? "bg-[#8FAF94]"
+                            ? "bg-primary"
                             : item.accuracy_percent >= 50
-                              ? "bg-[#D6C29F]"
-                              : "bg-[#D47A6A]";
+                              ? "bg-ochre"
+                              : "bg-destructive";
                       return (
                         <div key={item.step_id} className="space-y-1">
                           <div className="flex items-center justify-between gap-2 text-xs">
-                            <span className="truncate text-[#E3E1D8]">{item.label}</span>
-                            <span className="shrink-0 tabular-nums text-[11px] text-[#A6B0A8]">
+                            <span className="truncate text-foreground/90">{item.label}</span>
+                            <span className="shrink-0 tabular-nums text-[11px] text-muted-foreground">
                               {item.attempts > 0
                                 ? `${item.accuracy_percent}% (${item.correct_count}/${item.attempts})`
                                 : "No attempts yet"}
                             </span>
                           </div>
-                          <div className="h-2 w-full overflow-hidden rounded-full bg-[#101411]">
+                          <div className="h-2 w-full overflow-hidden rounded-full bg-background">
                             <div
                               className={`h-full rounded-full transition-all duration-300 ${barColor}`}
                               style={{ width: `${item.attempts > 0 ? item.accuracy_percent : 0}%` }}
@@ -818,33 +818,33 @@ export function LiveActivityArenaView({ me }: LiveActivityArenaViewProps) {
             /* ================= LEARNER FULL-SCREEN GAME ARENA ================= */
             <div className="mx-auto max-w-4xl space-y-4">
               {/* Game HUD Bar */}
-              <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-white/12 bg-[#181F1A]/90 px-4 py-3 backdrop-blur-md">
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-card/90 px-4 py-3 backdrop-blur-md">
                 <div className="flex flex-wrap items-center gap-4">
                   {run.gameplay_mode !== "classic_focus" && (
                     <div>
-                      <p className="text-[10px] uppercase tracking-wider text-[#7E8A80]">
+                      <p className="text-[10px] uppercase tracking-wider text-muted-foreground">
                         Points
                       </p>
-                      <p className="font-display text-lg font-semibold tabular-nums text-[#D6C29F]">
+                      <p className="font-display text-lg font-semibold tabular-nums text-ochre">
                         {myParticipant?.game_points ?? 0}
                       </p>
                     </div>
                   )}
                   <div>
-                    <p className="text-[10px] uppercase tracking-wider text-[#7E8A80]">
+                    <p className="text-[10px] uppercase tracking-wider text-muted-foreground">
                       True Accuracy
                     </p>
-                    <p className="font-display text-lg font-semibold tabular-nums text-[#8FAF94]">
+                    <p className="font-display text-lg font-semibold tabular-nums text-primary">
                       {myParticipant?.accuracy_percent ?? 0}%
                     </p>
                   </div>
                   {run.gameplay_mode !== "classic_focus" && (
                     <div>
-                      <p className="text-[10px] uppercase tracking-wider text-[#7E8A80]">
+                      <p className="text-[10px] uppercase tracking-wider text-muted-foreground">
                         Streak
                       </p>
-                      <p className="inline-flex items-center gap-1 font-display text-lg font-semibold tabular-nums text-[#F3F0E8]">
-                        <Flame className="h-4 w-4 text-[#D6C29F]" />
+                      <p className="inline-flex items-center gap-1 font-display text-lg font-semibold tabular-nums text-foreground">
+                        <Flame className="h-4 w-4 text-ochre" />
                         {myParticipant?.current_streak ?? 0}
                       </p>
                     </div>
@@ -875,22 +875,22 @@ export function LiveActivityArenaView({ me }: LiveActivityArenaViewProps) {
                             title={`${meta.label}: ${meta.description}`}
                             className={`inline-flex cursor-pointer items-center gap-1 rounded-xl border px-2.5 py-1.5 text-[11px] font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-35 ${
                               isActive
-                                ? "border-[#D6C29F] bg-[#D6C29F]/25 text-[#F3F0E8]"
+                                ? "border-ochre bg-ochre/25 text-foreground"
                                 : owned > 0
-                                  ? "border-[#8FAF94]/50 bg-[#8FAF94]/16 text-[#F3F0E8] hover:bg-[#8FAF94]/28"
-                                  : "border-white/10 bg-[#101411]/70 text-[#7E8A80]"
+                                  ? "border-primary/50 bg-primary/16 text-foreground hover:bg-primary/28"
+                                  : "border-border bg-background text-muted-foreground"
                             }`}
                           >
                             {puType === "streak_shield" ? (
-                              <Shield className="h-3 w-3 text-[#8FAF94]" />
+                              <Shield className="h-3 w-3 text-primary" />
                             ) : puType === "time_freeze" ? (
-                              <Timer className="h-3 w-3 text-[#7AAED6]" />
+                              <Timer className="h-3 w-3 text-sky-700 dark:text-sky-300" />
                             ) : (
-                              <Zap className="h-3 w-3 text-[#D6C29F]" />
+                              <Zap className="h-3 w-3 text-ochre" />
                             )}
                             <span>{meta.shortLabel}</span>
                             {owned > 0 && (
-                              <span className="rounded-full bg-[#101411] px-1.5 text-[10px] tabular-nums text-[#D6C29F]">
+                              <span className="rounded-full bg-background px-1.5 text-[10px] tabular-nums text-ochre">
                                 {owned}
                               </span>
                             )}
@@ -921,24 +921,24 @@ export function LiveActivityArenaView({ me }: LiveActivityArenaViewProps) {
               {/* Step-by-Step Wayground Quiz Arena / Summit Player */}
               {isQuizArenaStepMode ? (
                 isFinishedLocalQuiz || run.state === "ended" ? (
-                  <div className="rounded-2xl border border-[#8FAF94]/35 bg-[#181F1A]/90 p-7 text-center">
-                    <Mountain className="mx-auto h-9 w-9 text-[#D6C29F]" />
-                    <h2 className="mt-3 font-display text-2xl font-semibold text-[#F3F0E8]">
+                  <div className="rounded-2xl border border-primary/35 bg-card/90 p-7 text-center">
+                    <Mountain className="mx-auto h-9 w-9 text-ochre" />
+                    <h2 className="mt-3 font-display text-2xl font-semibold text-foreground">
                       {myParticipant && myParticipant.summit_tier >= 100
                         ? "Summit Reached!"
                         : "Round Complete"}
                     </h2>
-                    <p className="mt-1.5 text-sm text-[#A6B0A8]">
+                    <p className="mt-1.5 text-sm text-muted-foreground">
                       True Accuracy:{" "}
-                      <strong className="text-[#8FAF94]">
+                      <strong className="text-primary">
                         {myParticipant?.accuracy_percent ?? 0}%
                       </strong>{" "}
                       · Game Points:{" "}
-                      <strong className="text-[#D6C29F]">
+                      <strong className="text-ochre">
                         {myParticipant?.game_points ?? 0}
                       </strong>{" "}
                       · Best Streak:{" "}
-                      <strong className="text-[#F3F0E8]">
+                      <strong className="text-foreground">
                         {myParticipant?.best_streak ?? 0}
                       </strong>
                     </p>
@@ -948,7 +948,7 @@ export function LiveActivityArenaView({ me }: LiveActivityArenaViewProps) {
                         <button
                           type="button"
                           onClick={() => setInRedemptionMode(true)}
-                          className="mt-4 inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-[#D6C29F] px-4 py-2 text-xs font-semibold text-[#101411]"
+                          className="mt-4 inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-ochre px-4 py-2 text-xs font-semibold text-ochre-foreground"
                         >
                           <RotateCcw className="h-3.5 w-3.5" />
                           Start Redemption Round ({myParticipant!.redemption_queue.length} missed)
@@ -956,9 +956,9 @@ export function LiveActivityArenaView({ me }: LiveActivityArenaViewProps) {
                       )}
                   </div>
                 ) : activeQuizQuestion ? (
-                  <div className="rounded-2xl border border-white/12 bg-[#181F1A]/92 p-5 sm:p-6">
-                    <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#A6B0A8]">
-                      <span className="font-medium text-[#8FAF94]">
+                  <div className="rounded-2xl border border-border bg-card/92 p-5 sm:p-6">
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
+                      <span className="font-medium text-primary">
                         {inRedemptionMode
                           ? "Redemption Round · Climb Back Up"
                           : `Question ${
@@ -969,12 +969,12 @@ export function LiveActivityArenaView({ me }: LiveActivityArenaViewProps) {
                       </span>
                       <div className="flex items-center gap-2">
                         {timeFreezeBonus > 0 && (
-                          <span className="rounded-full border border-[#7AAED6]/45 bg-[#7AAED6]/15 px-2 py-0.5 text-[10px] text-[#B8D7F0]">
+                          <span className="rounded-full border border-sky-600/35 dark:border-sky-400/40 bg-sky-500/12 px-2 py-0.5 text-[10px] text-sky-700 dark:text-sky-300">
                             +{timeFreezeBonus}s Buffer Active
                           </span>
                         )}
                         {myParticipant?.active_powerup && (
-                          <span className="rounded-full border border-[#D6C29F]/50 bg-[#D6C29F]/15 px-2 py-0.5 text-[10px] font-semibold text-[#D6C29F]">
+                          <span className="rounded-full border border-ochre/50 bg-ochre/15 px-2 py-0.5 text-[10px] font-semibold text-ochre">
                             {POWERUP_META[myParticipant.active_powerup as ActivityPowerUpType]?.label ??
                               myParticipant.active_powerup}{" "}
                             Armed
@@ -983,7 +983,7 @@ export function LiveActivityArenaView({ me }: LiveActivityArenaViewProps) {
                       </div>
                     </div>
 
-                    <h2 className="mt-3 font-display text-xl font-semibold leading-snug text-[#F3F0E8]">
+                    <h2 className="mt-3 font-display text-xl font-semibold leading-snug text-foreground">
                       <MathSpan text={activeQuizQuestion.prompt} />
                     </h2>
 
@@ -1009,20 +1009,20 @@ export function LiveActivityArenaView({ me }: LiveActivityArenaViewProps) {
                             onClick={() => void handleSubmitQuizOption(opt.id)}
                             className={`flex min-h-14 cursor-pointer items-center justify-between gap-3 rounded-xl border px-4 py-3 text-left text-sm font-medium transition-colors disabled:cursor-default ${
                               eliminated
-                                ? "border-white/5 bg-[#101411]/35 text-[#7E8A80] line-through opacity-35"
+                                ? "border-white/5 bg-background text-muted-foreground line-through opacity-35"
                                 : isCorrectReveal
-                                  ? "border-[#8FAF94] bg-[#8FAF94]/22 text-[#F3F0E8]"
-                                  : "border-white/14 bg-[#101411]/80 text-[#F3F0E8] hover:border-[#8FAF94]/60 hover:bg-[#222B24]"
+                                  ? "border-primary bg-primary/22 text-foreground"
+                                  : "border-border bg-background text-foreground hover:border-primary/60 hover:bg-secondary"
                             }`}
                           >
                             <span className="flex items-center gap-2.5">
-                              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg border border-white/12 bg-[#181F1A] text-xs font-semibold text-[#D6C29F]">
+                              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg border border-border bg-card text-xs font-semibold text-ochre">
                                 {String.fromCharCode(65 + idx)}
                               </span>
                               <MathSpan text={opt.label} />
                             </span>
                             {isCorrectReveal && (
-                              <CheckCircle2 className="h-4 w-4 shrink-0 text-[#8FAF94]" />
+                              <CheckCircle2 className="h-4 w-4 shrink-0 text-primary" />
                             )}
                           </button>
                         );
@@ -1034,33 +1034,33 @@ export function LiveActivityArenaView({ me }: LiveActivityArenaViewProps) {
                       <div
                         className={`mt-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border p-3.5 ${
                           lastStepFeedback.is_correct
-                            ? "border-[#8FAF94]/45 bg-[#8FAF94]/14"
+                            ? "border-primary/45 bg-primary/14"
                             : lastStepFeedback.shield_absorbed
-                              ? "border-[#D6C29F]/45 bg-[#D6C29F]/14"
-                              : "border-[#D47A6A]/45 bg-[#D47A6A]/14"
+                              ? "border-ochre/45 bg-ochre/14"
+                              : "border-destructive/45 bg-destructive/14"
                         }`}
                       >
                         <div className="space-y-0.5 text-xs">
-                          <p className="flex items-center gap-1.5 font-semibold text-[#F3F0E8]">
+                          <p className="flex items-center gap-1.5 font-semibold text-foreground">
                             {lastStepFeedback.is_correct ? (
                               <>
-                                <CheckCircle2 className="h-4 w-4 text-[#8FAF94]" />
+                                <CheckCircle2 className="h-4 w-4 text-primary" />
                                 Correct! +{lastStepFeedback.points_earned} pts
                               </>
                             ) : lastStepFeedback.shield_absorbed ? (
                               <>
-                                <Shield className="h-4 w-4 text-[#D6C29F]" />
-                                Streak Shield protected you — pick another answer!
+                                <Shield className="h-4 w-4 text-ochre" />
+                                Streak Shield protected you. Pick another answer!
                               </>
                             ) : (
                               <>
-                                <XCircle className="h-4 w-4 text-[#D47A6A]" />
-                                Not quite — queued for redemption!
+                                <XCircle className="h-4 w-4 text-destructive" />
+                                Not quite. Queued for redemption!
                               </>
                             )}
                           </p>
                           {lastStepFeedback.explanation && !lastStepFeedback.shield_absorbed && (
-                            <p className="text-[#D8DDD8]">
+                            <p className="text-foreground">
                               <MathSpan text={lastStepFeedback.explanation} />
                             </p>
                           )}
@@ -1071,7 +1071,7 @@ export function LiveActivityArenaView({ me }: LiveActivityArenaViewProps) {
                             <button
                               type="button"
                               onClick={handleNextLocalQuestion}
-                              className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-[#8FAF94] px-4 py-2 text-xs font-semibold text-[#101411] hover:bg-[#A3C2A8]"
+                              className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-primary px-4 py-2 text-xs font-semibold text-primary-foreground hover:bg-primary/90"
                             >
                               <span>Continue</span>
                               <ArrowRight className="h-3.5 w-3.5" />

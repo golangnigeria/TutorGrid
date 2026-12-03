@@ -31,17 +31,21 @@ import type { ResourceRefInfo } from "@/lib/lessons";
 import { getResourceDownloadURL } from "@/lib/resources";
 import {
   createUuid,
+  isLightCanvasTheme,
+  WHITEBOARD_SURFACE_THEMES,
   type ActivityObjectPayload,
   type EnglishTilesPayload,
   type ResourceObjectPayload,
   type WhiteboardMathEquationPayload,
   type WhiteboardObject,
+  type WhiteboardTheme,
 } from "@/whiteboard/core/schema";
 import { resolveFontFamilyCss } from "@/whiteboard/konva/geometryUtils";
 import { POS_BADGE_STYLES, speakEducationalText } from "./englishAnalyzer";
 
 interface DomOverlayEducationalNodesProps {
   boardId?: string;
+  canvasTheme?: WhiteboardTheme;
   objects: readonly WhiteboardObject[];
   editingObjectId: string | null;
   readOnly: boolean;
@@ -62,10 +66,14 @@ function formatFileSize(bytes: number): string {
 
 const MathEquationOverlayCard = memo(function MathEquationOverlayCard({
   obj,
+  canvasTheme = "dark_slate",
 }: {
   obj: WhiteboardObject<WhiteboardMathEquationPayload>;
+  canvasTheme?: WhiteboardTheme;
 }) {
   const p = obj.payload;
+  const isLightCanvas = isLightCanvasTheme(canvasTheme);
+  const surfacePalette = WHITEBOARD_SURFACE_THEMES[canvasTheme];
   const html = useMemo(() => {
     try {
       return katex.renderToString(p.latex || "y = mx + b", {
@@ -89,7 +97,7 @@ const MathEquationOverlayCard = memo(function MathEquationOverlayCard({
         transform: obj.rotation ? `rotate(${obj.rotation}deg)` : undefined,
         transformOrigin: "0 0",
         opacity: obj.opacity,
-        color: p.color || "#F3F0E8",
+        color: p.color || surfacePalette.defaultInk,
         backgroundColor:
           p.background_color && p.background_color !== "transparent"
             ? p.background_color
@@ -110,7 +118,10 @@ const MathEquationOverlayCard = memo(function MathEquationOverlayCard({
         dangerouslySetInnerHTML={{ __html: html }}
       />
       {p.caption && (
-        <span className="mt-1 truncate text-[11px] font-medium text-[#A6B0A8]">
+        <span
+          style={{ color: isLightCanvas ? "#48574D" : "#98A79D" }}
+          className="mt-1 truncate text-[11px] font-medium"
+        >
           {p.caption}
         </span>
       )}
@@ -120,14 +131,19 @@ const MathEquationOverlayCard = memo(function MathEquationOverlayCard({
 
 const EnglishTilesOverlayCard = memo(function EnglishTilesOverlayCard({
   obj,
+  canvasTheme = "dark_slate",
   readOnly,
   onUpdatePayload,
 }: {
   obj: WhiteboardObject<EnglishTilesPayload>;
+  canvasTheme?: WhiteboardTheme;
   readOnly: boolean;
   onUpdatePayload: (next: Record<string, unknown>) => void;
 }) {
   const p = obj.payload;
+  const isLightCanvas = isLightCanvasTheme(canvasTheme);
+  const inkColor = WHITEBOARD_SURFACE_THEMES[canvasTheme].defaultInk;
+  const mutedInk = isLightCanvas ? "#48574D" : "#98A79D";
   const showGrammar = p.mode === "grammar" || p.mode === "both";
   const showSyllables = p.mode === "syllables" || p.mode === "both";
   const fontFamily = resolveFontFamilyCss(p.font_family);
@@ -155,7 +171,10 @@ const EnglishTilesOverlayCard = memo(function EnglishTilesOverlayCard({
     >
       {/* Top Bar: Mode label + Web Speech Read-Aloud */}
       <div className="flex items-center justify-between gap-2">
-        <span className="text-[10px] font-semibold uppercase tracking-wider text-[#A6B0A8]">
+        <span
+          style={{ color: mutedInk }}
+          className="text-[10px] font-semibold uppercase tracking-wider"
+        >
           {p.mode === "grammar"
             ? "Parts of Speech"
             : p.mode === "syllables"
@@ -169,9 +188,18 @@ const EnglishTilesOverlayCard = memo(function EnglishTilesOverlayCard({
             e.stopPropagation();
             speakEducationalText(p.sentence, p.speech_rate || 0.95);
           }}
-          className="pointer-events-auto inline-flex cursor-pointer items-center gap-1 rounded-full border border-[#8FAF94]/40 bg-[#8FAF94]/18 px-2 py-0.5 text-[10px] font-medium text-[#F3F0E8] hover:bg-[#8FAF94]/30"
+          style={{
+            color: inkColor,
+            backgroundColor: isLightCanvas
+              ? "rgba(23, 96, 62, 0.12)"
+              : "rgba(47, 163, 107, 0.22)",
+            borderColor: isLightCanvas
+              ? "rgba(23, 96, 62, 0.35)"
+              : "rgba(47, 163, 107, 0.45)",
+          }}
+          className="pointer-events-auto inline-flex cursor-pointer items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-medium transition-opacity hover:opacity-85"
         >
-          <Volume2 className="h-3 w-3 text-[#8FAF94]" />
+          <Volume2 className="h-3 w-3" />
           Listen
         </button>
       </div>
@@ -199,20 +227,24 @@ const EnglishTilesOverlayCard = memo(function EnglishTilesOverlayCard({
               style={{
                 backgroundColor: p.show_pos_colors
                   ? style.bg
-                  : "rgba(243, 240, 232, 0.08)",
+                  : isLightCanvas
+                    ? "rgba(255, 255, 255, 0.88)"
+                    : "rgba(243, 240, 232, 0.08)",
                 borderColor: tile.highlighted
-                  ? "#D6C29F"
+                  ? "#9A6318"
                   : p.show_pos_colors
                     ? style.border
-                    : "rgba(243, 240, 232, 0.18)",
+                    : isLightCanvas
+                      ? "rgba(16, 25, 19, 0.16)"
+                      : "rgba(243, 240, 232, 0.18)",
               }}
               className={`pointer-events-auto flex cursor-pointer flex-col items-center rounded-xl border px-2.5 py-1 text-left transition-transform hover:scale-[1.03] ${
-                tile.highlighted ? "ring-2 ring-[#D6C29F]/60" : ""
+                tile.highlighted ? "ring-2 ring-ochre" : ""
               }`}
             >
               <span
-                style={{ fontWeight, fontStyle }}
-                className="text-sm text-[#F3F0E8]"
+                style={{ fontWeight, fontStyle, color: inkColor }}
+                className="text-sm"
               >
                 {showSyllables && tile.syllables.length > 1
                   ? tile.syllables.join(" · ")
@@ -220,7 +252,7 @@ const EnglishTilesOverlayCard = memo(function EnglishTilesOverlayCard({
               </span>
               {showGrammar && (
                 <span
-                  style={{ color: p.show_pos_colors ? style.text : "#A6B0A8" }}
+                  style={{ color: p.show_pos_colors ? style.text : mutedInk }}
                   className="text-[9px] font-bold uppercase tracking-wider"
                 >
                   {style.short}
@@ -316,29 +348,29 @@ const ResourceObjectOverlayCard = memo(function ResourceObjectOverlayCard({
           }
           className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border ${
             isUnavailable
-              ? "border-[#D47A6A]/45 bg-[#D47A6A]/15 text-[#D47A6A]"
-              : "text-[#D6C29F]"
+              ? "border-destructive/45 bg-destructive/15 text-destructive"
+              : "text-ochre"
           }`}
         >
           <Icon className="h-4.5 w-4.5" />
         </div>
         <div className="min-w-0">
           <div className="flex items-center gap-1.5">
-            <span className="truncate text-xs font-semibold text-[#F3F0E8]">
+            <span className="truncate text-xs font-semibold text-foreground">
               {resolvedFilename}
             </span>
             {isUnavailable && (
-              <span className="shrink-0 rounded-full border border-[#D47A6A]/45 bg-[#D47A6A]/15 px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wide text-[#D47A6A]">
+              <span className="shrink-0 rounded-full border border-destructive/45 bg-destructive/15 px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wide text-destructive">
                 Resource Unavailable
               </span>
             )}
           </div>
-          <p className="mt-0.5 truncate text-[10px] text-[#A6B0A8]">
+          <p className="mt-0.5 truncate text-[10px] text-muted-foreground">
             {formatFileSize(resolvedSize)} · {scanLabel}
             {p.presentation_cue ? ` · ${p.presentation_cue}` : ""}
           </p>
           {p.caption && (
-            <p className="mt-0.5 truncate text-[11px] text-[#F3F0E8]/80">
+            <p className="mt-0.5 truncate text-[11px] text-foreground/80">
               {p.caption}
             </p>
           )}
@@ -356,12 +388,12 @@ const ResourceObjectOverlayCard = memo(function ResourceObjectOverlayCard({
             ? "This reference resource is no longer available"
             : "Download reference attachment (ADR 0003)"
         }
-        className="pointer-events-auto inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full border border-[#D6C29F]/40 bg-[#D6C29F]/15 px-3 py-1.5 text-[11px] font-medium text-[#F3F0E8] transition-colors hover:bg-[#D6C29F]/28 disabled:cursor-not-allowed disabled:border-white/10 disabled:bg-white/5 disabled:text-[#A6B0A8] disabled:opacity-60"
+        className="pointer-events-auto inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full border border-ochre/40 bg-ochre/15 px-3 py-1.5 text-[11px] font-medium text-foreground transition-colors hover:bg-ochre/28 disabled:cursor-not-allowed disabled:border-border disabled:bg-muted/60 disabled:text-muted-foreground disabled:opacity-60"
       >
         {downloading ? (
-          <Loader2 className="h-3.5 w-3.5 animate-spin text-[#D6C29F]" />
+          <Loader2 className="h-3.5 w-3.5 animate-spin text-ochre" />
         ) : (
-          <Download className="h-3.5 w-3.5 text-[#D6C29F]" />
+          <Download className="h-3.5 w-3.5 text-ochre" />
         )}
         {isUnavailable ? "Unavailable" : "Open"}
       </button>
@@ -497,11 +529,11 @@ const ActivityObjectOverlayCard = memo(function ActivityObjectOverlayCard({
       {/* Top Bar: stays pointer-events-none so dragging header grabs Konva node; action button opts in */}
       <div className="flex h-9 shrink-0 items-center justify-between gap-2 px-3">
         <div className="flex min-w-0 items-center gap-2 pl-1">
-          <ActivityIcon className="h-3.5 w-3.5 shrink-0 text-[#8FAF94]" />
-          <span className="truncate font-display text-xs font-semibold text-[#F3F0E8]">
+          <ActivityIcon className="h-3.5 w-3.5 shrink-0 text-primary" />
+          <span className="truncate font-display text-xs font-semibold text-foreground">
             {p.title || "Embedded Activity"}
           </span>
-          <span className="shrink-0 rounded-full border border-white/12 bg-white/5 px-1.5 py-0.5 text-[9px] uppercase tracking-wider text-[#A6B0A8]">
+          <span className="shrink-0 rounded-full border border-border bg-muted/60 px-1.5 py-0.5 text-[9px] uppercase tracking-wider text-muted-foreground">
             {ACTIVITY_TYPE_META[p.activity_type]?.shortLabel ?? p.activity_type}
           </span>
         </div>
@@ -514,7 +546,7 @@ const ActivityObjectOverlayCard = memo(function ActivityObjectOverlayCard({
               onMouseDown={(e) => e.stopPropagation()}
               onClick={(e) => e.stopPropagation()}
               title="Open Full-Screen Live Game Arena"
-              className="pointer-events-auto inline-flex shrink-0 items-center gap-1 rounded-full border border-[#D6C29F]/45 bg-[#D6C29F]/16 px-2 py-1 text-[10px] font-semibold text-[#D6C29F] transition-colors hover:bg-[#D6C29F]/28"
+              className="pointer-events-auto inline-flex shrink-0 items-center gap-1 rounded-full border border-ochre/45 bg-ochre/16 px-2 py-1 text-[10px] font-semibold text-ochre transition-colors hover:bg-ochre/28"
             >
               <ExternalLink className="h-3 w-3" />
               Arena
@@ -530,12 +562,12 @@ const ActivityObjectOverlayCard = memo(function ActivityObjectOverlayCard({
                 e.stopPropagation();
                 onOpenMonitor(obj);
               }}
-              className="pointer-events-auto inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-full border border-[#8FAF94]/40 bg-[#8FAF94]/18 px-2.5 py-1 text-[10px] font-medium text-[#F3F0E8] transition-colors hover:bg-[#8FAF94]/30"
+              className="pointer-events-auto inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-full border border-primary/40 bg-primary/18 px-2.5 py-1 text-[10px] font-medium text-foreground transition-colors hover:bg-primary/30"
             >
               {runDetail ? (
-                <SlidersHorizontal className="h-3 w-3 text-[#8FAF94]" />
+                <SlidersHorizontal className="h-3 w-3 text-primary" />
               ) : (
-                <Play className="h-3 w-3 text-[#8FAF94]" />
+                <Play className="h-3 w-3 text-primary" />
               )}
               {runDetail ? "Monitor Run" : "Launch Run"}
             </button>
@@ -563,10 +595,10 @@ const ActivityObjectOverlayCard = memo(function ActivityObjectOverlayCard({
             onSubmit={(sub) => void handleSubmit(sub)}
           />
         ) : (
-          <div className="flex h-full flex-col items-center justify-center gap-2 rounded-xl border border-white/10 bg-[#101411]/70 p-4 text-center text-xs text-[#A6B0A8]">
+          <div className="flex h-full flex-col items-center justify-center gap-2 rounded-xl border border-border bg-background p-4 text-center text-xs text-muted-foreground">
             {loading ? (
               <>
-                <Loader2 className="h-4 w-4 animate-spin text-[#8FAF94]" />
+                <Loader2 className="h-4 w-4 animate-spin text-primary" />
                 <span>Loading activity…</span>
               </>
             ) : (
@@ -582,6 +614,7 @@ const ActivityObjectOverlayCard = memo(function ActivityObjectOverlayCard({
 export const DomOverlayEducationalNodes = memo(
   function DomOverlayEducationalNodes({
     boardId,
+    canvasTheme = "dark_slate",
     objects,
     editingObjectId,
     readOnly,
@@ -598,6 +631,7 @@ export const DomOverlayEducationalNodes = memo(
               <MathEquationOverlayCard
                 key={`dom-${obj.id}`}
                 obj={obj as WhiteboardObject<WhiteboardMathEquationPayload>}
+                canvasTheme={canvasTheme}
               />
             );
           }
@@ -606,6 +640,7 @@ export const DomOverlayEducationalNodes = memo(
               <EnglishTilesOverlayCard
                 key={`dom-${obj.id}`}
                 obj={obj as WhiteboardObject<EnglishTilesPayload>}
+                canvasTheme={canvasTheme}
                 readOnly={readOnly}
                 onUpdatePayload={(next) => onUpdateObjectPayload(obj, next)}
               />

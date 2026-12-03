@@ -222,7 +222,7 @@ export function PixiMemoryMatchPlayer({
           const backText = new Text({
             text: card.side === "a" ? "A" : "B",
             style: {
-              fontFamily: "Fredoka, Inter, sans-serif",
+              fontFamily: '"Plus Jakarta Sans", Inter, sans-serif',
               fontSize: isYoung ? 22 : 18,
               fontWeight: "600",
               fill: card.side === "a" ? 0x8faf94 : 0xd6c29f,
@@ -323,12 +323,12 @@ export function PixiMemoryMatchPlayer({
   };
 
   return (
-    <div className="flex h-full flex-col justify-between gap-2.5 overflow-y-auto p-3 text-[#F3F0E8]">
+    <div className="flex h-full flex-col justify-between gap-2.5 overflow-y-auto p-3 text-foreground">
       <div className="space-y-2.5">
         {config.instructions && (
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-white/10 bg-[#101411]/65 px-3 py-2 text-xs text-[#A6B0A8]">
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-background px-3 py-2 text-xs text-muted-foreground">
             <span>{config.instructions}</span>
-            <span className="tabular-nums text-[11px] text-[#D6C29F]">
+            <span className="tabular-nums text-[11px] text-ochre">
               {matchedPairs.length}/{totalPairs} pairs · {moves} moves
             </span>
           </div>
@@ -347,10 +347,10 @@ export function PixiMemoryMatchPlayer({
                   onClick={() => handleCardFlip(c.cardId)}
                   className={`min-h-16 cursor-pointer rounded-xl border p-2 text-xs font-medium transition-colors ${
                     isMatched
-                      ? "border-[#8FAF94] bg-[#8FAF94]/20 text-[#F3F0E8]"
+                      ? "border-primary bg-primary/20 text-foreground"
                       : isFlipped
-                        ? "border-[#D6C29F] bg-[#222B24] text-[#F3F0E8]"
-                        : "border-white/12 bg-[#181F1A] text-[#A6B0A8]"
+                        ? "border-ochre bg-secondary text-foreground"
+                        : "border-border bg-card text-muted-foreground"
                   }`}
                 >
                   {isFlipped ? c.label : c.side === "a" ? "Card A" : "Card B"}
@@ -361,20 +361,20 @@ export function PixiMemoryMatchPlayer({
         ) : (
           <div
             ref={hostRef}
-            className="aspect-[580/316] w-full overflow-hidden rounded-xl border border-white/10 bg-[#101411]"
+            className="aspect-[580/316] w-full overflow-hidden rounded-xl border border-border bg-background"
           />
         )}
       </div>
 
       {/* Footer */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/10 pt-2">
-        <div className="text-xs text-[#A6B0A8]">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-2">
+        <div className="text-xs text-muted-foreground">
           {mode === "preview" && previewSubmitted ? (
-            <span className="font-semibold text-[#8FAF94]">
+            <span className="font-semibold text-primary">
               Preview Score: {previewResult.score} / {previewResult.maxScore} ({matchedPairs.length}/{totalPairs} pairs)
             </span>
           ) : latestResponse ? (
-            <span className="font-semibold text-[#8FAF94]">
+            <span className="font-semibold text-primary">
               Submitted Score: {latestResponse.score} / {latestResponse.max_score} · Attempt #
               {latestResponse.attempt_number}
             </span>
@@ -388,7 +388,7 @@ export function PixiMemoryMatchPlayer({
             <button
               type="button"
               onClick={handleReset}
-              className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-white/12 bg-[#101411]/70 px-2.5 py-1.5 text-[11px] text-[#A6B0A8] hover:text-[#F3F0E8]"
+              className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-border bg-background px-2.5 py-1.5 text-[11px] text-muted-foreground hover:text-foreground"
             >
               <RotateCcw className="h-3 w-3" />
               Reset
@@ -399,7 +399,7 @@ export function PixiMemoryMatchPlayer({
               type="button"
               disabled={isDisabled || matchedPairs.length === 0}
               onClick={handleSubmit}
-              className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-[#8FAF94] px-3 py-1.5 text-xs font-semibold text-[#101411] transition-colors hover:bg-[#A3C2A8] disabled:opacity-45"
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground transition-colors hover:bg-primary/90 disabled:opacity-45"
             >
               <Send className="h-3.5 w-3.5" />
               {submitting ? "Checking..." : "Submit Pairs"}

@@ -176,19 +176,19 @@ export function FillBlankPlayer({
   ).length;
 
   return (
-    <div className="flex h-full flex-col justify-between gap-3 overflow-y-auto p-3.5 text-[#F3F0E8]">
+    <div className="flex h-full flex-col justify-between gap-3 overflow-y-auto p-3.5 text-foreground">
       <div className="space-y-3">
         {config.instructions && (
-          <div className="rounded-xl border border-white/10 bg-[#101411]/65 px-3 py-2 text-xs text-[#A6B0A8]">
+          <div className="rounded-xl border border-border bg-background px-3 py-2 text-xs text-muted-foreground">
             {config.instructions}
           </div>
         )}
 
         {/* Word Bank Chips */}
         {config.use_word_bank && wordBank.length > 0 && (
-          <div className="rounded-xl border border-[#8FAF94]/25 bg-[#101411]/70 p-2.5">
-            <p className="mb-1.5 text-[10px] font-semibold uppercase tracking-wider text-[#8FAF94]">
-              Word Bank — Click to fill highlighted blank
+          <div className="rounded-xl border border-primary/25 bg-background p-2.5">
+            <p className="mb-1.5 text-[10px] font-semibold uppercase tracking-wider text-primary">
+              Word Bank: click to fill the highlighted blank
             </p>
             <div className="flex flex-wrap gap-1.5">
               {wordBank.map((word) => {
@@ -203,8 +203,8 @@ export function FillBlankPlayer({
                     onClick={() => handlePickWord(word)}
                     className={`cursor-pointer rounded-lg border px-2.5 py-1 text-xs font-medium transition-colors disabled:cursor-default ${
                       used
-                        ? "border-[#8FAF94]/35 bg-[#8FAF94]/15 text-[#8FAF94]"
-                        : "border-white/14 bg-[#181F1A] text-[#F3F0E8] hover:border-[#D6C29F]/60 hover:bg-[#222B24]"
+                        ? "border-primary/35 bg-primary/15 text-primary"
+                        : "border-border bg-card text-foreground hover:border-ochre/60 hover:bg-secondary"
                     }`}
                   >
                     {word}
@@ -217,7 +217,7 @@ export function FillBlankPlayer({
 
         {/* Cloze Passage Card */}
         <div
-          className={`rounded-2xl border border-white/12 bg-[#101411]/80 p-4 leading-loose text-[#F3F0E8] ${
+          className={`rounded-2xl border border-border bg-background p-4 leading-loose text-foreground ${
             isYoung ? "text-base" : "text-sm"
           }`}
         >
@@ -248,19 +248,19 @@ export function FillBlankPlayer({
                       isYoung ? "text-sm" : "text-xs"
                     } ${
                       verdict === true
-                        ? "border-[#8FAF94] bg-[#8FAF94]/20 text-[#F3F0E8]"
+                        ? "border-primary bg-primary/20 text-foreground"
                         : verdict === false
-                          ? "border-[#D47A6A] bg-[#D47A6A]/20 text-[#F4C2C2]"
+                          ? "border-destructive bg-destructive/20 text-destructive"
                           : focused
-                            ? "border-[#D6C29F] bg-[#181F1A] text-[#F3F0E8]"
-                            : "border-white/20 bg-[#181F1A]/90 text-[#F3F0E8]"
+                            ? "border-ochre bg-card text-foreground"
+                            : "border-border bg-card/90 text-foreground"
                     }`}
                   />
                   {verdict === true && (
-                    <CheckCircle2 className="h-3.5 w-3.5 text-[#8FAF94]" aria-hidden="true" />
+                    <CheckCircle2 className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
                   )}
                   {verdict === false && (
-                    <XCircle className="h-3.5 w-3.5 text-[#D47A6A]" aria-hidden="true" />
+                    <XCircle className="h-3.5 w-3.5 text-destructive" aria-hidden="true" />
                   )}
                 </span>
               );
@@ -278,18 +278,18 @@ export function FillBlankPlayer({
               return (
                 <div
                   key={b.id}
-                  className="flex flex-wrap items-center gap-2 rounded-xl border border-white/8 bg-[#101411]/55 px-3 py-1.5 text-[11px] text-[#A6B0A8]"
+                  className="flex flex-wrap items-center gap-2 rounded-xl border border-white/8 bg-background px-3 py-1.5 text-[11px] text-muted-foreground"
                 >
-                  <HelpCircle className="h-3 w-3 shrink-0 text-[#D6C29F]" />
-                  <span className="font-medium text-[#F3F0E8]">Blank {i + 1}:</span>
+                  <HelpCircle className="h-3 w-3 shrink-0 text-ochre" />
+                  <span className="font-medium text-foreground">Blank {i + 1}:</span>
                   {b.hint && <span>{b.hint}</span>}
                   {showSol && b.accepted_answers?.[0] && (
-                    <span className="rounded bg-[#8FAF94]/18 px-1.5 py-0.5 font-medium text-[#8FAF94]">
+                    <span className="rounded bg-primary/18 px-1.5 py-0.5 font-medium text-primary">
                       Answer: {b.accepted_answers[0]}
                     </span>
                   )}
                   {showSol && b.explanation && (
-                    <span className="text-[#C9E4CE]">— {b.explanation}</span>
+                    <span className="text-primary">: {b.explanation}</span>
                   )}
                 </div>
               );
@@ -299,15 +299,15 @@ export function FillBlankPlayer({
       </div>
 
       {/* Footer Actions */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/10 pt-2.5">
-        <div className="text-xs text-[#A6B0A8]">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-2.5">
+        <div className="text-xs text-muted-foreground">
           {mode === "preview" && previewSubmitted ? (
-            <span className="font-semibold text-[#8FAF94]">
+            <span className="font-semibold text-primary">
               Preview Score: {previewResult.score} / {previewResult.maxScore} (
               {previewResult.correctCount}/{previewResult.totalCount})
             </span>
           ) : latestResponse ? (
-            <span className="font-semibold text-[#8FAF94]">
+            <span className="font-semibold text-primary">
               Submitted Score: {latestResponse.score} / {latestResponse.max_score} · Attempt #
               {latestResponse.attempt_number}
             </span>
@@ -323,7 +323,7 @@ export function FillBlankPlayer({
             <button
               type="button"
               onClick={handleReset}
-              className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-white/12 bg-[#101411]/70 px-2.5 py-1.5 text-[11px] text-[#A6B0A8] hover:text-[#F3F0E8]"
+              className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-border bg-background px-2.5 py-1.5 text-[11px] text-muted-foreground hover:text-foreground"
             >
               <RotateCcw className="h-3 w-3" />
               Reset
@@ -334,7 +334,7 @@ export function FillBlankPlayer({
               type="button"
               disabled={isDisabled || filledCount === 0}
               onClick={handleSubmit}
-              className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-[#8FAF94] px-3 py-1.5 text-xs font-semibold text-[#101411] transition-colors hover:bg-[#A3C2A8] disabled:opacity-45"
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground transition-colors hover:bg-primary/90 disabled:opacity-45"
             >
               <Send className="h-3.5 w-3.5" />
               {submitting ? "Checking..." : "Submit Blanks"}

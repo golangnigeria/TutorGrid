@@ -114,7 +114,7 @@ export function DiagramPresetBackdrop({ preset }: { preset: DiagramPresetId }) {
       );
     default:
       return (
-        <div className="flex h-full w-full items-center justify-center bg-[#101411] text-xs text-[#A6B0A8]">
+        <div className="flex h-full w-full items-center justify-center bg-background text-xs text-muted-foreground">
           Custom Workspace Diagram
         </div>
       );
@@ -224,17 +224,17 @@ export function DiagramLabelPlayer({
   const placedCount = Object.keys(labels).length;
 
   return (
-    <div className="flex h-full flex-col justify-between gap-2.5 overflow-y-auto p-3 text-[#F3F0E8]">
+    <div className="flex h-full flex-col justify-between gap-2.5 overflow-y-auto p-3 text-foreground">
       <div className="space-y-2.5">
         {config.instructions && (
-          <div className="rounded-xl border border-white/10 bg-[#101411]/65 px-3 py-2 text-xs text-[#A6B0A8]">
+          <div className="rounded-xl border border-border bg-background px-3 py-2 text-xs text-muted-foreground">
             {config.instructions}
           </div>
         )}
 
         {/* Label Bank */}
-        <div className="rounded-xl border border-[#8FAF94]/25 bg-[#101411]/70 p-2.5">
-          <p className="mb-1.5 text-[10px] font-semibold uppercase tracking-wider text-[#8FAF94]">
+        <div className="rounded-xl border border-primary/25 bg-background p-2.5">
+          <p className="mb-1.5 text-[10px] font-semibold uppercase tracking-wider text-primary">
             1. Pick a Label → 2. Click a Numbered Hotspot Pin
           </p>
           <div className="flex flex-wrap gap-1.5">
@@ -251,10 +251,10 @@ export function DiagramLabelPlayer({
                     isYoung ? "text-xs" : "text-[11px]"
                   } ${
                     active
-                      ? "border-[#D6C29F] bg-[#D6C29F]/25 text-[#F3F0E8]"
+                      ? "border-ochre bg-ochre/25 text-foreground"
                       : used
-                        ? "border-[#8FAF94]/40 bg-[#8FAF94]/15 text-[#8FAF94]"
-                        : "border-white/14 bg-[#181F1A] text-[#F3F0E8] hover:border-[#8FAF94]/50"
+                        ? "border-primary/40 bg-primary/15 text-primary"
+                        : "border-border bg-card text-foreground hover:border-primary/50"
                   }`}
                 >
                   {lbl}
@@ -265,7 +265,7 @@ export function DiagramLabelPlayer({
         </div>
 
         {/* Interactive Diagram Stage with Hotspot Pins */}
-        <div className="relative aspect-[600/340] w-full overflow-hidden rounded-xl border border-white/12 bg-[#101411]">
+        <div className="relative aspect-[600/340] w-full overflow-hidden rounded-xl border border-border bg-background">
           {config.diagram_preset === "custom_image" && customImgUrl ? (
             <img
               src={customImgUrl}
@@ -296,21 +296,21 @@ export function DiagramLabelPlayer({
                 }}
                 className={`absolute -translate-x-1/2 -translate-y-1/2 cursor-pointer rounded-full border px-2.5 py-1 text-[11px] font-semibold transition-transform hover:scale-105 disabled:cursor-default ${
                   verdict === true
-                    ? "border-[#8FAF94] bg-[#18291E]/95 text-[#C9E4CE]"
+                    ? "border-primary bg-accent text-primary"
                     : verdict === false
-                      ? "border-[#D47A6A] bg-[#2E1818]/95 text-[#F4C2C2]"
+                      ? "border-destructive bg-destructive/15 text-destructive"
                       : placed
-                        ? "border-[#D6C29F] bg-[#181F1A]/95 text-[#F3F0E8]"
+                        ? "border-ochre bg-card/95 text-foreground"
                         : selectedLabel
-                          ? "animate-pulse border-[#D6C29F] bg-[#D6C29F]/25 text-[#F3F0E8]"
-                          : "border-[#8FAF94]/70 bg-[#101411]/90 text-[#8FAF94]"
+                          ? "animate-pulse border-ochre bg-ochre/25 text-foreground"
+                          : "border-primary/70 bg-background text-primary"
                 }`}
               >
                 <span className="inline-flex items-center gap-1 whitespace-nowrap">
                   <MapPin className="h-3 w-3 shrink-0" />
                   <span>{placed ? `${idx + 1}. ${placed}` : `${idx + 1}`}</span>
-                  {verdict === true && <CheckCircle2 className="h-3 w-3 text-[#8FAF94]" />}
-                  {verdict === false && <XCircle className="h-3 w-3 text-[#D47A6A]" />}
+                  {verdict === true && <CheckCircle2 className="h-3 w-3 text-primary" />}
+                  {verdict === false && <XCircle className="h-3 w-3 text-destructive" />}
                 </span>
               </button>
             );
@@ -323,9 +323,9 @@ export function DiagramLabelPlayer({
             {(config.pins ?? []).map((p, idx) => (
               <span
                 key={p.id}
-                className="rounded-lg border border-white/10 bg-[#101411]/70 px-2 py-1 text-[#A6B0A8]"
+                className="rounded-lg border border-border bg-background px-2 py-1 text-muted-foreground"
               >
-                <strong className="text-[#8FAF94]">{idx + 1}:</strong> {p.correct_label}
+                <strong className="text-primary">{idx + 1}:</strong> {p.correct_label}
               </span>
             ))}
           </div>
@@ -333,15 +333,15 @@ export function DiagramLabelPlayer({
       </div>
 
       {/* Footer */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/10 pt-2">
-        <div className="text-xs text-[#A6B0A8]">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-2">
+        <div className="text-xs text-muted-foreground">
           {mode === "preview" && previewSubmitted ? (
-            <span className="font-semibold text-[#8FAF94]">
+            <span className="font-semibold text-primary">
               Preview Score: {previewResult.score} / {previewResult.maxScore} (
               {previewResult.correctCount}/{previewResult.totalCount})
             </span>
           ) : latestResponse ? (
-            <span className="font-semibold text-[#8FAF94]">
+            <span className="font-semibold text-primary">
               Submitted Score: {latestResponse.score} / {latestResponse.max_score} · Attempt #
               {latestResponse.attempt_number}
             </span>
@@ -357,7 +357,7 @@ export function DiagramLabelPlayer({
             <button
               type="button"
               onClick={handleReset}
-              className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-white/12 bg-[#101411]/70 px-2.5 py-1.5 text-[11px] text-[#A6B0A8] hover:text-[#F3F0E8]"
+              className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-border bg-background px-2.5 py-1.5 text-[11px] text-muted-foreground hover:text-foreground"
             >
               <RotateCcw className="h-3 w-3" />
               Reset
@@ -368,7 +368,7 @@ export function DiagramLabelPlayer({
               type="button"
               disabled={isDisabled || placedCount === 0}
               onClick={handleSubmit}
-              className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-[#8FAF94] px-3 py-1.5 text-xs font-semibold text-[#101411] transition-colors hover:bg-[#A3C2A8] disabled:opacity-45"
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground transition-colors hover:bg-primary/90 disabled:opacity-45"
             >
               <Send className="h-3.5 w-3.5" />
               {submitting ? "Checking..." : "Submit Labels"}

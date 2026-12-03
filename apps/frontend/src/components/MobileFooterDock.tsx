@@ -1,12 +1,9 @@
 import { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { motion } from "motion/react";
 import {
   BookOpen,
   FolderOpen,
   Gamepad2,
-  Home,
-  Layers,
   LayoutDashboard,
   MoreHorizontal,
   PenTool,
@@ -26,7 +23,7 @@ interface DockItem {
   key: string;
   label: string;
   to: string;
-  icon: typeof Home;
+  icon: typeof LayoutDashboard;
 }
 
 interface MoreMenuItem {
@@ -34,14 +31,12 @@ interface MoreMenuItem {
   label: string;
   description: string;
   to: string;
-  icon: typeof Home;
+  icon: typeof LayoutDashboard;
 }
 
-const unauthenticatedItems: DockItem[] = [
-  { key: "home", label: "Home", to: "/", icon: Home },
-  { key: "engines", label: "Engines", to: "/#engines", icon: Layers },
-];
-
+/**
+ * Clean mobile-only (< lg) bottom tab bar. Desktop uses AppShell's Pro Left Sidebar.
+ */
 export function MobileFooterDock({
   isAuthenticated,
   activeRole,
@@ -50,38 +45,28 @@ export function MobileFooterDock({
   const location = useLocation();
   const [moreOpen, setMoreOpen] = useState(false);
 
+  if (!isAuthenticated) return null;
+
   const canAccessStudio =
     activeRole === "teacher" ||
     activeRole === "org_admin" ||
     activeRole === "platform_admin";
 
-  const authenticatedItems: DockItem[] = canAccessStudio
+  const items: DockItem[] = canAccessStudio
     ? [
-        { key: "home", label: "Home", to: "/", icon: Home },
         { key: "dashboard", label: "Dashboard", to: "/dashboard", icon: LayoutDashboard },
         { key: "lessons", label: "Lessons", to: "/lessons", icon: BookOpen },
+        { key: "boards", label: "Boards", to: "/boards", icon: PenTool },
+        { key: "activities", label: "Games", to: "/activities", icon: Gamepad2 },
       ]
     : [
-        { key: "home", label: "Home", to: "/", icon: Home },
         { key: "dashboard", label: "Dashboard", to: "/dashboard", icon: LayoutDashboard },
+        { key: "boards", label: "Boards", to: "/boards", icon: PenTool },
+        { key: "activities", label: "Games", to: "/activities", icon: Gamepad2 },
       ];
 
-  const moreItems: MoreMenuItem[] = canAccessStudio
+  const baseMoreItems: MoreMenuItem[] = canAccessStudio
     ? [
-        {
-          key: "activities",
-          label: "Activities",
-          description: "Interactive games & live arenas",
-          to: "/activities",
-          icon: Gamepad2,
-        },
-        {
-          key: "boards",
-          label: "Boards",
-          description: "Whiteboards & live teaching sessions",
-          to: "/boards",
-          icon: PenTool,
-        },
         {
           key: "resources",
           label: "Resources",
@@ -91,27 +76,13 @@ export function MobileFooterDock({
         },
         {
           key: "settings",
-          label: "Settings",
-          description: "Workspace, members & account",
+          label: "Settings & Billing",
+          description: "Workspace, credits, members & account",
           to: "/settings",
           icon: Settings,
         },
       ]
     : [
-        {
-          key: "activities",
-          label: "Activities",
-          description: "Join live games with a code",
-          to: "/activities",
-          icon: Gamepad2,
-        },
-        {
-          key: "boards",
-          label: "Boards",
-          description: "Shared & live whiteboards",
-          to: "/boards",
-          icon: PenTool,
-        },
         {
           key: "settings",
           label: "Settings",
@@ -123,7 +94,7 @@ export function MobileFooterDock({
 
   const resolvedMoreItems: MoreMenuItem[] = isPlatformAdmin
     ? [
-        ...moreItems,
+        ...baseMoreItems,
         {
           key: "admin",
           label: "Admin Portal",
@@ -132,138 +103,88 @@ export function MobileFooterDock({
           icon: ShieldCheck,
         },
       ]
-    : moreItems;
+    : baseMoreItems;
 
-  const items = isAuthenticated ? authenticatedItems : unauthenticatedItems;
+  const isActive = (to: string): boolean =>
+    location.pathname === to || location.pathname.startsWith(`${to}/`);
 
-  const isActive = (item: DockItem): boolean => {
-    if (item.to === "/#engines") {
-      return location.pathname === "/" && location.hash === "#engines";
-    }
-    if (item.to === "/") {
-      return location.pathname === "/" && location.hash !== "#engines";
-    }
-    if (item.to === "/lessons") {
-      return location.pathname === "/lessons" || location.pathname.startsWith("/lessons/");
-    }
-    return location.pathname === item.to;
-  };
-
-  const isMoreRouteActive =
-    isAuthenticated &&
-    resolvedMoreItems.some(
-      (mi) => location.pathname === mi.to || location.pathname.startsWith(`${mi.to}/`),
-    );
+  const isMoreRouteActive = resolvedMoreItems.some((mi) => isActive(mi.to));
 
   return (
     <nav
-      aria-label="Primary bottom navigation"
-      className="relative z-30 flex w-full shrink-0 justify-center bg-transparent px-4 py-2.5 pb-[calc(0.625rem+env(safe-area-inset-bottom))]"
+      aria-label="Mobile navigation"
+      className="z-30 flex w-full shrink-0 items-center justify-around border-t border-border bg-card/95 px-2 py-1.5 pb-[calc(0.375rem+env(safe-area-inset-bottom))] backdrop-blur-md lg:hidden"
     >
-      <div className="flex items-center gap-1 rounded-full border border-[#F3F0E8]/14 bg-[#181F1A]/88 p-1 backdrop-blur-md">
-        {items.map((item) => {
-          const Icon = item.icon;
-          const active = isActive(item);
+      {items.map((item) => {
+        const Icon = item.icon;
+        const active = isActive(item.to);
+        return (
+          <Link
+            key={item.key}
+            to={item.to}
+            aria-current={active ? "page" : undefined}
+            className={`flex min-w-[60px] flex-col items-center gap-0.5 rounded-lg px-2 py-1 text-[11px] font-medium transition-colors ${
+              active ? "text-primary" : "text-muted-foreground hover:text-foreground"
+            }`}
+          >
+            <Icon className="h-4 w-4" aria-hidden="true" />
+            <span>{item.label}</span>
+          </Link>
+        );
+      })}
 
-          return (
-            <Link
-              key={item.key}
-              to={item.to}
-              aria-current={active ? "page" : undefined}
-              className={`relative flex min-w-[74px] flex-col items-center justify-center gap-0.5 rounded-full px-3 py-1.5 text-[11px] font-medium transition-colors sm:min-w-[86px] sm:px-3.5 ${
-                active ? "text-[#F3F0E8]" : "text-[#A6B0A8] hover:text-[#F3F0E8]"
-              }`}
-            >
-              {active && (
-                <motion.span
-                  layoutId="mobile-footer-dock-active"
-                  transition={{ type: "spring", stiffness: 380, damping: 32 }}
-                  className="absolute inset-0 -z-10 rounded-full border border-[#8FAF94]/35 bg-[#8FAF94]/18"
-                />
-              )}
-              <Icon
-                className={`h-4 w-4 ${active ? "text-[#8FAF94]" : ""}`}
-                aria-hidden="true"
-              />
-              <span>{item.label}</span>
-            </Link>
-          );
-        })}
-
-        {isAuthenticated && (
-          <Popover open={moreOpen} onOpenChange={setMoreOpen}>
-            <PopoverTrigger asChild>
-              <button
-                type="button"
-                aria-expanded={moreOpen}
-                aria-label="More navigation tabs"
-                className={`relative flex min-w-[74px] cursor-pointer flex-col items-center justify-center gap-0.5 rounded-full px-3 py-1.5 text-[11px] font-medium transition-colors sm:min-w-[86px] sm:px-3.5 ${
-                  isMoreRouteActive || moreOpen
-                    ? "text-[#F3F0E8]"
-                    : "text-[#A6B0A8] hover:text-[#F3F0E8]"
-                }`}
-              >
-                {isMoreRouteActive && (
-                  <motion.span
-                    layoutId="mobile-footer-dock-active"
-                    transition={{ type: "spring", stiffness: 380, damping: 32 }}
-                    className="absolute inset-0 -z-10 rounded-full border border-[#8FAF94]/35 bg-[#8FAF94]/18"
+      <Popover open={moreOpen} onOpenChange={setMoreOpen}>
+        <PopoverTrigger asChild>
+          <button
+            type="button"
+            aria-expanded={moreOpen}
+            aria-label="More navigation tabs"
+            className={`flex min-w-[60px] cursor-pointer flex-col items-center gap-0.5 rounded-lg px-2 py-1 text-[11px] font-medium transition-colors ${
+              isMoreRouteActive || moreOpen
+                ? "text-primary"
+                : "text-muted-foreground hover:text-foreground"
+            }`}
+          >
+            <MoreHorizontal className="h-4 w-4" aria-hidden="true" />
+            <span>More</span>
+          </button>
+        </PopoverTrigger>
+        <PopoverContent
+          side="top"
+          align="end"
+          sideOffset={10}
+          className="w-60 rounded-xl border border-border bg-popover p-1.5 text-popover-foreground"
+        >
+          <p className="px-2.5 pt-1.5 pb-1 text-[10px] font-semibold tracking-wider text-muted-foreground uppercase">
+            More
+          </p>
+          <div className="space-y-0.5">
+            {resolvedMoreItems.map((mi) => {
+              const Icon = mi.icon;
+              const active = isActive(mi.to);
+              return (
+                <Link
+                  key={mi.key}
+                  to={mi.to}
+                  onClick={() => setMoreOpen(false)}
+                  className={`flex items-start gap-2.5 rounded-lg px-2.5 py-2 transition-colors ${
+                    active ? "bg-accent text-accent-foreground" : "hover:bg-muted"
+                  }`}
+                >
+                  <Icon
+                    className={`mt-0.5 h-4 w-4 shrink-0 ${active ? "text-primary" : "text-muted-foreground"}`}
+                    aria-hidden="true"
                   />
-                )}
-                <MoreHorizontal
-                  className={`h-4 w-4 ${isMoreRouteActive || moreOpen ? "text-[#8FAF94]" : ""}`}
-                  aria-hidden="true"
-                />
-                <span>More</span>
-              </button>
-            </PopoverTrigger>
-            <PopoverContent
-              side="top"
-              align="end"
-              sideOffset={12}
-              className="w-60 rounded-2xl border border-[#F3F0E8]/14 bg-[#181F1A]/95 p-1.5 text-[#F3F0E8] shadow-none backdrop-blur-md"
-            >
-              <p className="px-2.5 pt-1.5 pb-1 text-[10px] font-semibold tracking-wider text-[#7E8A80] uppercase">
-                More
-              </p>
-              <div className="space-y-0.5">
-                {resolvedMoreItems.map((mi) => {
-                  const Icon = mi.icon;
-                  const active =
-                    location.pathname === mi.to || location.pathname.startsWith(`${mi.to}/`);
-                  return (
-                    <Link
-                      key={mi.key}
-                      to={mi.to}
-                      onClick={() => setMoreOpen(false)}
-                      aria-current={active ? "page" : undefined}
-                      className={`flex items-center gap-2.5 rounded-xl px-2.5 py-2 transition-colors ${
-                        active
-                          ? "bg-[#8FAF94]/16 text-[#F3F0E8]"
-                          : "text-[#E3E1D8] hover:bg-[#222B24]"
-                      }`}
-                    >
-                      <span
-                        className={`inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border ${
-                          active
-                            ? "border-[#8FAF94]/40 bg-[#8FAF94]/15 text-[#8FAF94]"
-                            : "border-[#F3F0E8]/10 bg-[#101411]/70 text-[#A6B0A8]"
-                        }`}
-                      >
-                        <Icon className="h-4 w-4" aria-hidden="true" />
-                      </span>
-                      <div className="min-w-0">
-                        <p className="text-xs font-semibold text-[#F3F0E8]">{mi.label}</p>
-                        <p className="truncate text-[11px] text-[#A6B0A8]">{mi.description}</p>
-                      </div>
-                    </Link>
-                  );
-                })}
-              </div>
-            </PopoverContent>
-          </Popover>
-        )}
-      </div>
+                  <div className="min-w-0">
+                    <p className="text-xs font-semibold text-foreground">{mi.label}</p>
+                    <p className="text-[11px] text-muted-foreground">{mi.description}</p>
+                  </div>
+                </Link>
+              );
+            })}
+          </div>
+        </PopoverContent>
+      </Popover>
     </nav>
   );
 }

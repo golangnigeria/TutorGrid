@@ -61,17 +61,17 @@ function roleBadgeClass(role: Role): string {
   switch (role) {
     case "org_admin":
     case "platform_admin":
-      return "border-[#D6C29F]/40 bg-[#D6C29F]/12 text-[#D6C29F]";
+      return "border-ochre/40 bg-ochre/12 text-ochre";
     case "teacher":
-      return "border-[#8FAF94]/40 bg-[#8FAF94]/12 text-[#8FAF94]";
+      return "border-primary/40 bg-primary/12 text-primary";
     default:
-      return "border-[#F3F0E8]/18 bg-[#222B24] text-[#E3E1D8]";
+      return "border-border bg-secondary text-foreground/90";
   }
 }
 
 function formatCompactDate(iso: string): string {
   const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return "—";
+  if (Number.isNaN(d.getTime())) return "-";
   const diffMs = Date.now() - d.getTime();
   const diffMins = Math.floor(diffMs / 60000);
   if (diffMins >= 0 && diffMins < 1) return "Just now";
@@ -104,12 +104,12 @@ function firstNameOf(displayName: string): string {
 
 function ResourceFileIcon({ mime }: { mime: string }) {
   if (mime.startsWith("image/")) {
-    return <FileImage className="h-3.5 w-3.5 text-[#8FAF94]" aria-hidden="true" />;
+    return <FileImage className="h-3.5 w-3.5 text-primary" aria-hidden="true" />;
   }
   if (mime.includes("presentation") || mime.includes("powerpoint")) {
-    return <FileSpreadsheet className="h-3.5 w-3.5 text-[#D6C29F]" aria-hidden="true" />;
+    return <FileSpreadsheet className="h-3.5 w-3.5 text-ochre" aria-hidden="true" />;
   }
-  return <FileText className="h-3.5 w-3.5 text-[#8FAF94]" aria-hidden="true" />;
+  return <FileText className="h-3.5 w-3.5 text-primary" aria-hidden="true" />;
 }
 
 export function WorkspaceView({ me, onRefreshMe }: WorkspaceViewProps) {
@@ -300,29 +300,29 @@ export function WorkspaceView({ me, onRefreshMe }: WorkspaceViewProps) {
     >
       {/* Pending Invitations Banner */}
       {myPendingInvites.length > 0 && (
-        <section className="rounded-2xl border border-[#D6C29F]/35 bg-[#181F1A]/86 p-4 backdrop-blur-md">
-          <p className="text-[11px] font-semibold tracking-wider text-[#D6C29F] uppercase">
+        <section className="rounded-2xl border border-ochre/35 bg-card p-4 backdrop-blur-md">
+          <p className="text-[11px] font-semibold tracking-wider text-ochre uppercase">
             Pending Invitations for You
           </p>
           <ul className="mt-2.5 space-y-2">
             {myPendingInvites.map((inv) => (
               <li
                 key={inv.id}
-                className="flex flex-col gap-2.5 rounded-xl border border-[#F3F0E8]/10 bg-[#101411]/75 px-3.5 py-2.5 sm:flex-row sm:items-center sm:justify-between"
+                className="flex flex-col gap-2.5 rounded-xl border border-border bg-background px-3.5 py-2.5 sm:flex-row sm:items-center sm:justify-between"
               >
                 <div>
-                  <p className="font-display text-sm font-semibold text-[#F3F0E8]">
+                  <p className="font-display text-sm font-semibold text-foreground">
                     {inv.tenant_name}
                   </p>
-                  <p className="text-xs text-[#A6B0A8]">
-                    Invited as <span className="text-[#8FAF94]">{inv.role}</span>
+                  <p className="text-xs text-muted-foreground">
+                    Invited as <span className="text-primary">{inv.role}</span>
                   </p>
                 </div>
                 <button
                   type="button"
                   disabled={acceptingMyInviteId !== null}
                   onClick={() => void handleAcceptMyInvite(inv)}
-                  className="inline-flex h-8 cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-[#8FAF94] px-3 text-xs font-semibold text-[#101411] transition-colors hover:bg-[#A3C2A8] disabled:opacity-60"
+                  className="inline-flex h-8 cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-primary px-3 text-xs font-semibold text-primary-foreground transition-colors hover:bg-primary/90 disabled:opacity-60"
                 >
                   <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
                   {acceptingMyInviteId === inv.id ? "Joining..." : "Accept & Join"}
@@ -337,7 +337,7 @@ export function WorkspaceView({ me, onRefreshMe }: WorkspaceViewProps) {
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
-            <h1 className="font-display text-xl font-semibold tracking-tight text-[#F3F0E8] sm:text-2xl">
+            <h1 className="font-display text-xl font-semibold tracking-tight text-foreground sm:text-2xl">
               Welcome back, {firstNameOf(me.user.display_name)}
             </h1>
             {activeMembership && (
@@ -349,7 +349,7 @@ export function WorkspaceView({ me, onRefreshMe }: WorkspaceViewProps) {
               </span>
             )}
           </div>
-          <p className="mt-0.5 truncate text-xs text-[#A6B0A8]">
+          <p className="mt-0.5 truncate text-xs text-muted-foreground">
             {activeMembership
               ? activeMembership.tenant_name
               : "Select a Teaching Space in the top-left switcher to get started."}
@@ -362,16 +362,16 @@ export function WorkspaceView({ me, onRefreshMe }: WorkspaceViewProps) {
               whileTap={{ scale: 0.985 }}
               type="button"
               onClick={() => setTemplateGalleryOpen(true)}
-              className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-xl border border-[#F3F0E8]/16 bg-[#181F1A]/85 px-3 text-xs font-medium text-[#F3F0E8] backdrop-blur-md transition-colors hover:border-[#8FAF94]/50 hover:text-[#8FAF94]"
+              className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-xl border border-border bg-card px-3 text-xs font-medium text-foreground backdrop-blur-md transition-colors hover:border-primary/50 hover:text-primary"
             >
-              <LayoutTemplate className="h-3.5 w-3.5 text-[#D6C29F]" aria-hidden="true" />
+              <LayoutTemplate className="h-3.5 w-3.5 text-ochre" aria-hidden="true" />
               <span>From Template</span>
             </motion.button>
             <motion.button
               whileTap={{ scale: 0.985 }}
               type="button"
               onClick={() => setCreateOpen(true)}
-              className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-xl bg-[#8FAF94] px-3 text-xs font-semibold text-[#101411] transition-colors hover:bg-[#A3C2A8]"
+              className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-xl bg-primary px-3 text-xs font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
             >
               <Plus className="h-3.5 w-3.5" aria-hidden="true" />
               <span>New Lesson</span>
@@ -386,36 +386,36 @@ export function WorkspaceView({ me, onRefreshMe }: WorkspaceViewProps) {
           <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
             <Link
               to="/lessons"
-              className="group rounded-2xl border border-[#F3F0E8]/12 bg-[#181F1A]/82 p-3.5 backdrop-blur-md transition-colors hover:border-[#8FAF94]/45"
+              className="group rounded-2xl border border-border bg-card p-3.5 backdrop-blur-md transition-colors hover:border-primary/45"
             >
               <div className="flex items-center justify-between gap-2">
-                <span className="text-[11px] font-medium text-[#A6B0A8]">Lessons</span>
-                <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-[#8FAF94]/25 bg-[#8FAF94]/12 text-[#8FAF94]">
+                <span className="text-[11px] font-medium text-muted-foreground">Lessons</span>
+                <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-primary/25 bg-primary/12 text-primary">
                   <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
                 </span>
               </div>
-              <p className="mt-2 font-display text-2xl font-semibold tabular-nums text-[#F3F0E8]">
-                {loading ? "—" : lessons.length}
+              <p className="mt-2 font-display text-2xl font-semibold tabular-nums text-foreground">
+                {loading ? "-" : lessons.length}
               </p>
-              <p className="mt-0.5 truncate text-[11px] text-[#7E8A80]">
+              <p className="mt-0.5 truncate text-[11px] text-muted-foreground">
                 {publishedCount} published · {draftOnlyCount} drafts
               </p>
             </Link>
 
             <Link
               to="/resources"
-              className="group rounded-2xl border border-[#F3F0E8]/12 bg-[#181F1A]/82 p-3.5 backdrop-blur-md transition-colors hover:border-[#D6C29F]/45"
+              className="group rounded-2xl border border-border bg-card p-3.5 backdrop-blur-md transition-colors hover:border-ochre/45"
             >
               <div className="flex items-center justify-between gap-2">
-                <span className="text-[11px] font-medium text-[#A6B0A8]">Resources</span>
-                <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-[#D6C29F]/25 bg-[#D6C29F]/10 text-[#D6C29F]">
+                <span className="text-[11px] font-medium text-muted-foreground">Resources</span>
+                <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-ochre/25 bg-ochre/10 text-ochre">
                   <FolderOpen className="h-3.5 w-3.5" aria-hidden="true" />
                 </span>
               </div>
-              <p className="mt-2 font-display text-2xl font-semibold tabular-nums text-[#F3F0E8]">
-                {loading ? "—" : resources.length}
+              <p className="mt-2 font-display text-2xl font-semibold tabular-nums text-foreground">
+                {loading ? "-" : resources.length}
               </p>
-              <p className="mt-0.5 truncate text-[11px] text-[#7E8A80]">
+              <p className="mt-0.5 truncate text-[11px] text-muted-foreground">
                 {resources.length > 0 ? `${formatBytes(totalResourceBytes)} stored` : "Upload PDFs & slides"}
               </p>
             </Link>
@@ -423,36 +423,36 @@ export function WorkspaceView({ me, onRefreshMe }: WorkspaceViewProps) {
             <button
               type="button"
               onClick={() => setTemplateGalleryOpen(true)}
-              className="group cursor-pointer rounded-2xl border border-[#F3F0E8]/12 bg-[#181F1A]/82 p-3.5 text-left backdrop-blur-md transition-colors hover:border-[#8FAF94]/45"
+              className="group cursor-pointer rounded-2xl border border-border bg-card p-3.5 text-left backdrop-blur-md transition-colors hover:border-primary/45"
             >
               <div className="flex items-center justify-between gap-2">
-                <span className="text-[11px] font-medium text-[#A6B0A8]">Saved Library</span>
-                <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-[#8FAF94]/25 bg-[#8FAF94]/12 text-[#8FAF94]">
+                <span className="text-[11px] font-medium text-muted-foreground">Saved Library</span>
+                <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-primary/25 bg-primary/12 text-primary">
                   <Bookmark className="h-3.5 w-3.5" aria-hidden="true" />
                 </span>
               </div>
-              <p className="mt-2 font-display text-2xl font-semibold tabular-nums text-[#F3F0E8]">
-                {loading ? "—" : reusableCount}
+              <p className="mt-2 font-display text-2xl font-semibold tabular-nums text-foreground">
+                {loading ? "-" : reusableCount}
               </p>
-              <p className="mt-0.5 truncate text-[11px] text-[#7E8A80]">
+              <p className="mt-0.5 truncate text-[11px] text-muted-foreground">
                 Templates, sections &amp; blocks
               </p>
             </button>
 
             <Link
               to="/settings?tab=members"
-              className="group rounded-2xl border border-[#F3F0E8]/12 bg-[#181F1A]/82 p-3.5 backdrop-blur-md transition-colors hover:border-[#D6C29F]/45"
+              className="group rounded-2xl border border-border bg-card p-3.5 backdrop-blur-md transition-colors hover:border-ochre/45"
             >
               <div className="flex items-center justify-between gap-2">
-                <span className="text-[11px] font-medium text-[#A6B0A8]">Team</span>
-                <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-[#D6C29F]/25 bg-[#D6C29F]/10 text-[#D6C29F]">
+                <span className="text-[11px] font-medium text-muted-foreground">Team</span>
+                <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-ochre/25 bg-ochre/10 text-ochre">
                   <Users className="h-3.5 w-3.5" aria-hidden="true" />
                 </span>
               </div>
-              <p className="mt-2 font-display text-2xl font-semibold tabular-nums text-[#F3F0E8]">
-                {loading ? "—" : memberCount}
+              <p className="mt-2 font-display text-2xl font-semibold tabular-nums text-foreground">
+                {loading ? "-" : memberCount}
               </p>
-              <p className="mt-0.5 truncate text-[11px] text-[#7E8A80]">
+              <p className="mt-0.5 truncate text-[11px] text-muted-foreground">
                 {memberCount === 1 ? "1 workspace member" : `${memberCount} workspace members`}
               </p>
             </Link>
@@ -461,7 +461,7 @@ export function WorkspaceView({ me, onRefreshMe }: WorkspaceViewProps) {
           {loadError && (
             <p
               role="alert"
-              className="rounded-xl border border-[#D97373]/40 bg-[#181F1A]/88 px-4 py-3 text-xs text-[#F4C2C2]"
+              className="rounded-xl border border-destructive/40 bg-card px-4 py-3 text-xs text-destructive"
             >
               {loadError}
             </p>
@@ -473,71 +473,71 @@ export function WorkspaceView({ me, onRefreshMe }: WorkspaceViewProps) {
             <div className="space-y-4">
               {/* Continue Authoring Spotlight */}
               {spotlightLesson ? (
-                <section className="rounded-2xl border border-[#8FAF94]/28 bg-[#181F1A]/86 p-5 backdrop-blur-md">
+                <section className="rounded-2xl border border-primary/28 bg-card p-5 backdrop-blur-md">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="text-[10px] font-semibold tracking-wider text-[#8FAF94] uppercase">
+                    <span className="text-[10px] font-semibold tracking-wider text-primary uppercase">
                       Continue Authoring
                     </span>
-                    <div className="flex items-center gap-2 text-[11px] text-[#A6B0A8]">
+                    <div className="flex items-center gap-2 text-[11px] text-muted-foreground">
                       {spotlightLesson.lesson.latest_published_version_number > 0 ? (
-                        <span className="rounded-full border border-[#8FAF94]/35 bg-[#8FAF94]/12 px-2 py-0.5 text-[10px] font-semibold text-[#8FAF94]">
+                        <span className="rounded-full border border-primary/35 bg-primary/12 px-2 py-0.5 text-[10px] font-semibold text-primary">
                           Published · v{spotlightLesson.lesson.latest_published_version_number}
                         </span>
                       ) : (
-                        <span className="rounded-full border border-[#D6C29F]/28 bg-[#D6C29F]/10 px-2 py-0.5 text-[10px] font-medium text-[#D6C29F]">
+                        <span className="rounded-full border border-ochre/28 bg-ochre/10 px-2 py-0.5 text-[10px] font-medium text-ochre">
                           Draft
                         </span>
                       )}
-                      <span className="text-[#7E8A80]">
+                      <span className="text-muted-foreground">
                         {formatCompactDate(spotlightLesson.lesson.updated_at)}
                       </span>
                     </div>
                   </div>
 
-                  <h2 className="mt-2.5 font-display text-lg font-semibold text-[#F3F0E8] sm:text-xl">
+                  <h2 className="mt-2.5 font-display text-lg font-semibold text-foreground sm:text-xl">
                     {spotlightLesson.lesson.title}
                   </h2>
 
                   {spotlightLesson.lesson.description && (
-                    <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-[#A6B0A8]">
+                    <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-muted-foreground">
                       {spotlightLesson.lesson.description}
                     </p>
                   )}
 
-                  <div className="mt-3 flex flex-wrap items-center gap-1.5 text-[11px] text-[#A6B0A8]">
+                  <div className="mt-3 flex flex-wrap items-center gap-1.5 text-[11px] text-muted-foreground">
                     {spotlightLesson.lesson.subject && (
-                      <span className="rounded-full border border-[#8FAF94]/30 bg-[#8FAF94]/10 px-2 py-0.5 text-[#8FAF94]">
+                      <span className="rounded-full border border-primary/30 bg-primary/10 px-2 py-0.5 text-primary">
                         {spotlightLesson.lesson.subject}
                       </span>
                     )}
                     {spotlightLesson.lesson.grade_band && (
-                      <span className="rounded-full border border-[#F3F0E8]/12 bg-[#101411]/65 px-2 py-0.5 text-[#E3E1D8]">
+                      <span className="rounded-full border border-border bg-background px-2 py-0.5 text-foreground/90">
                         {spotlightLesson.lesson.grade_band}
                       </span>
                     )}
-                    <span className="rounded-full border border-[#F3F0E8]/10 bg-[#101411]/45 px-2 py-0.5 text-[#A6B0A8]">
+                    <span className="rounded-full border border-border bg-background px-2 py-0.5 text-muted-foreground">
                       {densityModeLabel(spotlightLesson.lesson.density_mode)}
                     </span>
                     {typeof spotlightLesson.lesson.estimated_duration_minutes === "number" &&
                       spotlightLesson.lesson.estimated_duration_minutes > 0 && (
-                        <span className="inline-flex items-center gap-1 rounded-full border border-[#F3F0E8]/10 px-2 py-0.5">
+                        <span className="inline-flex items-center gap-1 rounded-full border border-border px-2 py-0.5">
                           <Clock className="h-3 w-3" aria-hidden="true" />
                           {spotlightLesson.lesson.estimated_duration_minutes}m
                         </span>
                       )}
                   </div>
 
-                  <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-[#F3F0E8]/10 pt-3.5">
+                  <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-border pt-3.5">
                     <Link
                       to={`/lessons/${spotlightLesson.lesson.id}`}
-                      className="inline-flex h-8 items-center gap-1.5 rounded-xl bg-[#8FAF94] px-3.5 text-xs font-semibold text-[#101411] transition-colors hover:bg-[#A3C2A8]"
+                      className="inline-flex h-8 items-center gap-1.5 rounded-xl bg-primary px-3.5 text-xs font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
                     >
                       <span>{spotlightLesson.can_edit ? "Resume in Studio" : "Open Lesson"}</span>
                       <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
                     </Link>
                     <Link
                       to="/lessons"
-                      className="inline-flex h-8 items-center gap-1 rounded-xl border border-[#F3F0E8]/14 bg-[#101411]/65 px-3 text-xs font-medium text-[#C7CFC8] transition-colors hover:border-[#F3F0E8]/28 hover:text-[#F3F0E8]"
+                      className="inline-flex h-8 items-center gap-1 rounded-xl border border-border bg-background px-3 text-xs font-medium text-muted-foreground transition-colors hover:border-foreground/25 hover:text-foreground"
                     >
                       <span>All Lessons</span>
                       <ArrowRight className="h-3 w-3" aria-hidden="true" />
@@ -545,14 +545,14 @@ export function WorkspaceView({ me, onRefreshMe }: WorkspaceViewProps) {
                   </div>
                 </section>
               ) : !loading ? (
-                <section className="rounded-2xl border border-[#8FAF94]/28 bg-[#181F1A]/86 p-6 backdrop-blur-md">
-                  <span className="text-[10px] font-semibold tracking-wider text-[#8FAF94] uppercase">
+                <section className="rounded-2xl border border-primary/28 bg-card p-6 backdrop-blur-md">
+                  <span className="text-[10px] font-semibold tracking-wider text-primary uppercase">
                     Get Started
                   </span>
-                  <h2 className="mt-2 font-display text-xl font-semibold text-[#F3F0E8]">
+                  <h2 className="mt-2 font-display text-xl font-semibold text-foreground">
                     Build your first structured lesson
                   </h2>
-                  <p className="mt-1.5 text-xs leading-relaxed text-[#A6B0A8]">
+                  <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
                     Combine 2-level outlines, rich text, KaTeX equations, code snippets, worked
                     examples, teacher notes, and reference files inside Lesson Studio.
                   </p>
@@ -560,7 +560,7 @@ export function WorkspaceView({ me, onRefreshMe }: WorkspaceViewProps) {
                     <button
                       type="button"
                       onClick={() => setCreateOpen(true)}
-                      className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-xl bg-[#8FAF94] px-3.5 text-xs font-semibold text-[#101411] hover:bg-[#A3C2A8]"
+                      className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-xl bg-primary px-3.5 text-xs font-semibold text-primary-foreground hover:bg-primary/90"
                     >
                       <Plus className="h-3.5 w-3.5" aria-hidden="true" />
                       New Lesson
@@ -568,31 +568,31 @@ export function WorkspaceView({ me, onRefreshMe }: WorkspaceViewProps) {
                     <button
                       type="button"
                       onClick={() => setTemplateGalleryOpen(true)}
-                      className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-xl border border-[#F3F0E8]/16 bg-[#222B24] px-3 text-xs font-medium text-[#F3F0E8] hover:border-[#8FAF94]/45"
+                      className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-xl border border-border bg-secondary px-3 text-xs font-medium text-foreground hover:border-primary/45"
                     >
-                      <LayoutTemplate className="h-3.5 w-3.5 text-[#D6C29F]" aria-hidden="true" />
+                      <LayoutTemplate className="h-3.5 w-3.5 text-ochre" aria-hidden="true" />
                       Browse Blueprints
                     </button>
                   </div>
                 </section>
               ) : (
-                <section className="rounded-2xl border border-[#F3F0E8]/12 bg-[#181F1A]/82 p-6 text-xs text-[#A6B0A8] backdrop-blur-md">
+                <section className="rounded-2xl border border-border bg-card p-6 text-xs text-muted-foreground backdrop-blur-md">
                   Loading your active lesson...
                 </section>
               )}
 
               {/* Recent Lessons List */}
-              <section className="overflow-hidden rounded-2xl border border-[#F3F0E8]/14 bg-[#181F1A]/84 backdrop-blur-md">
-                <div className="flex items-center justify-between gap-2 border-b border-[#F3F0E8]/10 bg-[#141A16]/75 px-4 py-2.5">
+              <section className="overflow-hidden rounded-2xl border border-border bg-card backdrop-blur-md">
+                <div className="flex items-center justify-between gap-2 border-b border-border bg-muted/75 px-4 py-2.5">
                   <div className="flex items-center gap-2">
-                    <BookOpen className="h-3.5 w-3.5 text-[#8FAF94]" aria-hidden="true" />
-                    <h2 className="text-[11px] font-semibold tracking-wider text-[#E3E1D8] uppercase">
+                    <BookOpen className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+                    <h2 className="text-[11px] font-semibold tracking-wider text-foreground/90 uppercase">
                       Recent Lessons
                     </h2>
                   </div>
                   <Link
                     to="/lessons"
-                    className="inline-flex items-center gap-1 text-[11px] font-medium text-[#8FAF94] hover:text-[#A3C2A8]"
+                    className="inline-flex items-center gap-1 text-[11px] font-medium text-primary hover:text-primary"
                   >
                     <span>View all</span>
                     <ArrowRight className="h-3 w-3" aria-hidden="true" />
@@ -600,30 +600,30 @@ export function WorkspaceView({ me, onRefreshMe }: WorkspaceViewProps) {
                 </div>
 
                 {recentList.length === 0 ? (
-                  <p className="px-4 py-6 text-center text-xs text-[#7E8A80]">
+                  <p className="px-4 py-6 text-center text-xs text-muted-foreground">
                     {spotlightLesson
                       ? "Your additional workspace lessons will appear here as you create them."
                       : "No recent lessons yet."}
                   </p>
                 ) : (
-                  <ul className="divide-y divide-[#F3F0E8]/8">
+                  <ul className="divide-y divide-border">
                     {recentList.map((item) => {
                       const l = item.lesson;
                       const isPublished = l.latest_published_version_number > 0;
                       return (
                         <li
                           key={l.id}
-                          className="flex items-center justify-between gap-3 px-4 py-2.5 transition-colors hover:bg-[#222B24]/55"
+                          className="flex items-center justify-between gap-3 px-4 py-2.5 transition-colors hover:bg-secondary"
                         >
                           <div className="min-w-0 flex-1">
                             <Link
                               to={`/lessons/${l.id}`}
-                              className="block truncate text-xs font-medium text-[#F3F0E8] hover:text-[#8FAF94]"
+                              className="block truncate text-xs font-medium text-foreground hover:text-primary"
                             >
                               {l.title}
                             </Link>
-                            <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-[10px] text-[#7E8A80]">
-                              {l.subject && <span className="text-[#8FAF94]">{l.subject}</span>}
+                            <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-[10px] text-muted-foreground">
+                              {l.subject && <span className="text-primary">{l.subject}</span>}
                               {l.subject && l.grade_band && <span>·</span>}
                               {l.grade_band && <span>{l.grade_band}</span>}
                               {(l.subject || l.grade_band) && <span>·</span>}
@@ -633,17 +633,17 @@ export function WorkspaceView({ me, onRefreshMe }: WorkspaceViewProps) {
 
                           <div className="flex shrink-0 items-center gap-2">
                             {isPublished ? (
-                              <span className="hidden rounded-full border border-[#8FAF94]/30 bg-[#8FAF94]/10 px-2 py-0.5 text-[10px] font-semibold text-[#8FAF94] sm:inline-flex">
+                              <span className="hidden rounded-full border border-primary/30 bg-primary/10 px-2 py-0.5 text-[10px] font-semibold text-primary sm:inline-flex">
                                 v{l.latest_published_version_number}
                               </span>
                             ) : (
-                              <span className="hidden rounded-full border border-[#D6C29F]/25 bg-[#D6C29F]/10 px-2 py-0.5 text-[10px] text-[#D6C29F] sm:inline-flex">
+                              <span className="hidden rounded-full border border-ochre/25 bg-ochre/10 px-2 py-0.5 text-[10px] text-ochre sm:inline-flex">
                                 Draft
                               </span>
                             )}
                             <Link
                               to={`/lessons/${l.id}`}
-                              className="inline-flex h-7 items-center gap-1 rounded-lg border border-[#8FAF94]/35 bg-[#8FAF94]/12 px-2.5 text-[11px] font-medium text-[#8FAF94] hover:bg-[#8FAF94]/22"
+                              className="inline-flex h-7 items-center gap-1 rounded-lg border border-primary/35 bg-primary/12 px-2.5 text-[11px] font-medium text-primary hover:bg-primary/22"
                             >
                               {item.can_edit ? "Open" : "View"}
                             </Link>
@@ -659,27 +659,27 @@ export function WorkspaceView({ me, onRefreshMe }: WorkspaceViewProps) {
             {/* Right Column: 1-Click Starter Blueprints + Recent Resource Files */}
             <div className="space-y-4">
               {/* Quick-Start Starter Blueprints */}
-              <section className="overflow-hidden rounded-2xl border border-[#F3F0E8]/14 bg-[#181F1A]/84 backdrop-blur-md">
-                <div className="flex items-center justify-between gap-2 border-b border-[#F3F0E8]/10 bg-[#141A16]/75 px-4 py-2.5">
+              <section className="overflow-hidden rounded-2xl border border-border bg-card backdrop-blur-md">
+                <div className="flex items-center justify-between gap-2 border-b border-border bg-muted/75 px-4 py-2.5">
                   <div className="flex items-center gap-2">
-                    <LayoutTemplate className="h-3.5 w-3.5 text-[#D6C29F]" aria-hidden="true" />
-                    <h2 className="text-[11px] font-semibold tracking-wider text-[#E3E1D8] uppercase">
+                    <LayoutTemplate className="h-3.5 w-3.5 text-ochre" aria-hidden="true" />
+                    <h2 className="text-[11px] font-semibold tracking-wider text-foreground/90 uppercase">
                       Quick-Start Blueprints
                     </h2>
                   </div>
                   <button
                     type="button"
                     onClick={() => setTemplateGalleryOpen(true)}
-                    className="inline-flex cursor-pointer items-center gap-1 text-[11px] font-medium text-[#D6C29F] hover:underline"
+                    className="inline-flex cursor-pointer items-center gap-1 text-[11px] font-medium text-ochre hover:underline"
                   >
                     <span>Gallery</span>
                     <ArrowRight className="h-3 w-3" aria-hidden="true" />
                   </button>
                 </div>
 
-                <div className="divide-y divide-[#F3F0E8]/8">
+                <div className="divide-y divide-border">
                   {featuredBlueprints.length === 0 ? (
-                    <p className="px-4 py-6 text-center text-xs text-[#7E8A80]">
+                    <p className="px-4 py-6 text-center text-xs text-muted-foreground">
                       {loading ? "Loading blueprints..." : "Open Gallery to browse templates."}
                     </p>
                   ) : (
@@ -691,14 +691,14 @@ export function WorkspaceView({ me, onRefreshMe }: WorkspaceViewProps) {
                           type="button"
                           disabled={launchingSlug !== null}
                           onClick={() => void handleQuickLaunchTemplate(tpl)}
-                          className="flex w-full cursor-pointer items-center justify-between gap-3 px-4 py-2.5 text-left transition-colors hover:bg-[#222B24]/60 disabled:opacity-60"
+                          className="flex w-full cursor-pointer items-center justify-between gap-3 px-4 py-2.5 text-left transition-colors hover:bg-secondary disabled:opacity-60"
                         >
                           <div className="min-w-0 flex-1">
-                            <p className="truncate text-xs font-medium text-[#F3F0E8]">
+                            <p className="truncate text-xs font-medium text-foreground">
                               {tpl.title}
                             </p>
-                            <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-[10px] text-[#7E8A80]">
-                              <span className="text-[#8FAF94]">{tpl.subject}</span>
+                            <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-[10px] text-muted-foreground">
+                              <span className="text-primary">{tpl.subject}</span>
                               <span>·</span>
                               <span>{tpl.grade_band}</span>
                               <span>·</span>
@@ -708,7 +708,7 @@ export function WorkspaceView({ me, onRefreshMe }: WorkspaceViewProps) {
                               </span>
                             </div>
                           </div>
-                          <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-[#F3F0E8]/12 bg-[#101411]/70 text-[#8FAF94]">
+                          <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-border bg-background text-primary">
                             {isLaunching ? (
                               <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
                             ) : (
@@ -723,17 +723,17 @@ export function WorkspaceView({ me, onRefreshMe }: WorkspaceViewProps) {
               </section>
 
               {/* Recent Resource Library Files */}
-              <section className="overflow-hidden rounded-2xl border border-[#F3F0E8]/14 bg-[#181F1A]/84 backdrop-blur-md">
-                <div className="flex items-center justify-between gap-2 border-b border-[#F3F0E8]/10 bg-[#141A16]/75 px-4 py-2.5">
+              <section className="overflow-hidden rounded-2xl border border-border bg-card backdrop-blur-md">
+                <div className="flex items-center justify-between gap-2 border-b border-border bg-muted/75 px-4 py-2.5">
                   <div className="flex items-center gap-2">
-                    <FolderOpen className="h-3.5 w-3.5 text-[#8FAF94]" aria-hidden="true" />
-                    <h2 className="text-[11px] font-semibold tracking-wider text-[#E3E1D8] uppercase">
+                    <FolderOpen className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+                    <h2 className="text-[11px] font-semibold tracking-wider text-foreground/90 uppercase">
                       Recent Reference Files
                     </h2>
                   </div>
                   <Link
                     to="/resources"
-                    className="inline-flex items-center gap-1 text-[11px] font-medium text-[#8FAF94] hover:text-[#A3C2A8]"
+                    className="inline-flex items-center gap-1 text-[11px] font-medium text-primary hover:text-primary"
                   >
                     <span>Manage</span>
                     <ArrowRight className="h-3 w-3" aria-hidden="true" />
@@ -742,30 +742,30 @@ export function WorkspaceView({ me, onRefreshMe }: WorkspaceViewProps) {
 
                 {recentFiles.length === 0 ? (
                   <div className="px-4 py-6 text-center">
-                    <p className="text-xs text-[#7E8A80]">No reference files uploaded yet.</p>
+                    <p className="text-xs text-muted-foreground">No reference files uploaded yet.</p>
                     <Link
                       to="/resources"
-                      className="mt-2.5 inline-flex h-7 items-center gap-1 rounded-lg border border-[#F3F0E8]/14 bg-[#222B24] px-2.5 text-[11px] font-medium text-[#E3E1D8] hover:border-[#8FAF94]/45"
+                      className="mt-2.5 inline-flex h-7 items-center gap-1 rounded-lg border border-border bg-secondary px-2.5 text-[11px] font-medium text-foreground/90 hover:border-primary/45"
                     >
                       Upload PDF, Slides or Image
                     </Link>
                   </div>
                 ) : (
-                  <ul className="divide-y divide-[#F3F0E8]/8">
+                  <ul className="divide-y divide-border">
                     {recentFiles.map((file) => (
                       <li
                         key={file.id}
                         className="flex items-center justify-between gap-2.5 px-4 py-2.5"
                       >
                         <div className="flex min-w-0 items-center gap-2.5">
-                          <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-[#F3F0E8]/10 bg-[#101411]/70">
+                          <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-border bg-background">
                             <ResourceFileIcon mime={file.content_type} />
                           </span>
                           <div className="min-w-0">
-                            <p className="truncate text-xs font-medium text-[#F3F0E8]">
+                            <p className="truncate text-xs font-medium text-foreground">
                               {file.filename}
                             </p>
-                            <p className="text-[10px] text-[#7E8A80]">
+                            <p className="text-[10px] text-muted-foreground">
                               {formatBytes(file.size_bytes)} ·{" "}
                               {file.malware_scan_status === "clean" ? "Scanned" : "Unscanned"}
                             </p>
@@ -778,7 +778,7 @@ export function WorkspaceView({ me, onRefreshMe }: WorkspaceViewProps) {
                           aria-label={`Download ${file.filename}`}
                           disabled={downloadingResourceId === file.id}
                           onClick={() => void handleDownloadResource(file)}
-                          className="inline-flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-[#F3F0E8]/12 bg-[#101411]/70 text-[#A6B0A8] transition-colors hover:border-[#8FAF94]/45 hover:text-[#8FAF94] disabled:opacity-50"
+                          className="inline-flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-border bg-background text-muted-foreground transition-colors hover:border-primary/45 hover:text-primary disabled:opacity-50"
                         >
                           {downloadingResourceId === file.id ? (
                             <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
@@ -795,11 +795,11 @@ export function WorkspaceView({ me, onRefreshMe }: WorkspaceViewProps) {
           </div>
         </>
       ) : (
-        <section className="rounded-2xl border border-[#F3F0E8]/14 bg-[#181F1A]/84 p-6 backdrop-blur-md">
-          <h2 className="font-display text-lg font-semibold text-[#F3F0E8]">
+        <section className="rounded-2xl border border-border bg-card p-6 backdrop-blur-md">
+          <h2 className="font-display text-lg font-semibold text-foreground">
             {activeMembership ? activeMembership.tenant_name : "No Active Teaching Space"}
           </h2>
-          <p className="mt-1.5 text-sm leading-relaxed text-[#A6B0A8]">
+          <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
             {activeMembership
               ? "You are signed in as a learner in this teaching space. Published lessons and interactive activities will appear here once Live Classroom sessions are launched by your teacher."
               : "Use the Teaching Spaces switcher at the top left or visit Settings to select or create a workspace."}
@@ -807,9 +807,9 @@ export function WorkspaceView({ me, onRefreshMe }: WorkspaceViewProps) {
           <div className="mt-4">
             <Link
               to="/settings"
-              className="inline-flex h-8 items-center gap-1.5 rounded-xl border border-[#F3F0E8]/16 bg-[#222B24] px-3 text-xs font-medium text-[#F3F0E8] hover:border-[#8FAF94]/45"
+              className="inline-flex h-8 items-center gap-1.5 rounded-xl border border-border bg-secondary px-3 text-xs font-medium text-foreground hover:border-primary/45"
             >
-              <Settings className="h-3.5 w-3.5 text-[#8FAF94]" aria-hidden="true" />
+              <Settings className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
               Workspace &amp; Account Settings
             </Link>
           </div>
@@ -823,16 +823,16 @@ export function WorkspaceView({ me, onRefreshMe }: WorkspaceViewProps) {
             role="dialog"
             aria-modal="true"
             aria-labelledby="dashboard-create-lesson-title"
-            className="fixed inset-0 z-50 flex items-center justify-center bg-[#101411]/78 p-4 backdrop-blur-sm"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-background p-4 backdrop-blur-sm"
           >
             <form
               onSubmit={(e) => void handleCreateSubmit(e)}
-              className="w-full max-w-md rounded-2xl border border-[#F3F0E8]/16 bg-[#181F1A] p-6"
+              className="w-full max-w-md rounded-2xl border border-border bg-card p-6"
             >
               <div className="flex items-center justify-between">
                 <h2
                   id="dashboard-create-lesson-title"
-                  className="font-display text-lg font-semibold text-[#F3F0E8]"
+                  className="font-display text-lg font-semibold text-foreground"
                 >
                   Create New Lesson
                 </h2>
@@ -840,7 +840,7 @@ export function WorkspaceView({ me, onRefreshMe }: WorkspaceViewProps) {
                   type="button"
                   aria-label="Close create lesson modal"
                   onClick={() => setCreateOpen(false)}
-                  className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-[#F3F0E8]/14 text-[#A6B0A8] hover:bg-[#222B24] hover:text-[#F3F0E8]"
+                  className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-border text-muted-foreground hover:bg-secondary hover:text-foreground"
                 >
                   <X className="h-4 w-4" aria-hidden="true" />
                 </button>
@@ -848,7 +848,7 @@ export function WorkspaceView({ me, onRefreshMe }: WorkspaceViewProps) {
 
               <div className="mt-4 space-y-3.5">
                 <div>
-                  <label className="block text-xs font-medium text-[#E3E1D8]">
+                  <label className="block text-xs font-medium text-foreground/90">
                     Lesson Title *
                   </label>
                   <input
@@ -857,23 +857,23 @@ export function WorkspaceView({ me, onRefreshMe }: WorkspaceViewProps) {
                     value={title}
                     onChange={(e) => setTitle(e.target.value)}
                     placeholder="e.g., Equivalent Fractions & Visual Models"
-                    className="mt-1 w-full rounded-xl border border-[#F3F0E8]/16 bg-[#101411]/85 px-3 py-2 text-sm text-[#F3F0E8] placeholder:text-[#6E7A70] focus-visible:border-[#8FAF94] focus-visible:outline-none"
+                    className="mt-1 w-full rounded-xl border border-border bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus-visible:border-primary focus-visible:outline-none"
                   />
                 </div>
 
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-xs font-medium text-[#E3E1D8]">Subject</label>
+                    <label className="block text-xs font-medium text-foreground/90">Subject</label>
                     <input
                       type="text"
                       value={subject}
                       onChange={(e) => setSubject(e.target.value)}
                       placeholder="Mathematics"
-                      className="mt-1 w-full rounded-xl border border-[#F3F0E8]/16 bg-[#101411]/85 px-3 py-2 text-xs text-[#F3F0E8] focus-visible:border-[#8FAF94] focus-visible:outline-none"
+                      className="mt-1 w-full rounded-xl border border-border bg-background px-3 py-2 text-xs text-foreground focus-visible:border-primary focus-visible:outline-none"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-medium text-[#E3E1D8]">
+                    <label className="block text-xs font-medium text-foreground/90">
                       Grade / Level
                     </label>
                     <input
@@ -881,13 +881,13 @@ export function WorkspaceView({ me, onRefreshMe }: WorkspaceViewProps) {
                       value={gradeBand}
                       onChange={(e) => setGradeBand(e.target.value)}
                       placeholder="Grades 3-5"
-                      className="mt-1 w-full rounded-xl border border-[#F3F0E8]/16 bg-[#101411]/85 px-3 py-2 text-xs text-[#F3F0E8] focus-visible:border-[#8FAF94] focus-visible:outline-none"
+                      className="mt-1 w-full rounded-xl border border-border bg-background px-3 py-2 text-xs text-foreground focus-visible:border-primary focus-visible:outline-none"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium text-[#E3E1D8]">
+                  <label className="block text-xs font-medium text-foreground/90">
                     Age-Appropriate Density Mode
                   </label>
                   <div className="mt-1.5 grid grid-cols-2 gap-2">
@@ -898,12 +898,12 @@ export function WorkspaceView({ me, onRefreshMe }: WorkspaceViewProps) {
                         onClick={() => setDensityMode(opt.value)}
                         className={`cursor-pointer rounded-xl border p-2 text-left transition-colors ${
                           densityMode === opt.value
-                            ? "border-[#8FAF94]/60 bg-[#8FAF94]/16 text-[#F3F0E8]"
-                            : "border-[#F3F0E8]/12 bg-[#101411]/70 text-[#A6B0A8] hover:border-[#F3F0E8]/24"
+                            ? "border-primary/60 bg-primary/16 text-foreground"
+                            : "border-border bg-background text-muted-foreground hover:border-foreground/25"
                         }`}
                       >
                         <p className="text-xs font-semibold">{opt.label}</p>
-                        <p className="text-[10px] text-[#A6B0A8]">{opt.subtitle}</p>
+                        <p className="text-[10px] text-muted-foreground">{opt.subtitle}</p>
                       </button>
                     ))}
                   </div>
@@ -914,14 +914,14 @@ export function WorkspaceView({ me, onRefreshMe }: WorkspaceViewProps) {
                 <button
                   type="button"
                   onClick={() => setCreateOpen(false)}
-                  className="min-h-9 cursor-pointer rounded-xl border border-[#F3F0E8]/14 px-4 py-1.5 text-xs font-medium text-[#A6B0A8] hover:text-[#F3F0E8]"
+                  className="min-h-9 cursor-pointer rounded-xl border border-border px-4 py-1.5 text-xs font-medium text-muted-foreground hover:text-foreground"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={creating}
-                  className="min-h-9 cursor-pointer rounded-xl bg-[#8FAF94] px-4 py-1.5 text-xs font-semibold text-[#101411] hover:bg-[#A3C2A8] disabled:opacity-60"
+                  className="min-h-9 cursor-pointer rounded-xl bg-primary px-4 py-1.5 text-xs font-semibold text-primary-foreground hover:bg-primary/90 disabled:opacity-60"
                 >
                   {creating ? "Creating..." : "Create & Open Studio"}
                 </button>

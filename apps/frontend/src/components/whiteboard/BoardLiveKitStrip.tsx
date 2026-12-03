@@ -84,7 +84,7 @@ function MediaTrackElement({ track, muted }: { track: Track; muted?: boolean }) 
       autoPlay
       playsInline
       muted={muted}
-      className="h-full w-full rounded-lg bg-[#101411] object-cover"
+      className="h-full w-full rounded-lg bg-background object-cover"
     />
   );
 }
@@ -341,16 +341,16 @@ export function BoardLiveKitStrip({
 
   const statusMeta =
     connStatus === "connected"
-      ? { dot: "bg-[#8FAF94]", label: "Live" }
+      ? { dot: "bg-primary", label: "Live" }
       : connStatus === "reconnecting" || connStatus === "connecting"
-        ? { dot: "bg-[#D6C29F] animate-pulse", label: connStatus === "reconnecting" ? "Reconnecting…" : "Connecting…" }
-        : { dot: "bg-[#D97373]", label: "Offline" };
+        ? { dot: "bg-ochre animate-pulse", label: connStatus === "reconnecting" ? "Reconnecting…" : "Connecting…" }
+        : { dot: "bg-destructive", label: "Offline" };
 
   return (
     <div
       style={{ transform: `translate3d(${offset.x}px, ${offset.y}px, 0)` }}
       onPointerDown={(e) => e.stopPropagation()}
-      className="fixed bottom-4 right-4 z-40 w-[304px] max-w-[calc(100vw-2rem)] overflow-hidden rounded-2xl border border-[#F3F0E8]/16 bg-[#181F1A]/94 text-[#F3F0E8] backdrop-blur-md"
+      className="fixed bottom-4 right-4 z-40 w-[304px] max-w-[calc(100vw-2rem)] overflow-hidden rounded-2xl border border-border bg-card/94 text-foreground backdrop-blur-md"
     >
       {/* Hidden remote audio playback elements */}
       {remoteAudioTracks.map((t) => (
@@ -364,19 +364,19 @@ export function BoardLiveKitStrip({
         onPointerUp={handleDragEnd}
         onPointerCancel={handleDragEnd}
         title="Drag to move LiveKit strip"
-        className="flex cursor-grab items-center justify-between gap-2 border-b border-[#F3F0E8]/10 bg-[#101411]/65 px-3 py-2 select-none active:cursor-grabbing"
+        className="flex cursor-grab items-center justify-between gap-2 border-b border-border bg-background px-3 py-2 select-none active:cursor-grabbing"
       >
         <div className="flex min-w-0 items-center gap-2">
-          <GripHorizontal className="h-3.5 w-3.5 shrink-0 text-[#7E8A80]" aria-hidden="true" />
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-[#181F1A] px-2 py-0.5 text-[11px] font-medium">
+          <GripHorizontal className="h-3.5 w-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-2 py-0.5 text-[11px] font-medium">
             <span className={`h-2 w-2 rounded-full ${statusMeta.dot}`} />
             <span>{statusMeta.label}</span>
           </span>
           <span
             title="Connected participants"
-            className="inline-flex items-center gap-1 text-[11px] tabular-nums text-[#A6B0A8]"
+            className="inline-flex items-center gap-1 text-[11px] tabular-nums text-muted-foreground"
           >
-            <Users className="h-3 w-3 text-[#8FAF94]" aria-hidden="true" />
+            <Users className="h-3 w-3 text-primary" aria-hidden="true" />
             {participantCount}
           </span>
         </div>
@@ -387,7 +387,7 @@ export function BoardLiveKitStrip({
               type="button"
               onClick={() => setReconnectNonce((n) => n + 1)}
               title="Reconnect LiveKit"
-              className="inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-lg border border-[#D6C29F]/40 bg-[#D6C29F]/15 text-[#D6C29F] hover:bg-[#D6C29F]/25"
+              className="inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-lg border border-ochre/40 bg-ochre/15 text-ochre hover:bg-ochre/25"
             >
               <RefreshCw className="h-3 w-3" />
             </button>
@@ -397,7 +397,7 @@ export function BoardLiveKitStrip({
               type="button"
               onClick={() => setCollapsed((v) => !v)}
               title={collapsed ? "Show video tiles" : "Collapse video tiles"}
-              className="inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-lg border border-white/10 bg-[#181F1A] text-[#A6B0A8] hover:text-[#F3F0E8]"
+              className="inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-lg border border-border bg-card text-muted-foreground hover:text-foreground"
             >
               {collapsed ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
             </button>
@@ -407,12 +407,12 @@ export function BoardLiveKitStrip({
 
       {/* Inline error banner when LiveKit fails */}
       {mediaError && (
-        <div className="flex items-center justify-between gap-2 border-b border-[#D6C29F]/25 bg-[#D6C29F]/10 px-3 py-1.5 text-[11px] text-[#E8DAC0]">
+        <div className="flex items-center justify-between gap-2 border-b border-ochre/25 bg-ochre/10 px-3 py-1.5 text-[11px] font-medium text-ochre">
           <span className="truncate">{mediaError}</span>
           <button
             type="button"
             onClick={() => setReconnectNonce((n) => n + 1)}
-            className="shrink-0 cursor-pointer rounded-full border border-[#8FAF94]/45 bg-[#101411] px-2 py-0.5 text-[10px] font-medium text-[#8FAF94] hover:bg-[#8FAF94]/20"
+            className="shrink-0 cursor-pointer rounded-full border border-primary/45 bg-background px-2 py-0.5 text-[10px] font-medium text-primary hover:bg-primary/20"
           >
             Retry
           </button>
@@ -422,18 +422,18 @@ export function BoardLiveKitStrip({
       {/* Compact Video & Screen Share Tiles */}
       {!collapsed && videoTracks.length > 0 && (
         <div
-          className={`grid gap-1.5 border-b border-[#F3F0E8]/10 bg-[#101411]/70 p-2 ${
+          className={`grid gap-1.5 border-b border-border bg-background p-2 ${
             videoTracks.length > 1 ? "grid-cols-2" : "grid-cols-1"
           }`}
         >
           {videoTracks.map((t) => (
             <div
               key={t.trackSid}
-              className="relative aspect-video overflow-hidden rounded-xl border border-white/12 bg-[#101411]"
+              className="relative aspect-video overflow-hidden rounded-xl border border-border bg-background"
             >
               <MediaTrackElement track={t.track} muted={t.isLocal} />
-              <div className="absolute bottom-1.5 left-1.5 flex max-w-[90%] items-center gap-1 rounded-full bg-[#101411]/85 px-2 py-0.5 text-[10px] text-[#F3F0E8] backdrop-blur-sm">
-                <Radio className="h-2.5 w-2.5 shrink-0 text-[#8FAF94]" />
+              <div className="absolute bottom-1.5 left-1.5 flex max-w-[90%] items-center gap-1 rounded-full bg-background px-2 py-0.5 text-[10px] text-foreground backdrop-blur-sm">
+                <Radio className="h-2.5 w-2.5 shrink-0 text-primary" />
                 <span className="truncate">
                   {t.isLocal ? "You" : t.participantName}
                   {t.source === Track.Source.ScreenShare ? " · Screen" : ""}
@@ -456,12 +456,12 @@ export function BoardLiveKitStrip({
                 title={micEnabled ? "Mute microphone" : "Unmute microphone"}
                 className={`inline-flex h-8 cursor-pointer items-center gap-1 rounded-xl border px-2.5 text-[11px] font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-45 ${
                   micEnabled
-                    ? "border-[#8FAF94]/60 bg-[#8FAF94]/20 text-[#F3F0E8]"
-                    : "border-white/12 bg-[#101411]/75 text-[#A6B0A8] hover:text-[#F3F0E8]"
+                    ? "border-primary/60 bg-primary/20 text-foreground"
+                    : "border-border bg-background text-muted-foreground hover:text-foreground"
                 }`}
               >
                 {micEnabled ? (
-                  <Mic className="h-3.5 w-3.5 text-[#8FAF94]" />
+                  <Mic className="h-3.5 w-3.5 text-primary" />
                 ) : (
                   <MicOff className="h-3.5 w-3.5" />
                 )}
@@ -475,12 +475,12 @@ export function BoardLiveKitStrip({
                 title={camEnabled ? "Turn camera off" : "Turn camera on"}
                 className={`inline-flex h-8 cursor-pointer items-center gap-1 rounded-xl border px-2.5 text-[11px] font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-45 ${
                   camEnabled
-                    ? "border-[#8FAF94]/60 bg-[#8FAF94]/20 text-[#F3F0E8]"
-                    : "border-white/12 bg-[#101411]/75 text-[#A6B0A8] hover:text-[#F3F0E8]"
+                    ? "border-primary/60 bg-primary/20 text-foreground"
+                    : "border-border bg-background text-muted-foreground hover:text-foreground"
                 }`}
               >
                 {camEnabled ? (
-                  <Camera className="h-3.5 w-3.5 text-[#8FAF94]" />
+                  <Camera className="h-3.5 w-3.5 text-primary" />
                 ) : (
                   <CameraOff className="h-3.5 w-3.5" />
                 )}
@@ -494,12 +494,12 @@ export function BoardLiveKitStrip({
                 title={screenEnabled ? "Stop screen share" : "Share screen"}
                 className={`inline-flex h-8 cursor-pointer items-center justify-center rounded-xl border px-2 text-[11px] font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-45 ${
                   screenEnabled
-                    ? "border-[#D6C29F]/60 bg-[#D6C29F]/22 text-[#F3F0E8]"
-                    : "border-white/12 bg-[#101411]/75 text-[#A6B0A8] hover:text-[#F3F0E8]"
+                    ? "border-ochre/60 bg-ochre/22 text-foreground"
+                    : "border-border bg-background text-muted-foreground hover:text-foreground"
                 }`}
               >
                 {screenEnabled ? (
-                  <Monitor className="h-3.5 w-3.5 text-[#D6C29F]" />
+                  <Monitor className="h-3.5 w-3.5 text-ochre" />
                 ) : (
                   <MonitorOff className="h-3.5 w-3.5" />
                 )}
@@ -512,7 +512,7 @@ export function BoardLiveKitStrip({
                 disabled={endingLive}
                 onClick={onEndLive}
                 title="End live session and save board"
-                className="inline-flex h-8 cursor-pointer items-center gap-1 rounded-xl border border-[#D97373]/45 bg-[#D97373]/18 px-2.5 text-[11px] font-medium text-[#F4C2C2] transition-colors hover:bg-[#D97373]/28 disabled:opacity-50"
+                className="inline-flex h-8 cursor-pointer items-center gap-1 rounded-xl border border-destructive/45 bg-destructive/18 px-2.5 text-[11px] font-medium text-destructive transition-colors hover:bg-destructive/28 disabled:opacity-50"
               >
                 <PhoneOff className="h-3.5 w-3.5" />
                 <span>{endingLive ? "Ending…" : "End"}</span>
@@ -520,12 +520,12 @@ export function BoardLiveKitStrip({
             )}
           </>
         ) : (
-          <div className="flex w-full items-center justify-between gap-2 text-[11px] text-[#A6B0A8]">
-            <span className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-[#101411]/70 px-2.5 py-1 text-[#E3E1D8]">
-              <Headphones className="h-3.5 w-3.5 text-[#8FAF94]" />
+          <div className="flex w-full items-center justify-between gap-2 text-[11px] text-muted-foreground">
+            <span className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-background px-2.5 py-1 text-foreground/90">
+              <Headphones className="h-3.5 w-3.5 text-primary" />
               Listener (Muted)
             </span>
-            <span className="text-[10px] text-[#7E8A80]">Live Audio</span>
+            <span className="text-[10px] text-muted-foreground">Live Audio</span>
           </div>
         )}
       </div>

@@ -135,14 +135,14 @@ export function ImportLessonModal({
   return (
     <OverlayPortal>
       <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm">
-        <div className="flex max-h-[84vh] w-full max-w-2xl flex-col rounded-2xl border border-[#F3F0E8]/15 bg-[#181F1A] p-5">
+        <div className="flex max-h-[84vh] w-full max-w-2xl flex-col rounded-2xl border border-border bg-card p-5">
           {/* Header */}
-          <div className="flex items-center justify-between border-b border-white/10 pb-3">
+          <div className="flex items-center justify-between border-b border-border pb-3">
             <div>
-              <h2 className="font-display text-lg font-semibold text-[#F3F0E8]">
+              <h2 className="font-display text-lg font-semibold text-foreground">
                 Import Published Lesson
               </h2>
-              <p className="text-xs text-[#A6B0A8]">
+              <p className="text-xs text-muted-foreground">
                 Pins an immutable lesson version onto your whiteboard and opens
                 the Lesson Companion Drawer. Source lessons are never modified.
               </p>
@@ -150,7 +150,7 @@ export function ImportLessonModal({
             <button
               type="button"
               onClick={onClose}
-              className="rounded-lg p-1.5 text-[#A6B0A8] hover:bg-white/10 hover:text-[#F3F0E8]"
+              className="rounded-lg p-1.5 text-muted-foreground hover:bg-muted/60 hover:text-foreground"
             >
               <X className="h-4 w-4" />
             </button>
@@ -160,24 +160,24 @@ export function ImportLessonModal({
             {/* Left: Published Lesson Picker */}
             <div className="flex min-h-0 flex-col gap-2.5">
               <div className="relative">
-                <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#A6B0A8]" />
+                <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
                 <input
                   type="text"
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   placeholder="Search published lessons..."
-                  className="w-full rounded-xl border border-white/12 bg-[#101411] py-2 pl-9 pr-3 text-xs text-[#F3F0E8] outline-none focus:border-[#8FAF94]"
+                  className="w-full rounded-xl border border-border bg-background py-2 pl-9 pr-3 text-xs text-foreground outline-none focus:border-primary"
                 />
               </div>
 
               <div className="flex-1 space-y-1.5 overflow-y-auto pr-1">
                 {loadingLessons ? (
-                  <div className="flex items-center justify-center gap-2 py-10 text-xs text-[#A6B0A8]">
-                    <Loader2 className="h-4 w-4 animate-spin text-[#8FAF94]" />
+                  <div className="flex items-center justify-center gap-2 py-10 text-xs text-muted-foreground">
+                    <Loader2 className="h-4 w-4 animate-spin text-primary" />
                     Loading published lessons...
                   </div>
                 ) : filtered.length === 0 ? (
-                  <div className="rounded-xl border border-white/10 bg-[#101411]/65 p-5 text-center text-xs text-[#A6B0A8]">
+                  <div className="rounded-xl border border-border bg-background p-5 text-center text-xs text-muted-foreground">
                     No published lessons found in this workspace yet. Publish a
                     lesson in Lesson Studio first to import an immutable
                     snapshot.
@@ -192,16 +192,16 @@ export function ImportLessonModal({
                         onClick={() => void handleSelectLesson(item)}
                         className={`flex w-full cursor-pointer items-start gap-2.5 rounded-xl border p-3 text-left transition-colors ${
                           active
-                            ? "border-[#8FAF94]/55 bg-[#8FAF94]/15"
-                            : "border-white/10 bg-[#101411]/65 hover:border-white/20"
+                            ? "border-primary/55 bg-primary/15"
+                            : "border-border bg-background hover:border-border"
                         }`}
                       >
-                        <BookOpen className="mt-0.5 h-4 w-4 shrink-0 text-[#8FAF94]" />
+                        <BookOpen className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
                         <div className="min-w-0 flex-1">
-                          <p className="truncate text-xs font-semibold text-[#F3F0E8]">
+                          <p className="truncate text-xs font-semibold text-foreground">
                             {item.lesson.title}
                           </p>
-                          <p className="mt-0.5 truncate text-[11px] text-[#A6B0A8]">
+                          <p className="mt-0.5 truncate text-[11px] text-muted-foreground">
                             {[
                               item.lesson.subject,
                               item.lesson.grade_band,
@@ -219,11 +219,11 @@ export function ImportLessonModal({
             </div>
 
             {/* Right: Snapshot Version Preview */}
-            <div className="flex min-h-0 flex-col rounded-xl border border-white/10 bg-[#101411]/70 p-3.5">
+            <div className="flex min-h-0 flex-col rounded-xl border border-border bg-background p-3.5">
               {!selectedLesson ? (
-                <div className="flex flex-1 flex-col items-center justify-center text-center text-xs text-[#A6B0A8]">
-                  <Layers className="h-7 w-7 text-[#8FAF94]/60" />
-                  <p className="mt-2 font-medium text-[#F3F0E8]">
+                <div className="flex flex-1 flex-col items-center justify-center text-center text-xs text-muted-foreground">
+                  <Layers className="h-7 w-7 text-primary" />
+                  <p className="mt-2 font-medium text-foreground">
                     Select a published lesson
                   </p>
                   <p className="mt-1 max-w-[230px] text-[11px]">
@@ -232,14 +232,14 @@ export function ImportLessonModal({
                   </p>
                 </div>
               ) : loadingVersionDetail ? (
-                <div className="flex flex-1 items-center justify-center gap-2 text-xs text-[#A6B0A8]">
-                  <Loader2 className="h-4 w-4 animate-spin text-[#8FAF94]" />
+                <div className="flex flex-1 items-center justify-center gap-2 text-xs text-muted-foreground">
+                  <Loader2 className="h-4 w-4 animate-spin text-primary" />
                   Loading immutable snapshot...
                 </div>
               ) : versionDetail ? (
                 <div className="flex min-h-0 flex-1 flex-col gap-3">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="truncate font-display text-sm font-semibold text-[#F3F0E8]">
+                    <span className="truncate font-display text-sm font-semibold text-foreground">
                       {versionDetail.snapshot.title}
                     </span>
                     <select
@@ -248,7 +248,7 @@ export function ImportLessonModal({
                         void handleSwitchVersion(Number(e.target.value))
                       }
                       aria-label="Published lesson version"
-                      className="rounded-lg border border-white/15 bg-[#181F1A] px-2 py-1 text-xs text-[#8FAF94] outline-none"
+                      className="rounded-lg border border-border bg-card px-2 py-1 text-xs text-primary outline-none"
                     >
                       {versions.map((v) => (
                         <option key={v.id} value={v.version_number}>
@@ -258,15 +258,15 @@ export function ImportLessonModal({
                     </select>
                   </div>
 
-                  <div className="flex flex-wrap gap-1.5 text-[11px] text-[#A6B0A8]">
-                    <span className="rounded-full border border-white/10 bg-white/5 px-2 py-0.5">
+                  <div className="flex flex-wrap gap-1.5 text-[11px] text-muted-foreground">
+                    <span className="rounded-full border border-border bg-muted/60 px-2 py-0.5">
                       {rootSections.length}{" "}
                       {rootSections.length === 1 ? "page" : "pages"} generated
                     </span>
-                    <span className="rounded-full border border-white/10 bg-white/5 px-2 py-0.5">
+                    <span className="rounded-full border border-border bg-muted/60 px-2 py-0.5">
                       {versionDetail.snapshot.blocks.length} blocks
                     </span>
-                    <span className="rounded-full border border-[#D6C29F]/30 bg-[#D6C29F]/10 px-2 py-0.5 text-[#D6C29F]">
+                    <span className="rounded-full border border-ochre/30 bg-ochre/10 px-2 py-0.5 text-ochre">
                       Teacher Notes → Teacher-Only
                     </span>
                   </div>
@@ -279,12 +279,12 @@ export function ImportLessonModal({
                       return (
                         <div
                           key={sec.id}
-                          className="flex items-center justify-between rounded-lg border border-white/8 bg-[#181F1A]/80 px-2.5 py-2 text-xs"
+                          className="flex items-center justify-between rounded-lg border border-white/8 bg-card px-2.5 py-2 text-xs"
                         >
-                          <span className="truncate font-medium text-[#F3F0E8]">
+                          <span className="truncate font-medium text-foreground">
                             {idx + 1}. {sec.title}
                           </span>
-                          <span className="shrink-0 text-[11px] text-[#A6B0A8]">
+                          <span className="shrink-0 text-[11px] text-muted-foreground">
                             {blkCount} {blkCount === 1 ? "block" : "blocks"}
                           </span>
                         </div>
@@ -292,8 +292,8 @@ export function ImportLessonModal({
                     })}
                   </div>
 
-                  <p className="rounded-lg border border-[#8FAF94]/25 bg-[#8FAF94]/10 px-2.5 py-2 text-[11px] text-[#C9E4CE]">
-                    <CheckCircle2 className="mr-1 inline h-3.5 w-3.5 text-[#8FAF94]" />
+                  <p className="rounded-lg border border-primary/25 bg-primary/10 px-2.5 py-2 text-[11px] text-primary">
+                    <CheckCircle2 className="mr-1 inline h-3.5 w-3.5 text-primary" />
                     {hasExistingObjects
                       ? "Imported pages will be appended non-destructively after your existing pages."
                       : "Your blank starter page will be replaced with the imported lesson pages."}
@@ -304,11 +304,11 @@ export function ImportLessonModal({
           </div>
 
           {/* Footer */}
-          <div className="mt-4 flex justify-end gap-2 border-t border-white/10 pt-3">
+          <div className="mt-4 flex justify-end gap-2 border-t border-border pt-3">
             <button
               type="button"
               onClick={onClose}
-              className="rounded-xl border border-white/12 px-4 py-2 text-xs text-[#A6B0A8] hover:text-[#F3F0E8]"
+              className="rounded-xl border border-border px-4 py-2 text-xs text-muted-foreground hover:text-foreground"
             >
               Cancel
             </button>
@@ -320,7 +320,7 @@ export function ImportLessonModal({
                   onConfirmImport(versionDetail);
                 }
               }}
-              className="rounded-xl bg-[#8FAF94] px-4 py-2 text-xs font-semibold text-[#101411] hover:bg-[#A3C2A8] disabled:opacity-45"
+              className="rounded-xl bg-primary px-4 py-2 text-xs font-semibold text-primary-foreground hover:bg-primary/90 disabled:opacity-45"
             >
               Import v{selectedVersionNum} &amp; Open Companion
             </button>
