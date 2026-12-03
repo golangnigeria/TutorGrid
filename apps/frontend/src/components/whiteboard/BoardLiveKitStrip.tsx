@@ -188,7 +188,7 @@ export function BoardLiveKitStrip({
 
         const lk: MediaTokenResult | null | undefined = tokens.media;
         if (!lk?.url || !lk?.token) {
-          updateConnStatus("error", "LiveKit Cloud media is not configured on the server.");
+          updateConnStatus("error", "Live audio/video media is not configured on the server.");
           return;
         }
 
@@ -250,7 +250,7 @@ export function BoardLiveKitStrip({
         if (cancelled || connectGenRef.current !== gen) return;
         updateConnStatus(
           "error",
-          err instanceof Error ? err.message : "Could not connect to LiveKit Cloud.",
+          err instanceof Error ? err.message : "Could not connect to live classroom media.",
         );
       }
     };
@@ -306,7 +306,7 @@ export function BoardLiveKitStrip({
   const handleToggleTrack = async (kind: "audio" | "video" | "screen") => {
     const room = roomRef.current;
     if (!room || connStatus !== "connected") {
-      toast.error("LiveKit audio/video is still connecting.");
+      toast.error("Live audio/video is still connecting.");
       return;
     }
     if (!canPublish) return;
@@ -363,7 +363,7 @@ export function BoardLiveKitStrip({
         onPointerMove={handleDragMove}
         onPointerUp={handleDragEnd}
         onPointerCancel={handleDragEnd}
-        title="Drag to move LiveKit strip"
+        title="Drag to move media strip"
         className="flex cursor-grab items-center justify-between gap-2 border-b border-border bg-background px-3 py-2 select-none active:cursor-grabbing"
       >
         <div className="flex min-w-0 items-center gap-2">
@@ -386,7 +386,7 @@ export function BoardLiveKitStrip({
             <button
               type="button"
               onClick={() => setReconnectNonce((n) => n + 1)}
-              title="Reconnect LiveKit"
+              title="Reconnect audio/video"
               className="inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-lg border border-ochre/40 bg-ochre/15 text-ochre hover:bg-ochre/25"
             >
               <RefreshCw className="h-3 w-3" />

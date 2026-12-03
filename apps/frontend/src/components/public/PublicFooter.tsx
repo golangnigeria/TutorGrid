@@ -100,7 +100,7 @@ export function PublicFooter() {
 
         <div className="mt-10 flex flex-col items-start justify-between gap-2 border-t border-border pt-6 text-xs text-muted-foreground sm:flex-row sm:items-center">
           <span>© {new Date().getFullYear()} TutorGrid. Built strictly for teaching and learning.</span>
-          <span>Global &amp; local multi-currency checkout powered by Bachs.</span>
+          <span>Global &amp; local multi-currency secure checkout.</span>
         </div>
       </div>
     </footer>

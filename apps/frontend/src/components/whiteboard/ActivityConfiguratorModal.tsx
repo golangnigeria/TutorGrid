@@ -729,7 +729,7 @@ export function ActivityConfiguratorModal({
                                 ),
                               }))
                             }
-                            placeholder="Question prompt (supports KaTeX inside $...$)"
+                            placeholder="Question prompt (supports math formulas inside $...$)"
                             className="w-full rounded-lg border border-border bg-card px-3 py-1.5 text-xs text-foreground outline-none focus:border-primary"
                           />
 
@@ -957,7 +957,7 @@ export function ActivityConfiguratorModal({
                     <div className="space-y-2 rounded-xl border border-border bg-background p-3.5">
                       <div className="flex items-center justify-between">
                         <span className="text-xs font-semibold text-ochre">
-                          Target Categories (PixiJS Drop Bins)
+                          Target Categories (Drop Bins)
                         </span>
                         {sortConfig.categories.length < 4 && (
                           <button

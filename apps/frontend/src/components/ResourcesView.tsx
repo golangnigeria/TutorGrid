@@ -156,7 +156,7 @@ export function ResourcesView({ me }: ResourcesViewProps) {
       await completeResourceUpload(presigned.resource.id);
 
       toast.success(`Uploaded ${file.name}`, {
-        description: "Verified and stored privately in Backblaze B2.",
+        description: "Verified and stored privately in encrypted cloud storage.",
       });
       await loadResources();
     } catch (err) {
@@ -284,12 +284,12 @@ export function ResourcesView({ me }: ResourcesViewProps) {
               Resource Library
             </h1>
             <p className="mt-1 text-sm text-muted-foreground">
-              Upload reference PDFs, slides, and images directly to private Backblaze B2 storage for{" "}
+              Upload reference PDFs, slides, and images directly to private cloud storage for{" "}
               <span className="text-foreground">{activeMembership.tenant_name}</span>.
             </p>
           </div>
           <span className="inline-flex w-fit items-center rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-[11px] font-medium text-primary">
-            Direct B2 Storage · Cloudmersive Malware Gate
+            Private Cloud Storage · Automated Malware Gate
           </span>
         </div>
 
@@ -340,7 +340,7 @@ export function ResourcesView({ me }: ResourcesViewProps) {
               <span className="h-2 w-2 animate-pulse rounded-full bg-primary" />
               <p className="text-sm font-medium text-foreground">
                 {uploadStage.state === "preparing" && `Preparing secure upload for ${uploadStage.filename}...`}
-                {uploadStage.state === "uploading" && `Uploading ${uploadStage.filename} directly to Backblaze B2...`}
+                {uploadStage.state === "uploading" && `Uploading ${uploadStage.filename} directly to private storage...`}
                 {uploadStage.state === "verifying" && `Verifying file signature & package structure...`}
               </p>
             </div>

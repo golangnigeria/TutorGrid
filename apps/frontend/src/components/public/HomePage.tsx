@@ -152,7 +152,7 @@ export function HomePage() {
               Structure Pre-K to Grade 12 lessons with safe immutable snapshots.
             </h2>
             <p className="mt-3 text-sm leading-relaxed text-muted-foreground sm:text-base">
-              Author reusable two-level outlines with KaTeX math, worked examples, private teacher
+              Author reusable two-level outlines with formatted math, worked examples, private teacher
               notes, and scanned PDF references. Publish v1/v2 snapshots so live classes never
               overwrite your master curriculum.
             </p>

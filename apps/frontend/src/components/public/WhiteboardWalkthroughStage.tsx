@@ -131,7 +131,7 @@ export function WhiteboardWalkthroughStage({
             </span>
             <Video className="h-3 w-3 text-primary" aria-hidden="true" />
             <Mic className="h-3 w-3 text-primary" aria-hidden="true" />
-            <span className="hidden font-medium md:inline">LiveKit A/V</span>
+            <span className="hidden font-medium md:inline">Live A/V</span>
           </div>
 
           <span className="hidden items-center gap-1 rounded-lg border border-border bg-background px-2.5 py-1 text-[11px] font-medium text-foreground lg:inline-flex">
@@ -237,7 +237,7 @@ export function WhiteboardWalkthroughStage({
                           color: surfaceStyles.accent,
                         }}
                       >
-                        KaTeX Equation
+                        Math Equation
                       </span>
                       <span
                         className="font-mono text-sm font-semibold"
@@ -913,7 +913,7 @@ export function WhiteboardWalkthroughStage({
                   >
                     <div className="flex items-center justify-between">
                       <span className="text-xs font-semibold" style={{ color: surfaceStyles.ink }}>
-                        ELA Sentence &amp; Syllable Tiles · Web Speech Read-Aloud
+                        ELA Sentence &amp; Syllable Tiles · Audio Read-Aloud
                       </span>
                       <span
                         className="inline-flex items-center gap-1 font-mono text-[10px] font-semibold"

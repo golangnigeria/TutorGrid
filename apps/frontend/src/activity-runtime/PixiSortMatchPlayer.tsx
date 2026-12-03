@@ -453,7 +453,7 @@ export function PixiSortMatchPlayer({
       } catch (err) {
         if (!disposed) {
           setPixiError(
-            err instanceof Error ? err.message : "PixiJS scene failed to initialize",
+            err instanceof Error ? err.message : "Interactive game scene failed to initialize",
           );
         }
       }
@@ -485,7 +485,7 @@ export function PixiSortMatchPlayer({
       <div className="relative min-h-0 flex-1 overflow-hidden rounded-xl border border-border bg-background">
         {pixiError ? (
           <div className="flex h-full flex-col items-center justify-center p-4 text-center text-xs text-muted-foreground">
-            <p className="font-medium text-destructive">PixiJS renderer unavailable</p>
+            <p className="font-medium text-destructive">Interactive renderer unavailable</p>
             <p className="mt-1">{pixiError}</p>
           </div>
         ) : (

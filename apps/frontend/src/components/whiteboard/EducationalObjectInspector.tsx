@@ -54,7 +54,7 @@ export function EducationalObjectInspector({
     return (
       <div className="space-y-2.5 border-t border-border pt-3">
         <span className="text-[11px] font-medium uppercase tracking-wider text-primary">
-          KaTeX Math Equation
+          Math Equation
         </span>
         <textarea
           rows={3}
@@ -1041,7 +1041,7 @@ export function EducationalObjectInspector({
           <p className="truncate font-medium">{p.title || "Activity"}</p>
           <p className="mt-0.5 text-[10px] text-muted-foreground">
             {p.activity_type === "sort_match"
-              ? "PixiJS Interactive Sort & Match"
+              ? "Interactive Sort & Match"
               : "Quick Quiz Check"}
             {p.active_run_id
               ? ` · Run ${p.active_run_id.slice(0, 8)}`

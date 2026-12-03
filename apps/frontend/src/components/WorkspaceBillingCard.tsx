@@ -106,13 +106,13 @@ export function WorkspaceBillingCard({
           );
           await Promise.all([loadSummary(), onRefreshMe()]);
         } else {
-          toast.info("Payment is still confirming with Bachs. Check back shortly.");
+          toast.info("Payment is still confirming. Check back shortly.");
         }
       } catch (err) {
         toast.error(
           err instanceof AuthApiError
             ? err.message
-            : "Could not confirm Bachs payment yet.",
+            : "Could not confirm checkout payment yet.",
         );
       } finally {
         setVerifying(false);
@@ -128,14 +128,14 @@ export function WorkspaceBillingCard({
     setPurchasingSku(sku);
     try {
       const { checkout } = await createBachsCheckout(sku);
-      toast.info("Opening Bachs secure checkout...");
+      toast.info("Opening secure checkout...");
       window.location.assign(checkout.checkout_url);
     } catch (err) {
       setPurchasingSku(null);
       toast.error(
         err instanceof AuthApiError
           ? err.message
-          : "Unable to create Bachs checkout session.",
+          : "Unable to create checkout session.",
       );
     }
   };
@@ -177,7 +177,7 @@ export function WorkspaceBillingCard({
             </span>
             {summary.bachs_configured && (
               <span className="rounded-full border border-border bg-background px-2 py-0.5 font-mono text-[10px] text-muted-foreground">
-                Bachs · {summary.bachs_mode}
+                Checkout · {summary.bachs_mode}
               </span>
             )}
           </div>
@@ -204,7 +204,7 @@ export function WorkspaceBillingCard({
       {verifying && (
         <div className="flex items-center gap-2 rounded-xl border border-primary/35 bg-primary/10 px-3.5 py-2.5 text-xs text-foreground">
           <RefreshCw className="h-3.5 w-3.5 animate-spin text-primary" aria-hidden="true" />
-          Verifying your Bachs checkout payment...
+          Verifying your checkout payment...
         </div>
       )}
 
@@ -245,15 +245,15 @@ export function WorkspaceBillingCard({
                 {purchasingSku === pack.sku
                   ? "Redirecting..."
                   : summary.bachs_configured
-                    ? "Buy via Bachs"
-                    : "Bachs Not Configured"}
+                    ? "Buy Credit Pack"
+                    : "Checkout Unavailable"}
               </button>
             </div>
           ))}
         </div>
       ) : (
         <p className="rounded-xl border border-border bg-background px-3.5 py-2.5 text-xs text-muted-foreground">
-          Workspace admins can top up rollover Live Credit Packs via Bachs checkout.{" "}
+          Workspace admins can top up rollover Live Credit Packs via secure checkout.{" "}
           <Link to="/pricing" className="text-primary underline">
             View pricing tiers
           </Link>

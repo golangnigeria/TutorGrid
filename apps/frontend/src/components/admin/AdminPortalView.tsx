@@ -264,7 +264,7 @@ export function AdminPortalView({ me }: AdminPortalViewProps) {
   const handleRescan = async (resourceId: string) => {
     try {
       await triggerAdminResourceRescan(resourceId);
-      toast.success("Malware rescan queued via NATS JetStream.");
+      toast.success("Malware rescan queued in background scanner.");
       await loadActiveTab();
     } catch (err) {
       toast.error(err instanceof AuthApiError ? err.message : "Failed to queue rescan.");
@@ -365,7 +365,7 @@ export function AdminPortalView({ me }: AdminPortalViewProps) {
                 {
                   label: "Founding Pilots",
                   value: overview.founding_pilot_tenants,
-                  sub: `${overview.completed_bachs_orders} completed Bachs orders`,
+                  sub: `${overview.completed_bachs_orders} completed checkout orders`,
                 },
                 {
                   label: "Registered Users",
@@ -383,7 +383,7 @@ export function AdminPortalView({ me }: AdminPortalViewProps) {
                   sub: `${overview.total_activity_runs} game runs · ${overview.active_collab_sessions} live boards`,
                 },
                 {
-                  label: "Backblaze B2 Storage",
+                  label: "Private Cloud Storage",
                   value: formatBytes(overview.total_storage_bytes),
                   sub: `${overview.total_resources} ready files`,
                 },
@@ -641,7 +641,7 @@ export function AdminPortalView({ me }: AdminPortalViewProps) {
         <section className="space-y-4 rounded-2xl border border-border bg-card p-5 backdrop-blur-md">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="text-sm font-semibold text-foreground">
-              Backblaze B2 Malware Moderation Queue
+              Storage Malware Moderation Queue
             </h2>
             <select
               value={scanFilter}

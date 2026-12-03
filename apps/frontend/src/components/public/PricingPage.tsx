@@ -57,7 +57,7 @@ const CREDIT_PACKS: Array<{
       "6,000 live audio/video teaching minutes",
       "Zero per-seat tax. Invite unlimited teachers",
       "Shared workspace lesson, board & activity library",
-      "Instant Bachs receipt & workspace credit ledger",
+      "Instant digital receipt & workspace credit ledger",
     ],
   },
   {
@@ -88,7 +88,7 @@ const FAQ_ITEMS = [
   },
   {
     q: "Which payment methods are supported?",
-    a: "Checkout is powered by Bachs (bachs.io), supporting global Visa/Mastercard, local bank transfers, African mobile money wallets (M-Pesa, MTN MoMo, Airtel Money), and stablecoins (USDC/USDT).",
+    a: "Secure checkout supports global debit/credit cards, local bank transfers, regional mobile money wallets, and stablecoins, with instant server-verified credit top-up.",
   },
   {
     q: "How does the Founding Educator & Center Pilot work?",
@@ -110,14 +110,14 @@ export function PricingPage({ me }: PricingPageProps) {
     setPendingSku(sku);
     try {
       const { checkout } = await createBachsCheckout(sku);
-      toast.info("Redirecting to Bachs secure checkout...");
+      toast.info("Redirecting to secure checkout...");
       window.location.assign(checkout.checkout_url);
     } catch (err) {
       setPendingSku(null);
       toast.error(
         err instanceof AuthApiError
           ? err.message
-          : "Unable to start Bachs checkout right now. You can also apply for Founding Pilot credits.",
+          : "Unable to start checkout right now. You can also apply for Founding Pilot credits.",
       );
     }
   };
@@ -231,8 +231,8 @@ export function PricingPage({ me }: PricingPageProps) {
                   >
                     <CreditCard className="h-4 w-4" aria-hidden="true" />
                     {pendingSku === pack.sku
-                      ? "Opening Bachs Checkout..."
-                      : "Buy with Bachs Checkout"}
+                      ? "Opening Secure Checkout..."
+                      : "Buy Live Credit Pack"}
                   </button>
                 ) : me ? (
                   <Link
@@ -289,12 +289,12 @@ export function PricingPage({ me }: PricingPageProps) {
               Global &amp; Local Multi-Currency Checkout
             </div>
             <h3 className="mt-2 font-display text-xl font-bold text-foreground">
-              Powered by Bachs (bachs.io)
+              Cards, Bank Transfers, Mobile Money &amp; Stablecoins
             </h3>
             <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-              Accepts international Visa/Mastercard, Nigerian bank transfers &amp; virtual accounts,
-              African mobile money wallets (M-Pesa, MTN MoMo, Airtel Money), and USDT/USDC, with
-              idempotent server-verified credit fulfillment.
+              Pay seamlessly with international debit/credit cards, local bank transfers and virtual
+              accounts, regional mobile money wallets, or stablecoins, with server-verified credit
+              fulfillment.
             </p>
             <div className="mt-5 inline-flex items-center gap-2 text-xs font-medium text-muted-foreground">
               <ShieldCheck className="h-4 w-4 text-primary" aria-hidden="true" />

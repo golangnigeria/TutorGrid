@@ -135,7 +135,7 @@ function objectDisplayName(obj: WhiteboardObject, idx: number): string {
       return txt ? `Text: ${txt.slice(0, 20)}` : `Text Box #${idx + 1}`;
     }
     case "math_equation":
-      return `KaTeX Equation #${idx + 1}`;
+      return `Math Equation #${idx + 1}`;
     case "number_line":
       return `Number Line #${idx + 1}`;
     case "coordinate_plane":

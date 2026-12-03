@@ -751,7 +751,7 @@ export function WhiteboardStudioView({ me }: WhiteboardStudioViewProps) {
         collaboration_mode: "teacher_only",
       });
       attachLiveSession(created);
-      toast.success("You are live. LiveKit audio/video connected");
+      toast.success("You are live. Audio and video connected.");
     } catch (err) {
       toast.error(
         err instanceof Error ? err.message : "Failed to start live session.",
@@ -2706,7 +2706,7 @@ export function WhiteboardStudioView({ me }: WhiteboardStudioViewProps) {
                 </button>
               </div>
               <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
-                Ending the live session disconnects LiveKit audio/video for all
+                Ending the live session disconnects classroom audio and video for all
                 participants and saves your live board changes directly to this
                 board&apos;s draft. Any published board versions and source lessons
                 remain immutable.

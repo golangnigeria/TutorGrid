@@ -82,7 +82,7 @@ const CURATED_TEMPLATES: StarterTemplate[] = [
     subject: "Mathematics",
     gradeBand: "Grades 7–9",
     density: "middle",
-    summary: "3 KaTeX algebra questions ready for Mastery Summit or Live Arena.",
+    summary: "3 formatted math algebra questions ready for Mastery Summit or Live Arena.",
   },
   {
     id: "tpl-sort",
@@ -91,7 +91,7 @@ const CURATED_TEMPLATES: StarterTemplate[] = [
     subject: "Mathematics",
     gradeBand: "Grades 8–10",
     density: "middle",
-    summary: "PixiJS drag-and-drop categorization into Linear vs Quadratic cards.",
+    summary: "Interactive drag-and-drop categorization into Linear vs Quadratic cards.",
   },
   {
     id: "tpl-cloze",
@@ -109,7 +109,7 @@ const CURATED_TEMPLATES: StarterTemplate[] = [
     subject: "Physics",
     gradeBand: "Grades 9–12",
     density: "high_school",
-    summary: "PixiJS card-flip pairs matching formulas to core physical laws.",
+    summary: "Animated card-flip pairs matching formulas to core physical laws.",
   },
   {
     id: "tpl-diagram",

@@ -48,9 +48,10 @@ export function LegalPage({ mode }: LegalPageProps) {
                   2. Tenant Isolation &amp; Storage Security
                 </h2>
                 <p className="mt-1.5">
-                  All workspace content is isolated at the database layer using PostgreSQL Row-Level
-                  Security. Uploaded reference materials are stored privately in Backblaze B2 and
-                  scanned for malware via Cloudmersive before learner downloads are permitted.
+                  All workspace content is isolated at the database layer using strict Row-Level
+                  Security. Uploaded reference materials are stored privately in encrypted cloud
+                  storage and scanned for malware automatically before learner downloads are
+                  permitted.
                 </p>
               </section>
               <section>
@@ -58,10 +59,11 @@ export function LegalPage({ mode }: LegalPageProps) {
                   3. Real-Time Media &amp; Billing Providers
                 </h2>
                 <p className="mt-1.5">
-                  Live classroom audio/video streams are routed over LiveKit Cloud using short-lived
-                  backend-issued tokens. Optional live teaching credit purchases are processed by
-                  Bachs (bachs.io); TutorGrid stores checkout status and credit ledger records but
-                  never stores raw payment card numbers.
+                  Live classroom audio/video streams are routed over encrypted real-time media
+                  channels using short-lived backend-issued tokens. Optional live teaching credit
+                  purchases are processed through our secure checkout provider; TutorGrid stores
+                  checkout status and credit ledger records but never stores raw payment card
+                  numbers.
                 </p>
               </section>
               <section>
@@ -109,7 +111,8 @@ export function LegalPage({ mode }: LegalPageProps) {
                 <p className="mt-1.5">
                   Lesson authoring and starter allowances are provided free of charge. Purchased
                   live teaching credit packs and Center Passes are fulfilled upon verified payment
-                  through Bachs and credited to your workspace&apos;s append-only credit ledger.
+                  through secure checkout and credited to your workspace&apos;s append-only credit
+                  ledger.
                 </p>
               </section>
               <section>

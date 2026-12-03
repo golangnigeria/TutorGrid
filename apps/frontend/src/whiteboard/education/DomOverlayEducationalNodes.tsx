@@ -183,7 +183,7 @@ const EnglishTilesOverlayCard = memo(function EnglishTilesOverlayCard({
         </span>
         <button
           type="button"
-          title="Read sentence aloud (Web Speech)"
+          title="Read sentence aloud"
           onClick={(e) => {
             e.stopPropagation();
             speakEducationalText(p.sentence, p.speech_rate || 0.95);

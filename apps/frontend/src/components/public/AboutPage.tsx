@@ -46,7 +46,7 @@ export function AboutPage() {
             Great teachers and tutors spend too much class time pasting links between video calls,
             generic whiteboards, slide decks, and third-party quiz apps. TutorGrid unites a real
             Lesson Studio, an educational Whiteboard Engine, a safe declarative Activity &amp; Game
-            Engine, and LiveKit audio/video into a single focused workspace.
+            Engine, and live audio/video into a single focused workspace.
           </p>
         </motion.section>
 

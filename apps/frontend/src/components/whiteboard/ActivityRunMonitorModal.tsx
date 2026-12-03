@@ -414,7 +414,7 @@ export function ActivityRunMonitorModal({
                           Ready to Launch Live Run
                         </div>
                         <p className="mt-0.5 text-xs text-muted-foreground">
-                          Choose a Wayground game mode and learner permissions below.
+                          Choose a live game mode and learner permissions below.
                         </p>
                       </div>
                       <div className="flex items-center gap-3">

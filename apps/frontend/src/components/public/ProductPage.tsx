@@ -48,7 +48,7 @@ const ENGINES: Array<{
     subtitle: "Structured Pre-K to Grade 12 instructional design, not a basic text document.",
     points: [
       "Two-level outlines (sections & subsections) with pacing tags and age-adaptive UI density.",
-      "Typed blocks: Rich Text, KaTeX Math, Syntax Code, Tables, Worked Examples, Private Teacher Notes, Reference Attachments, Whiteboards & Activities.",
+      "Typed blocks: Rich Text, Math Equations, Syntax Code, Tables, Worked Examples, Private Teacher Notes, Reference Attachments, Whiteboards & Activities.",
       "Immutable published versions (v1, v2...) with Restore-to-Draft so live teaching never mutates your source lesson.",
       "Personal and workspace-shared reusable templates, sections, and blocks.",
     ],
@@ -74,7 +74,7 @@ const ENGINES: Array<{
     title: "Live Audio, Video & Delivery",
     subtitle: "Real-time teaching in one tab without switching between 4 apps.",
     points: [
-      "Built-in WebRTC audio, video, and screen sharing powered by LiveKit Cloud.",
+      "Built-in live audio, video, and screen sharing right inside your classroom.",
       "Real-time cursors, low-latency ink sync, and automatic reconnect catch-up.",
       "Teachers grant or revoke learner microphone, camera, and board collaboration permissions in one click.",
       "Built standalone today and architecturally ready for partner embedding & APIs.",

@@ -64,7 +64,7 @@ const DIAGRAM_PRESETS: Array<{ id: DiagramPresetId; label: string }> = [
   { id: "human_heart", label: "Human Heart (Anatomy)" },
   { id: "coordinate_quadrants", label: "Coordinate Plane (Math)" },
   { id: "solar_system", label: "Solar System (Astronomy)" },
-  { id: "custom_image", label: "Custom Image (Backblaze B2)" },
+  { id: "custom_image", label: "Custom Image (Cloud Storage)" },
 ];
 
 const SORT_COLORS = ["#8FAF94", "#D6C29F", "#7AAED6", "#D47A6A", "#B59AD6"];
@@ -835,7 +835,7 @@ function QuickQuizEditor({
             Quick Quiz Questions
           </h2>
           <p className="text-xs text-muted-foreground">
-            Wrap math expressions in <code className="text-ochre">$...$</code> for KaTeX rendering (e.g. <code className="text-ochre">$y = 2x + 1$</code>).
+            Wrap math expressions in <code className="text-ochre">$...$</code> for formatted math rendering (e.g. <code className="text-ochre">$y = 2x + 1$</code>).
           </p>
         </div>
         <button
@@ -1014,7 +1014,7 @@ function SortMatchEditor({
     <div className="space-y-5">
       <div>
         <h2 className="font-display text-base font-semibold text-foreground">
-          Sort &amp; Match (PixiJS Drag &amp; Drop)
+          Sort &amp; Match (Interactive Drag &amp; Drop)
         </h2>
         <p className="text-xs text-muted-foreground">
           Define drop-zone buckets and the cards learners sort into them.
@@ -1389,7 +1389,7 @@ function MemoryMatchEditor({
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h2 className="font-display text-base font-semibold text-foreground">
-            Memory Match Pairs (PixiJS Card Flip)
+            Memory Match Pairs (Interactive Card Flip)
           </h2>
           <p className="text-xs text-muted-foreground">
             Build 2–12 matching pairs. Cards are automatically shuffled with opaque IDs for learners.

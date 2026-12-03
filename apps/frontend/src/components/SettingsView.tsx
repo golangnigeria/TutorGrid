@@ -634,7 +634,7 @@ export function SettingsView({ me, onRefreshMe }: SettingsViewProps) {
                 <div>
                   <h2 className="text-sm font-semibold text-foreground">Workspace Members</h2>
                   <p className="mt-0.5 text-xs text-muted-foreground">
-                    Verified memberships isolated via PostgreSQL Dual RLS.
+                    Verified memberships isolated via enforced database Row-Level Security.
                   </p>
                 </div>
                 {membersState === "loaded" && (

@@ -553,7 +553,7 @@ export function WorkspaceView({ me, onRefreshMe }: WorkspaceViewProps) {
                     Build your first structured lesson
                   </h2>
                   <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
-                    Combine 2-level outlines, rich text, KaTeX equations, code snippets, worked
+                    Combine 2-level outlines, rich text, math equations, code snippets, worked
                     examples, teacher notes, and reference files inside Lesson Studio.
                   </p>
                   <div className="mt-4 flex flex-wrap items-center gap-2">

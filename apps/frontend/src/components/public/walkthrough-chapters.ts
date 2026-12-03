@@ -13,7 +13,7 @@ export const WHITEBOARD_CHAPTERS: WalkthroughChapter[] = [
   {
     id: "math-ink",
     label: "2. Live Math & Ink",
-    caption: "Draw smooth freehand ink over live coordinate graphs, KaTeX equations, and fraction bars.",
+    caption: "Draw smooth freehand ink over live coordinate graphs, math equations, and fraction bars.",
   },
   {
     id: "primitives",
@@ -31,7 +31,7 @@ export const LESSON_CHAPTERS: WalkthroughChapter[] = [
   {
     id: "outline-blocks",
     label: "1. Outline & Typed Blocks",
-    caption: "Two-level curriculum pacing with KaTeX math, worked examples, and private teacher notes.",
+    caption: "Two-level curriculum pacing with formatted math, worked examples, and private teacher notes.",
   },
   {
     id: "version-attachments",
@@ -49,7 +49,7 @@ export const GAME_CHAPTERS: WalkthroughChapter[] = [
   {
     id: "mastery-summit",
     label: "1. Mastery Summit",
-    caption: "Interactive Pixi-powered climb where accurate answers move learners up the summit.",
+    caption: "Animated climb where accurate answers move learners up the summit in real time.",
   },
   {
     id: "team-battle",

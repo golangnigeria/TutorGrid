@@ -128,7 +128,7 @@ export function EducationalPalettePopover({
               <Sigma className="h-4 w-4 shrink-0 text-primary" />
               <div>
                 <p className="text-xs font-semibold text-foreground">
-                  Math Equation (KaTeX)
+                  Math Equation
                 </p>
                 <p className="text-[11px] text-muted-foreground">
                   Crisp LaTeX formula editable inline or in Inspector
@@ -378,7 +378,7 @@ export function EducationalPalettePopover({
                   Grammar &amp; Syllable Tiles
                 </p>
                 <p className="text-[11px] text-muted-foreground">
-                  NLP part-of-speech badges, syllable splits &amp; Web Speech
+                  NLP part-of-speech badges, syllable splits &amp; Audio Read-Aloud
                   read-aloud
                 </p>
               </div>
@@ -446,7 +446,7 @@ export function EducationalPalettePopover({
                 <Paperclip className="h-4 w-4 shrink-0 text-ochre" />
                 <div>
                   <p className="text-xs font-semibold text-foreground">
-                    Attach Reference File (Backblaze B2)
+                    Attach Reference File (Private Storage)
                   </p>
                   <p className="text-[11px] text-muted-foreground">
                     Embed PDF, PPTX, or image from Resource Library (read-only)

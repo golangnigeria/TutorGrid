@@ -1669,7 +1669,7 @@ export function LessonStudioView({ me }: LessonStudioViewProps) {
                       className="inline-flex min-h-8 cursor-pointer items-center gap-1.5 rounded-xl border border-border bg-background px-3 py-1.5 text-xs font-medium text-foreground/90 hover:border-primary/45 hover:text-primary"
                     >
                       <Sigma className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
-                      Math (KaTeX)
+                      Math Equation
                     </button>
                     <button
                       type="button"

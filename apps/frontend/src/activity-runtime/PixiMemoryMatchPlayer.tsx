@@ -293,7 +293,7 @@ export function PixiMemoryMatchPlayer({
       } catch (err) {
         if (!disposed) {
           setPixiError(
-            err instanceof Error ? err.message : "Unable to initialize PixiJS memory board.",
+            err instanceof Error ? err.message : "Unable to initialize interactive memory board.",
           );
         }
       }

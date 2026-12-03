@@ -13,33 +13,33 @@ import { PublicFooter } from "@/components/public/PublicFooter";
 const CONTROLS = [
   {
     icon: Database,
-    title: "PostgreSQL FORCE Row-Level Security",
-    body: "Every tenant-scoped table runs under PostgreSQL FORCE ROW LEVEL SECURITY using a non-owner, NOBYPASSRLS application role. Tenant context is derived exclusively server-side from verified memberships, never from client-supplied headers.",
+    title: "Enforced Database Row-Level Security",
+    body: "Every tenant-scoped table runs under enforced database Row-Level Security using a restricted application role. Tenant context is derived exclusively server-side from verified memberships, never from client-supplied headers.",
   },
   {
     icon: KeyRound,
     title: "Passwordless OAuth & Short-Lived Tokens",
-    body: "Authentication runs on Google and GitHub OAuth via HttpOnly session cookies (no password database to leak). LiveKit WebRTC and Centrifugo realtime tokens are short-lived, room-scoped, and minted strictly by the Go backend.",
+    body: "Authentication runs on Google and GitHub OAuth via HttpOnly session cookies (no password database to leak). Live audio/video and real-time collaboration tokens are short-lived, room-scoped, and minted strictly by our backend.",
   },
   {
     icon: FileWarning,
-    title: "Backblaze B2 + Cloudmersive Malware Gate",
-    body: "Reference PDFs, slides, and images upload directly via short-lived presigned URLs to private Backblaze B2 storage, undergo magic-byte validation, and pass through Cloudmersive Virus Scan workers with a fail-closed learner download gate.",
+    title: "Private Cloud Storage + Automated Malware Gate",
+    body: "Reference PDFs, slides, and images upload directly via short-lived presigned URLs to private encrypted cloud storage, undergo file-signature validation, and pass through automated malware scanning workers with a fail-closed learner download gate.",
   },
   {
     icon: Lock,
     title: "Zero Arbitrary Code in Learner Browsers",
-    body: "TutorGrid's Activity & Game Engine executes only controlled, schema-validated declarative components. Teachers never upload arbitrary HTML/JavaScript to run inside learner browsers, and KaTeX renders strictly with trust disabled.",
+    body: "TutorGrid's Activity & Game Engine executes only controlled, schema-validated declarative components. Teachers never upload arbitrary HTML/JavaScript to run inside learner browsers, and math equations render strictly with untrusted markup disabled.",
   },
   {
     icon: Server,
     title: "Immutable Versions & Audit Trails",
-    body: "Published lesson, whiteboard, and activity snapshots cannot be mutated or deleted by the application role. Platform operator actions and Bachs billing credit ledger entries are strictly append-only.",
+    body: "Published lesson, whiteboard, and activity snapshots cannot be mutated or deleted by the application role. Platform operator actions and workspace billing credit ledger entries are strictly append-only.",
   },
   {
     icon: ShieldCheck,
     title: "Signed Payment Webhooks",
-    body: "Bachs.io billing webhooks are validated using constant-time HMAC-SHA256 verification over timestamped raw bodies with a 300-second replay window and database-enforced idempotency.",
+    body: "Billing webhooks are validated using constant-time HMAC-SHA256 verification over timestamped raw bodies with a 300-second replay window and database-enforced idempotency.",
   },
 ];
 

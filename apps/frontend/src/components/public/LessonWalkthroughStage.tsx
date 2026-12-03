@@ -122,7 +122,7 @@ export function LessonWalkthroughStage({ chapterIndex }: LessonWalkthroughStageP
                 >
                   <div className="flex items-center justify-between text-[11px]">
                     <span className="font-mono font-semibold text-primary uppercase">
-                      KaTeX Math &amp; Worked Example Block
+                      Math Equation &amp; Worked Example Block
                     </span>
                     <span className="text-muted-foreground">Visible to learners</span>
                   </div>

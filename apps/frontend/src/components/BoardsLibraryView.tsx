@@ -193,7 +193,7 @@ export function BoardsLibraryView({ me }: BoardsLibraryViewProps) {
           <p className="mt-0.5 text-xs text-muted-foreground">
             {isLearner
               ? "Open published whiteboards or join active live sessions directly."
-              : "Multi-page educational canvases with real-time collaboration and LiveKit audio/video."}
+              : "Multi-page educational canvases with real-time collaboration and live audio/video."}
           </p>
         </div>
         {!isLearner && (
