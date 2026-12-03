@@ -31,6 +31,10 @@ func (s *stubResourceHandler) CleanupAbandonedPending(_ context.Context, _, _ uu
 	return nil
 }
 
+func (s *stubResourceHandler) ScanResource(_ context.Context, _, _ uuid.UUID) error {
+	return nil
+}
+
 func (s *stubResourceHandler) RunReconciliationSweep(_ context.Context) error {
 	return nil
 }

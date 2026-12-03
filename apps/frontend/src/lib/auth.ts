@@ -6,6 +6,7 @@ export interface AuthUser {
   id: string;
   email: string;
   display_name: string;
+  is_platform_admin: boolean;
 }
 
 export interface Membership {
@@ -13,6 +14,9 @@ export interface Membership {
   tenant_name: string;
   tenant_slug: string;
   role: Role;
+  tenant_status?: "active" | "suspended";
+  plan_tier?: "free" | "founding_pilot" | "credit_pack" | "center_pass";
+  live_credit_minutes_balance?: number;
 }
 
 export interface MeResponse {
@@ -97,6 +101,20 @@ async function requestJSON<T>(path: string, init?: RequestInit): Promise<T> {
 
 export function fetchMe(): Promise<MeResponse> {
   return requestJSON<MeResponse>("/api/v1/me");
+}
+
+export function updateMyDisplayName(displayName: string): Promise<{ user: AuthUser }> {
+  return requestJSON<{ user: AuthUser }>("/api/v1/me", {
+    method: "PATCH",
+    body: JSON.stringify({ display_name: displayName }),
+  });
+}
+
+export function updateCurrentTenantName(name: string): Promise<{ membership: Membership }> {
+  return requestJSON<{ membership: Membership }>("/api/v1/tenants/current", {
+    method: "PATCH",
+    body: JSON.stringify({ name }),
+  });
 }
 
 export async function startOAuthSignIn(

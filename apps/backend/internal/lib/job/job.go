@@ -24,9 +24,10 @@ type JobService struct {
 	logger      *zerolog.Logger
 	emailClient *email.Client
 
-	mu                 sync.RWMutex
-	outboxStore        InvitationOutboxStore
-	resourceJobHandler ResourceJobHandler
+	mu                      sync.RWMutex
+	outboxStore             InvitationOutboxStore
+	resourceJobHandler      ResourceJobHandler
+	collabCompactionHandler CollabCompactionHandler
 
 	consumeContexts []jetstream.ConsumeContext
 	stopCh          chan struct{}
@@ -34,10 +35,11 @@ type JobService struct {
 	wg              sync.WaitGroup
 }
 
-// ResourceJobHandler executes idempotent, tenant-scoped resource deletion and pending-upload cleanup.
+// ResourceJobHandler executes idempotent, tenant-scoped resource deletion, cleanup, and malware scanning.
 type ResourceJobHandler interface {
 	ReconcileDeletingResource(ctx context.Context, tenantID, resourceID uuid.UUID) error
 	CleanupAbandonedPending(ctx context.Context, tenantID, resourceID uuid.UUID) error
+	ScanResource(ctx context.Context, tenantID, resourceID uuid.UUID) error
 	RunReconciliationSweep(ctx context.Context) error
 }
 
@@ -49,11 +51,10 @@ func NewJobService(logger *zerolog.Logger, cfg *config.Config) (*JobService, err
 
 	scoped := logger.With().Str("component", "nats-jetstream").Logger()
 
-	nc, err := nats.Connect(
-		natsURL,
+	natsOpts := []nats.Option{
 		nats.Name("tutorgrid-api"),
 		nats.MaxReconnects(-1),
-		nats.ReconnectWait(2*time.Second),
+		nats.ReconnectWait(2 * time.Second),
 		nats.DisconnectErrHandler(func(_ *nats.Conn, err error) {
 			if err != nil {
 				scoped.Warn().Err(err).Msg("disconnected from NATS")
@@ -62,7 +63,12 @@ func NewJobService(logger *zerolog.Logger, cfg *config.Config) (*JobService, err
 		nats.ReconnectHandler(func(conn *nats.Conn) {
 			scoped.Info().Str("url", conn.ConnectedUrl()).Msg("reconnected to NATS")
 		}),
-	)
+	}
+	if cfg != nil && cfg.NATS.Token != "" {
+		natsOpts = append(natsOpts, nats.Token(cfg.NATS.Token))
+	}
+
+	nc, err := nats.Connect(natsURL, natsOpts...)
 	if err != nil {
 		return nil, fmt.Errorf("nats: connect %s: %w", natsURL, err)
 	}
@@ -113,6 +119,24 @@ func (j *JobService) SetResourceJobHandler(handler ResourceJobHandler) {
 	j.mu.Lock()
 	defer j.mu.Unlock()
 	j.resourceJobHandler = handler
+}
+
+// IsConnected reports whether the underlying NATS connection is currently active.
+func (j *JobService) IsConnected() bool {
+	return j != nil && j.nc != nil && j.nc.IsConnected()
+}
+
+func (j *JobService) SetCollabCompactionHandler(handler CollabCompactionHandler) {
+	j.mu.Lock()
+	defer j.mu.Unlock()
+	j.collabCompactionHandler = handler
+}
+
+func (j *JobService) EnqueueCollabCompaction(ctx context.Context, tenantID, workspaceID uuid.UUID) error {
+	return j.Publish(ctx, SubjectCollabCompact, tenantID, workspaceID.String(), CollabCompactPayload{
+		TenantID:    tenantID,
+		WorkspaceID: workspaceID,
+	})
 }
 
 // Publish persists a versioned event envelope onto the NATS JetStream TUTORGRID_JOBS stream.
@@ -182,6 +206,26 @@ func (j *JobService) Start() error {
 		return fmt.Errorf("nats: start resource consumer: %w", err)
 	}
 	j.consumeContexts = append(j.consumeContexts, resourceCC)
+
+	collabConsumer, err := j.js.CreateOrUpdateConsumer(ctx, StreamJobs, jetstream.ConsumerConfig{
+		Durable:       "tutorgrid_collab_compactor",
+		FilterSubject: SubjectCollabWildcard,
+		AckPolicy:     jetstream.AckExplicitPolicy,
+		AckWait:       30 * time.Second,
+		MaxDeliver:    5,
+		BackOff:       []time.Duration{2 * time.Second, 10 * time.Second, 30 * time.Second},
+	})
+	if err != nil {
+		return fmt.Errorf("nats: create collab consumer: %w", err)
+	}
+
+	collabCC, err := collabConsumer.Consume(func(msg jetstream.Msg) {
+		j.dispatchCollabMessage(msg)
+	})
+	if err != nil {
+		return fmt.Errorf("nats: start collab consumer: %w", err)
+	}
+	j.consumeContexts = append(j.consumeContexts, collabCC)
 
 	// Bounded periodic reconciler (every 5 minutes) to recover any DB-commit/NATS-publish gaps.
 	j.wg.Add(1)
@@ -265,6 +309,24 @@ func (j *JobService) dispatchResourceMessage(msg jetstream.Msg) {
 
 	err := j.handleResourceMessage(ctx, msg.Subject(), env)
 	if err != nil {
+		_ = msg.Nak()
+		return
+	}
+	_ = msg.Ack()
+}
+
+func (j *JobService) dispatchCollabMessage(msg jetstream.Msg) {
+	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+	defer cancel()
+
+	var env Envelope
+	if err := json.Unmarshal(msg.Data(), &env); err != nil {
+		j.logger.Error().Err(err).Str("subject", msg.Subject()).Msg("malformed collab compaction envelope; terminating message")
+		_ = msg.Term()
+		return
+	}
+
+	if err := j.handleCollabCompactMessage(ctx, env); err != nil {
 		_ = msg.Nak()
 		return
 	}

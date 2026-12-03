@@ -1,0 +1,22 @@
+{
+  "engine": "redis",
+  "health": true,
+  "allowed_origins": [
+    "http://localhost:5173",
+    "http://127.0.0.1:5173",
+    "http://localhost:4173",
+    "http://127.0.0.1:4173"
+  ],
+  "namespaces": [
+    {
+      "name": "collab",
+      "presence": true,
+      "join_leave": true,
+      "force_push_join_leave": false,
+      "history_size": 100,
+      "history_ttl": "300s",
+      "allow_subscribe_for_client": false,
+      "allow_publish_for_client": false
+    }
+  ]
+}

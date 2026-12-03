@@ -46,7 +46,7 @@ func NewAuthService(s *server.Server) (*AuthService, error) {
 		limen.WithSchemaRateLimit(limen.WithRateLimitTableName("limen_rate_limits")),
 	)
 
-	httpCfg := limen.NewDefaultHTTPConfig(
+	httpOpts := []limen.HTTPConfigOption{
 		limen.WithHTTPBasePath("/auth"),
 		limen.WithHTTPTrustedOrigins([]string{
 			s.Config.Auth.FrontendBaseURL,
@@ -55,7 +55,11 @@ func NewAuthService(s *server.Server) (*AuthService, error) {
 		limen.WithHTTPCookieHTTPOnly(true),
 		limen.WithHTTPCookieSameSite(http.SameSiteLaxMode),
 		limen.WithHTTPCookieSecure(strings.HasPrefix(s.Config.Auth.AppBaseURL, "https://")),
-	)
+	}
+	if domain := strings.TrimSpace(strings.TrimPrefix(s.Config.Auth.CookieDomain, ".")); domain != "" {
+		httpOpts = append(httpOpts, limen.WithHTTPCookieCrossSubdomainEnabled(domain))
+	}
+	httpCfg := limen.NewDefaultHTTPConfig(httpOpts...)
 
 	engine, err := limen.New(&limen.Config{
 		BaseURL:  s.Config.Auth.AppBaseURL,

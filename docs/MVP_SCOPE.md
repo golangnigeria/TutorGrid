@@ -23,14 +23,12 @@ A teacher can create and organize a lesson, prepare visual teaching material, la
 - Preview lesson and publish immutable version.
 - Basic reusable templates/blocks if low-risk; otherwise include a small curated template set and document the library expansion phase.
 
-### Whiteboard — MVP
-- One renderer selected for MVP; do not implement dual-renderer portability yet.
-- TutorGrid-owned minimal document schema and adapter boundary so renderer is replaceable.
-- Pages with pan/zoom, pen, eraser, text, basic shapes/lines, selection/move/resize, undo/redo, image/file insertion, save/load.
-- Teacher-controlled board and learner view-only/drawing permission.
-- Basic real-time synchronization and reconnect/reload recovery.
-- Separate prepared board from live session copy/state.
-- Basic whiteboard objects; advanced geometry, complex layers, broad object libraries, full infinite canvas, sophisticated import/export are phased.
+### Whiteboard — MVP (`ADR 0008`, Slices 5a–5d)
+- **Konva.js + `react-konva` v19** (MIT) behind `whiteboard-core` adapter boundary as sole core Whiteboard renderer (+ synced DOM overlay for KaTeX/charts/activities; **PixiJS v8** for animated Activity Engine scenes; **Fabric.js v6** reserved post-MVP as a specialist SVG/Image Studio).
+- Multi-page boards (create, rename, reorder, duplicate, delete, save/restore snapshots) with expandable pan/zoom/fit-to-page, isolated surface themes, grids/templates, core drawing & object tools (pen, highlighter, `roughjs` sketch option, eraser, shapes, lines/arrows, rich text, layers, groups, locking, alignment, copy/paste).
+- Selected typed educational primitives across STEM & English/visual learning: KaTeX math equations, number lines, coordinate planes/graphing, geometry tools (ruler, protractor, polygon angles/sides, fraction bars), diagrams/flowcharts, bar/line/pie charts, English grammar/syllable manipulatives + read-aloud, and illustrated stickers.
+- First-class Backblaze B2 resource objects (respecting attachment-only unscanned security rules, zero PDF/PPTX auto-conversion) and decoupled Activity Engine objects (configure, preview, launch, permissions, live monitor, pause/resume, end, review with 2 real starter activities).
+- Reusable Go Collaboration Core over Centrifugo + Redis + PostgreSQL ops/snapshots enforcing all 6 classroom collaboration modes server-side (teacher-only, learner view-only, learner annotation, selected-object manipulation, individual & group learner workspaces), live grant/revoke, two-phase coalesced ink, individual + teacher global undo, reconnect catch-up, and strict prepared-board vs. live-session isolation with explicit save-back.
 
 ### Live Classroom — MVP
 - Create/start/end classroom linked to a published lesson version.

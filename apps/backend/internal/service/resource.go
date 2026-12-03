@@ -10,6 +10,7 @@ import (
 	"github.com/rs/zerolog"
 
 	"github.com/tutorgrid/tutorgrid/internal/lib/job"
+	"github.com/tutorgrid/tutorgrid/internal/lib/scanner"
 	"github.com/tutorgrid/tutorgrid/internal/lib/storage"
 	"github.com/tutorgrid/tutorgrid/internal/model"
 	"github.com/tutorgrid/tutorgrid/internal/repository"
@@ -25,6 +26,8 @@ const (
 var (
 	ErrUploadObjectMissing = errors.New("resource: uploaded file not found in object storage")
 	ErrResourceNotReady    = errors.New("resource: resource is not ready for download")
+	ErrResourceInfected    = errors.New("resource: quarantined due to malware detection")
+	ErrResourceScanPending = errors.New("resource: malware scan has not completed clean verification yet")
 	ErrDeleteForbidden     = errors.New("resource: only the uploader or an organization admin can delete this resource")
 )
 
@@ -51,19 +54,49 @@ func (n *NoopScanEnqueuer) EnqueueScan(_ context.Context, tenantID, resourceID u
 	return nil
 }
 
-// ResourceJobPublisher publishes durable NATS JetStream jobs for resource deletion/cleanup.
+// NATSMalwareScanEnqueuer dispatches durable resource.scan jobs to NATS JetStream (ADR 0009).
+type NATSMalwareScanEnqueuer struct {
+	publisher ResourceJobPublisher
+	logger    *zerolog.Logger
+}
+
+func NewNATSMalwareScanEnqueuer(publisher ResourceJobPublisher, logger *zerolog.Logger) *NATSMalwareScanEnqueuer {
+	return &NATSMalwareScanEnqueuer{publisher: publisher, logger: logger}
+}
+
+func (n *NATSMalwareScanEnqueuer) EnqueueScan(ctx context.Context, tenantID, resourceID uuid.UUID, _ string) error {
+	if n.publisher == nil {
+		return errors.New("resource: scan job publisher is not configured")
+	}
+	err := n.publisher.Publish(ctx, job.SubjectResourceScan, tenantID, resourceID.String(), job.ResourceJobPayload{
+		TenantID:   tenantID,
+		ResourceID: resourceID,
+	})
+	if err != nil && n.logger != nil {
+		n.logger.Warn().
+			Str("tenant_id", tenantID.String()).
+			Str("resource_id", resourceID.String()).
+			Err(err).
+			Msg("failed to enqueue malware scan job to NATS")
+	}
+	return err
+}
+
+// ResourceJobPublisher publishes durable NATS JetStream jobs for resource deletion/cleanup/scanning.
 type ResourceJobPublisher interface {
 	Publish(ctx context.Context, subject string, tenantID uuid.UUID, correlationID string, payload any) error
 }
 
 type ResourceService struct {
-	repo           *repository.ResourceRepository
-	store          storage.ObjectStore
-	publisher      ResourceJobPublisher
-	scanner        MalwareScanEnqueuer
-	logger         *zerolog.Logger
-	pendingMaxAge  time.Duration
-	deletingMaxAge time.Duration
+	repo                    *repository.ResourceRepository
+	store                   storage.ObjectStore
+	publisher               ResourceJobPublisher
+	scanner                 MalwareScanEnqueuer
+	malwareScanner          scanner.MalwareScanner
+	enforceLearnerCleanGate bool
+	logger                  *zerolog.Logger
+	pendingMaxAge           time.Duration
+	deletingMaxAge          time.Duration
 }
 
 func NewResourceService(
@@ -73,19 +106,29 @@ func NewResourceService(
 	logger *zerolog.Logger,
 ) *ResourceService {
 	return &ResourceService{
-		repo:           repo,
-		store:          store,
-		publisher:      publisher,
-		scanner:        &NoopScanEnqueuer{logger: logger},
-		logger:         logger,
-		pendingMaxAge:  defaultPendingStaleAge,
-		deletingMaxAge: defaultDeletingStaleAge,
+		repo:                    repo,
+		store:                   store,
+		publisher:               publisher,
+		scanner:                 &NoopScanEnqueuer{logger: logger},
+		enforceLearnerCleanGate: true,
+		logger:                  logger,
+		pendingMaxAge:           defaultPendingStaleAge,
+		deletingMaxAge:          defaultDeletingStaleAge,
 	}
 }
 
-func (s *ResourceService) SetMalwareScanEnqueuer(scanner MalwareScanEnqueuer) {
-	if scanner != nil {
-		s.scanner = scanner
+func (s *ResourceService) SetMalwareScanEnqueuer(enqueuer MalwareScanEnqueuer) {
+	if enqueuer != nil {
+		s.scanner = enqueuer
+	}
+}
+
+// ConfigureMalwareScanner wires the real Cloudmersive scanner + fail-closed learner gate (ADR 0009).
+func (s *ResourceService) ConfigureMalwareScanner(ms scanner.MalwareScanner, enforceLearnerCleanGate bool) {
+	s.malwareScanner = ms
+	s.enforceLearnerCleanGate = enforceLearnerCleanGate
+	if ms != nil && s.publisher != nil {
+		s.scanner = NewNATSMalwareScanEnqueuer(s.publisher, s.logger)
 	}
 }
 
@@ -263,6 +306,14 @@ func (s *ResourceService) GetDownloadURL(
 	if res.Status != model.ResourceStatusReady {
 		return model.PresignedDownload{}, ErrResourceNotReady
 	}
+	// Fail-closed quarantine: infected files are blocked for every role.
+	if res.MalwareScanStatus == model.MalwareScanInfected {
+		return model.PresignedDownload{}, ErrResourceInfected
+	}
+	// Fail-closed learner delivery gate (ADR 0003 / ADR 0009): learners can only download clean files.
+	if s.enforceLearnerCleanGate && tc.Role == model.RoleLearner && res.MalwareScanStatus != model.MalwareScanClean {
+		return model.PresignedDownload{}, ErrResourceScanPending
+	}
 
 	expiresAt := time.Now().UTC().Add(presignedURLTTL)
 	downloadURL, err := s.store.PresignGet(ctx, res.ObjectKey, res.Filename, presignedURLTTL)
@@ -347,6 +398,96 @@ func (s *ResourceService) publishDeleteJob(ctx context.Context, tenantID, resour
 			Err(err).
 			Msg("failed to publish resource delete job to NATS; periodic reconciler will recover")
 	}
+}
+
+// RequestRescan lets a teacher/admin manually re-enqueue a pending or failed resource scan.
+func (s *ResourceService) RequestRescan(ctx context.Context, tc model.TenantContext, resourceID uuid.UUID) (model.Resource, error) {
+	res, err := s.repo.GetByIDForTenant(ctx, tc.TenantID, resourceID)
+	if err != nil {
+		return model.Resource{}, err
+	}
+	if res.Status != model.ResourceStatusReady {
+		return model.Resource{}, ErrResourceNotReady
+	}
+	if res.MalwareScanStatus == model.MalwareScanInfected {
+		return model.Resource{}, ErrResourceInfected
+	}
+	if err := s.repo.UpdateMalwareScanStatus(ctx, tc.TenantID, res.ID, model.MalwareScanPending); err != nil {
+		return model.Resource{}, err
+	}
+	res.MalwareScanStatus = model.MalwareScanPending
+	if s.scanner != nil {
+		_ = s.scanner.EnqueueScan(ctx, res.TenantID, res.ID, res.ObjectKey)
+	}
+	return res, nil
+}
+
+// ScanResource implements job.ResourceJobHandler: streams the Backblaze B2 object into the configured
+// Cloudmersive MalwareScanner and durably records clean / infected / failed status under RLS (ADR 0009).
+func (s *ResourceService) ScanResource(ctx context.Context, tenantID, resourceID uuid.UUID) error {
+	if s.malwareScanner == nil || s.store == nil {
+		return nil
+	}
+	res, err := s.repo.GetByIDForTenant(ctx, tenantID, resourceID)
+	if err != nil {
+		if errors.Is(err, repository.ErrResourceNotFound) {
+			return nil
+		}
+		return err
+	}
+	if res.Status != model.ResourceStatusReady || res.MalwareScanStatus == model.MalwareScanClean {
+		return nil
+	}
+
+	stream, err := s.store.GetObjectStream(ctx, res.ObjectKey, MaxResourceSizeBytes)
+	if err != nil {
+		return fmt.Errorf("resource scan: open B2 stream: %w", err)
+	}
+	defer stream.Close()
+
+	verdict, err := s.malwareScanner.Scan(ctx, res.Filename, stream)
+	if err != nil {
+		if errors.Is(err, scanner.ErrTransientScanFailure) {
+			// Return transient error so NATS JetStream retries with backoff before marking failed.
+			return err
+		}
+		_ = s.repo.UpdateMalwareScanStatus(ctx, tenantID, resourceID, model.MalwareScanPending)
+		if s.logger != nil {
+			s.logger.Error().
+				Str("tenant_id", tenantID.String()).
+				Str("resource_id", resourceID.String()).
+				Err(err).
+				Msg("malware scan failed for resource; keeping status pending (fail-closed for learners)")
+		}
+		return nil
+	}
+
+	if verdict.Clean {
+		if err := s.repo.UpdateMalwareScanStatus(ctx, tenantID, resourceID, model.MalwareScanClean); err != nil {
+			return err
+		}
+		if s.logger != nil {
+			s.logger.Info().
+				Str("tenant_id", tenantID.String()).
+				Str("resource_id", resourceID.String()).
+				Str("filename", res.Filename).
+				Msg("resource verified clean by malware scanner")
+		}
+		return nil
+	}
+
+	if err := s.repo.UpdateMalwareScanStatus(ctx, tenantID, resourceID, model.MalwareScanInfected); err != nil {
+		return err
+	}
+	if s.logger != nil {
+		s.logger.Warn().
+			Str("tenant_id", tenantID.String()).
+			Str("resource_id", resourceID.String()).
+			Str("filename", res.Filename).
+			Strs("found_viruses", verdict.FoundViruses).
+			Msg("SECURITY: resource quarantined as infected by malware scanner")
+	}
+	return nil
 }
 
 // ReconcileDeletingResource is fully idempotent:

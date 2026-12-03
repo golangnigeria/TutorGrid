@@ -1,0 +1,16 @@
+{
+  "engine": "redis",
+  "health": true,
+  "namespaces": [
+    {
+      "name": "collab",
+      "presence": true,
+      "join_leave": true,
+      "force_push_join_leave": false,
+      "history_size": 100,
+      "history_ttl": "300s",
+      "allow_subscribe_for_client": false,
+      "allow_publish_for_client": false
+    }
+  ]
+}

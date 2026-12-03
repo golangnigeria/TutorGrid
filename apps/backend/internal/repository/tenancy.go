@@ -20,6 +20,7 @@ import (
 var (
 	ErrNotMember                 = errors.New("tenancy: user is not a member of the requested tenant")
 	ErrNoActiveTenant            = errors.New("tenancy: no active tenant selected")
+	ErrTenantSuspended           = errors.New("tenancy: workspace is currently suspended")
 	ErrSlugConflict              = errors.New("tenancy: workspace slug already exists")
 	ErrInvalidInvitation         = errors.New("tenancy: invitation not found")
 	ErrInvitationExpired         = errors.New("tenancy: invitation has expired")
@@ -37,31 +38,94 @@ func NewTenancyRepository(pool *pgxpool.Pool) *TenancyRepository {
 }
 
 func (r *TenancyRepository) UpsertUserBySubject(ctx context.Context, externalSubject, displayName, email string) (model.User, error) {
+	return r.UpsertUserBySubjectWithAdmin(ctx, externalSubject, displayName, email, false)
+}
+
+func (r *TenancyRepository) UpsertUserBySubjectWithAdmin(ctx context.Context, externalSubject, displayName, email string, promotePlatformAdmin bool) (model.User, error) {
 	var u model.User
 	err := r.pool.QueryRow(ctx, `
-		INSERT INTO users (external_subject, display_name, email)
-		VALUES (@external_subject, @display_name, LOWER(TRIM(@email)))
+		INSERT INTO users (external_subject, display_name, email, is_platform_admin)
+		VALUES (@external_subject, @display_name, LOWER(TRIM(@email)), @promote_platform_admin)
 		ON CONFLICT (external_subject) DO UPDATE
-			SET display_name = EXCLUDED.display_name,
+			SET display_name = CASE
+					WHEN TRIM(users.display_name) = '' THEN EXCLUDED.display_name
+					ELSE users.display_name
+				END,
 			    email = EXCLUDED.email,
+			    is_platform_admin = (users.is_platform_admin OR @promote_platform_admin),
 			    updated_at = NOW()
-		RETURNING id, external_subject, display_name, email
+		RETURNING id, external_subject, display_name, email, is_platform_admin
 	`, pgx.StrictNamedArgs{
-		"external_subject": externalSubject,
-		"display_name":     displayName,
-		"email":            email,
-	}).Scan(&u.ID, &u.ExternalSubject, &u.DisplayName, &u.Email)
+		"external_subject":       externalSubject,
+		"display_name":           displayName,
+		"email":                  email,
+		"promote_platform_admin": promotePlatformAdmin,
+	}).Scan(&u.ID, &u.ExternalSubject, &u.DisplayName, &u.Email, &u.IsPlatformAdmin)
 	if err != nil {
 		return model.User{}, fmt.Errorf("repository: upsert user: %w", err)
 	}
 	return u, nil
 }
 
+func (r *TenancyRepository) UpdateUserDisplayName(ctx context.Context, userID uuid.UUID, displayName string) (model.User, error) {
+	var u model.User
+	err := r.pool.QueryRow(ctx, `
+		UPDATE users
+		SET display_name = @display_name,
+		    updated_at = NOW()
+		WHERE id = @user_id
+		RETURNING id, external_subject, display_name, email, is_platform_admin
+	`, pgx.StrictNamedArgs{
+		"user_id":      userID,
+		"display_name": displayName,
+	}).Scan(&u.ID, &u.ExternalSubject, &u.DisplayName, &u.Email, &u.IsPlatformAdmin)
+	if err != nil {
+		return model.User{}, fmt.Errorf("repository: update user display name: %w", err)
+	}
+	return u, nil
+}
+
+func (r *TenancyRepository) UpdateCurrentTenantName(ctx context.Context, tc model.TenantContext, name string) (model.Membership, error) {
+	var m model.Membership
+	err := database.RunInTenantTx(ctx, r.pool, tc.TenantID, func(ctx context.Context, tx pgx.Tx) error {
+		var tenantID uuid.UUID
+		var updatedName, slug, status, planTier string
+		var credits int
+		err := tx.QueryRow(ctx, `
+			UPDATE tenants
+			SET name = @name,
+			    updated_at = NOW()
+			WHERE id = @tenant_id
+			RETURNING id, name, slug, status, plan_tier, live_credit_minutes_balance
+		`, pgx.StrictNamedArgs{
+			"tenant_id": tc.TenantID,
+			"name":      name,
+		}).Scan(&tenantID, &updatedName, &slug, &status, &planTier, &credits)
+		if err != nil {
+			return err
+		}
+		m = model.Membership{
+			TenantID:                 tenantID,
+			TenantName:               updatedName,
+			TenantSlug:               slug,
+			Role:                     tc.Role,
+			TenantStatus:             status,
+			PlanTier:                 planTier,
+			LiveCreditMinutesBalance: credits,
+		}
+		return nil
+	})
+	if err != nil {
+		return model.Membership{}, fmt.Errorf("repository: update tenant name: %w", err)
+	}
+	return m, nil
+}
+
 func (r *TenancyRepository) ListUserMemberships(ctx context.Context, userID uuid.UUID) ([]model.Membership, error) {
 	memberships := make([]model.Membership, 0)
 	err := database.RunInUserTx(ctx, r.pool, userID, func(ctx context.Context, tx pgx.Tx) error {
 		rows, err := tx.Query(ctx, `
-			SELECT t.id, t.name, t.slug, tm.role
+			SELECT t.id, t.name, t.slug, tm.role, t.status, t.plan_tier, t.live_credit_minutes_balance
 			FROM tenant_memberships tm
 			INNER JOIN tenants t ON t.id = tm.tenant_id
 			WHERE tm.user_id = @user_id
@@ -77,7 +141,15 @@ func (r *TenancyRepository) ListUserMemberships(ctx context.Context, userID uuid
 		for rows.Next() {
 			var m model.Membership
 			var roleStr string
-			if err := rows.Scan(&m.TenantID, &m.TenantName, &m.TenantSlug, &roleStr); err != nil {
+			if err := rows.Scan(
+				&m.TenantID,
+				&m.TenantName,
+				&m.TenantSlug,
+				&roleStr,
+				&m.TenantStatus,
+				&m.PlanTier,
+				&m.LiveCreditMinutesBalance,
+			); err != nil {
 				return err
 			}
 			m.Role = model.Role(roleStr)
@@ -126,27 +198,34 @@ func (r *TenancyRepository) ResolveVerifiedTenantContext(ctx context.Context, us
 	err := database.RunInUserTx(ctx, r.pool, userID, func(ctx context.Context, tx pgx.Tx) error {
 		var tenantID uuid.UUID
 		var roleStr string
+		var tenantStatus string
 		err := tx.QueryRow(ctx, `
-			SELECT uat.active_tenant_id, tm.role
+			SELECT uat.active_tenant_id, tm.role, t.status
 			FROM user_active_tenants uat
 			INNER JOIN tenant_memberships tm
 				ON tm.user_id = uat.user_id
 			   AND tm.tenant_id = uat.active_tenant_id
+			INNER JOIN tenants t
+				ON t.id = uat.active_tenant_id
 			WHERE uat.user_id = @user_id
 			LIMIT 1
 		`, pgx.StrictNamedArgs{
 			"user_id": userID,
-		}).Scan(&tenantID, &roleStr)
+		}).Scan(&tenantID, &roleStr, &tenantStatus)
 		if err != nil {
 			if errors.Is(err, pgx.ErrNoRows) {
 				return ErrNoActiveTenant
 			}
 			return err
 		}
+		if tenantStatus == "suspended" {
+			return ErrTenantSuspended
+		}
 		tc = model.TenantContext{
-			TenantID: tenantID,
-			UserID:   userID,
-			Role:     model.Role(roleStr),
+			TenantID:     tenantID,
+			UserID:       userID,
+			Role:         model.Role(roleStr),
+			TenantStatus: tenantStatus,
 		}
 		return nil
 	})
@@ -249,10 +328,13 @@ func (r *TenancyRepository) CreateTenantWithAdmin(ctx context.Context, userID uu
 		}
 
 		m = model.Membership{
-			TenantID:   tenantID,
-			TenantName: name,
-			TenantSlug: slug,
-			Role:       model.RoleOrgAdmin,
+			TenantID:                 tenantID,
+			TenantName:               name,
+			TenantSlug:               slug,
+			Role:                     model.RoleOrgAdmin,
+			TenantStatus:             "active",
+			PlanTier:                 "free",
+			LiveCreditMinutesBalance: 300,
 		}
 		return nil
 	})

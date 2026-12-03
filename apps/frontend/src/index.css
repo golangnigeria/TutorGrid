@@ -1,9 +1,14 @@
 @import "tailwindcss";
 @import "tw-animate-css";
+@import "katex/dist/katex.min.css";
+
+@custom-variant dark (&:where(.dark, .dark *));
 
 @theme inline {
   --font-sans: var(--font-sans-family);
   --font-display: var(--font-display-family);
+  --font-brand: var(--font-brand-family);
+  --font-mono: var(--font-mono-family);
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
@@ -23,20 +28,12 @@
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-ochre: var(--ochre);
+  --color-ochre-foreground: var(--ochre-foreground);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
-  --color-brand-pine: var(--brand-pine);
-  --color-brand-moss: var(--brand-moss);
-  --color-brand-forest: var(--brand-forest);
-  --color-brand-sage: var(--brand-sage);
-  --color-brand-sand: var(--brand-sand);
-  --color-brand-parchment: var(--brand-parchment);
-  --color-chart-1: var(--chart-1);
-  --color-chart-2: var(--chart-2);
-  --color-chart-3: var(--chart-3);
-  --color-chart-4: var(--chart-4);
-  --color-chart-5: var(--chart-5);
   --color-sidebar: var(--sidebar);
   --color-sidebar-foreground: var(--sidebar-foreground);
   --color-sidebar-primary: var(--sidebar-primary);
@@ -48,69 +45,105 @@
 }
 
 /*
- * TutorGrid Circle — Dark Forest-Moss & Warm Stone Design Tokens
- * Extracted from Watermelon UI hero-34 (#2C3329 / #343F33 / warm stone)
- * adapted for a strict dark-only shell over the visible dusk landscape backdrop:
- * - Deep Pine-Charcoal base (#101411)
- * - Frosted Moss-Slate surfaces (#181F1A)
- * - Muted Sage primary accent (#8FAF94)
- * - Warm Sand secondary highlight (#D6C29F)
- * - Warm Parchment headings & ink (#F3F0E8)
- * - Soft Stone-Sage muted ink (#A6B0A8)
+ * TutorGrid — Original Graph Paper & Chalkboard Dual-Theme Design System
  *
- * Typography:
- * - Display (--font-display): Fredoka 500–600 (SIL OFL) for brand wordmark & headings
- * - UI Body (--font-sans): Inter 400–600 for navigation, forms, tables, workspace UI
+ * Light Mode (Default — Crisp Daylight Classroom):
+ * - Warm paper-alabaster canvas (#FAFBF9) with architectural graph-paper hairline grid
+ * - Clean white cards (#FFFFFF), subtle #F2F5F1 sidebar/muted panels, crisp #E2E7E2 hairlines
+ * - High-contrast deep forest ink (#101913) & readable slate muted ink (#4F5E54)
+ * - Confident Botanical Emerald primary (#1B6B46) & Warm Drafting Ochre highlight (#B87B28)
  *
- * Future Lesson Studio & Whiteboard canvases may expose isolated canvas surface tokens
- * inside this dark-only chrome.
+ * Dark Mode (Toggle — Evening Chalkboard / Backboard):
+ * - Deep obsidian-slate canvas (#0B100D) with subtle chalkboard backboard hairline grid
+ * - Layered #121915 sidebar & #17201B cards, clean hairline borders
+ * - Crisp parchment-white ink (#F3F6F4) & muted sage-slate ink (#98A79D)
+ * - Clean Emerald primary (#2FA36B) & Warm Chalk Sand highlight (#DFC492)
  */
 :root {
-  color-scheme: dark;
+  color-scheme: light;
   --radius: 0.75rem;
   --font-sans-family: "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --font-display-family: "Fredoka", "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-display-family: "Plus Jakarta Sans", "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-brand-family: "Bricolage Grotesque", "Plus Jakarta Sans", "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
-  --brand-pine: #101411;
-  --brand-moss: #181F1A;
-  --brand-forest: #343F33;
-  --brand-sage: #8FAF94;
-  --brand-sand: #D6C29F;
-  --brand-parchment: #F3F0E8;
+  --background: #FAFBF9;
+  --foreground: #101913;
+  --card: #FFFFFF;
+  --card-foreground: #101913;
+  --popover: #FFFFFF;
+  --popover-foreground: #101913;
 
-  --background: #101411;
-  --foreground: #F3F0E8;
-  --card: #181F1A;
-  --card-foreground: #F3F0E8;
-  --popover: #1A221C;
-  --popover-foreground: #F3F0E8;
-  --primary: #8FAF94;
-  --primary-foreground: #101411;
-  --secondary: #222B24;
-  --secondary-foreground: #F3F0E8;
-  --muted: #1D251F;
-  --muted-foreground: #A6B0A8;
-  --accent: #2C3329;
-  --accent-foreground: #D6C29F;
-  --destructive: #D97373;
-  --border: rgba(243, 240, 232, 0.12);
-  --input: rgba(243, 240, 232, 0.16);
-  --ring: #8FAF94;
+  --primary: #17603E;
+  --primary-foreground: #FFFFFF;
+  --secondary: #ECEFE9;
+  --secondary-foreground: #101913;
+  --muted: #EFF2ED;
+  --muted-foreground: #48574D;
+  --accent: #E2EFE7;
+  --accent-foreground: #11472D;
 
-  --chart-1: #8FAF94;
-  --chart-2: #D6C29F;
-  --chart-3: #6C8C74;
-  --chart-4: #B4A284;
-  --chart-5: #D97373;
+  --ochre: #9A6318;
+  --ochre-foreground: #FFFFFF;
+  --destructive: #BE3232;
+  --destructive-foreground: #FFFFFF;
 
-  --sidebar: #131915;
-  --sidebar-foreground: #F3F0E8;
-  --sidebar-primary: #8FAF94;
-  --sidebar-primary-foreground: #101411;
-  --sidebar-accent: #222B24;
-  --sidebar-accent-foreground: #F3F0E8;
-  --sidebar-border: rgba(243, 240, 232, 0.1);
-  --sidebar-ring: #8FAF94;
+  --border: #E2E7E2;
+  --input: #CFD7D0;
+  --ring: #1B6B46;
+
+  --sidebar: #F4F7F4;
+  --sidebar-foreground: #101913;
+  --sidebar-primary: #1B6B46;
+  --sidebar-primary-foreground: #FFFFFF;
+  --sidebar-accent: #E7EFEA;
+  --sidebar-accent-foreground: #101913;
+  --sidebar-border: #E2E7E2;
+  --sidebar-ring: #1B6B46;
+
+  --grid-line: rgba(16, 25, 19, 0.048);
+  --grid-major: rgba(16, 25, 19, 0.085);
+}
+
+.dark {
+  color-scheme: dark;
+
+  --background: #0B100D;
+  --foreground: #F3F6F4;
+  --card: #131B16;
+  --card-foreground: #F3F6F4;
+  --popover: #161F1A;
+  --popover-foreground: #F3F6F4;
+
+  --primary: #2FA36B;
+  --primary-foreground: #06130B;
+  --secondary: #1A241E;
+  --secondary-foreground: #F3F6F4;
+  --muted: #161F1A;
+  --muted-foreground: #98A79D;
+  --accent: #1B2C22;
+  --accent-foreground: #7BD4A6;
+
+  --ochre: #DFC492;
+  --ochre-foreground: #12100A;
+  --destructive: #E05D5D;
+  --destructive-foreground: #140808;
+
+  --border: rgba(243, 246, 244, 0.11);
+  --input: rgba(243, 246, 244, 0.16);
+  --ring: #2FA36B;
+
+  --sidebar: #0F1612;
+  --sidebar-foreground: #F3F6F4;
+  --sidebar-primary: #2FA36B;
+  --sidebar-primary-foreground: #06130B;
+  --sidebar-accent: #19241D;
+  --sidebar-accent-foreground: #F3F6F4;
+  --sidebar-border: rgba(243, 246, 244, 0.09);
+  --sidebar-ring: #2FA36B;
+
+  --grid-line: rgba(243, 246, 244, 0.036);
+  --grid-major: rgba(243, 246, 244, 0.072);
 }
 
 @layer base {
@@ -124,4 +157,121 @@
     background-color: var(--background);
     color: var(--foreground);
   }
+}
+
+/* Signature TutorGrid architectural graph-paper (light) & chalkboard backboard (dark) grid */
+.tg-grid-bg {
+  background-color: var(--background);
+  background-image:
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+.tg-grid-major {
+  background-color: var(--background);
+  background-image:
+    linear-gradient(to right, var(--grid-major) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-major) 1px, transparent 1px),
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+  background-size: 140px 140px, 140px 140px, 28px 28px, 28px 28px;
+}
+
+.tg-card {
+  background-color: var(--card);
+  border: 1px solid var(--border);
+  box-shadow: 0 1px 2px rgba(16, 25, 19, 0.04);
+}
+
+.dark .tg-card {
+  box-shadow: none;
+}
+
+/* Lesson Studio Tiptap ProseMirror adaptive typography */
+.tutorgrid-prose .ProseMirror {
+  outline: none;
+  color: var(--foreground);
+  line-height: 1.65;
+  min-height: 5.5rem;
+}
+
+.tutorgrid-prose .ProseMirror p.is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
+  float: left;
+  color: var(--muted-foreground);
+  opacity: 0.7;
+  pointer-events: none;
+  height: 0;
+}
+
+.tutorgrid-prose .ProseMirror h2 {
+  font-family: var(--font-display-family);
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--foreground);
+  margin-top: 0.75rem;
+  margin-bottom: 0.35rem;
+}
+
+.tutorgrid-prose .ProseMirror h3 {
+  font-family: var(--font-display-family);
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--primary);
+  margin-top: 0.65rem;
+  margin-bottom: 0.25rem;
+}
+
+.tutorgrid-prose .ProseMirror ul {
+  list-style-type: disc;
+  padding-left: 1.35rem;
+  margin: 0.4rem 0;
+}
+
+.tutorgrid-prose .ProseMirror ol {
+  list-style-type: decimal;
+  padding-left: 1.35rem;
+  margin: 0.4rem 0;
+}
+
+.tutorgrid-prose .ProseMirror blockquote {
+  border-left: 3px solid var(--primary);
+  padding-left: 0.85rem;
+  margin: 0.5rem 0;
+  color: var(--muted-foreground);
+  font-style: italic;
+}
+
+.tutorgrid-prose .ProseMirror code {
+  background: var(--muted);
+  border: 1px solid var(--border);
+  border-radius: 0.35rem;
+  padding: 0.1rem 0.35rem;
+  font-size: 0.85em;
+  font-family: var(--font-mono-family);
+  color: var(--primary);
+}
+
+.tutorgrid-prose .ProseMirror strong {
+  color: var(--foreground);
+  font-weight: 600;
+}
+
+.tutorgrid-prose .ProseMirror hr {
+  border-color: var(--border);
+  margin: 0.75rem 0;
+}
+
+.tutorgrid-prose-readonly p {
+  margin: 0.35rem 0;
+}
+
+.tutorgrid-prose-readonly p:first-child {
+  margin-top: 0;
+}
+
+.tutorgrid-prose-readonly p:last-child {
+  margin-bottom: 0;
 }

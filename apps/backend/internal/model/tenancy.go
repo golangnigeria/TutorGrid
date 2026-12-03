@@ -29,36 +29,39 @@ func (r Role) Valid() bool {
 type Permission string
 
 const (
-	PermissionTenantReadMembers  Permission = "tenant:members:read"
-	PermissionTenantInviteMember Permission = "tenant:members:invite"
-	PermissionTenantRevokeInvite Permission = "tenant:invitations:revoke"
-	PermissionResourceRead       Permission = "resource:read"
-	PermissionResourceWrite      Permission = "resource:write"
-	PermissionLessonAuthor       Permission = "lesson:author"
-	PermissionClassroomHost      Permission = "classroom:host"
-	PermissionClassroomJoin      Permission = "classroom:join"
+	PermissionTenantReadMembers    Permission = "tenant:members:read"
+	PermissionTenantInviteMember   Permission = "tenant:members:invite"
+	PermissionTenantRevokeInvite   Permission = "tenant:invitations:revoke"
+	PermissionTenantManageSettings Permission = "tenant:settings:manage"
+	PermissionResourceRead         Permission = "resource:read"
+	PermissionResourceWrite        Permission = "resource:write"
+	PermissionLessonAuthor         Permission = "lesson:author"
+	PermissionClassroomHost        Permission = "classroom:host"
+	PermissionClassroomJoin        Permission = "classroom:join"
 )
 
 var rolePermissions = map[Role]map[Permission]bool{
 	RolePlatformAdmin: {
-		PermissionTenantReadMembers:  true,
-		PermissionTenantInviteMember: true,
-		PermissionTenantRevokeInvite: true,
-		PermissionResourceRead:       true,
-		PermissionResourceWrite:      true,
-		PermissionLessonAuthor:       true,
-		PermissionClassroomHost:      true,
-		PermissionClassroomJoin:      true,
+		PermissionTenantReadMembers:    true,
+		PermissionTenantInviteMember:   true,
+		PermissionTenantRevokeInvite:   true,
+		PermissionTenantManageSettings: true,
+		PermissionResourceRead:         true,
+		PermissionResourceWrite:        true,
+		PermissionLessonAuthor:         true,
+		PermissionClassroomHost:        true,
+		PermissionClassroomJoin:        true,
 	},
 	RoleOrgAdmin: {
-		PermissionTenantReadMembers:  true,
-		PermissionTenantInviteMember: true,
-		PermissionTenantRevokeInvite: true,
-		PermissionResourceRead:       true,
-		PermissionResourceWrite:      true,
-		PermissionLessonAuthor:       true,
-		PermissionClassroomHost:      true,
-		PermissionClassroomJoin:      true,
+		PermissionTenantReadMembers:    true,
+		PermissionTenantInviteMember:   true,
+		PermissionTenantRevokeInvite:   true,
+		PermissionTenantManageSettings: true,
+		PermissionResourceRead:         true,
+		PermissionResourceWrite:        true,
+		PermissionLessonAuthor:         true,
+		PermissionClassroomHost:        true,
+		PermissionClassroomJoin:        true,
 	},
 	RoleTeacher: {
 		PermissionTenantReadMembers: true,
@@ -84,9 +87,10 @@ func Can(role Role, perm Permission) bool {
 
 // TenantContext is derived strictly server-side from verified identity + membership.
 type TenantContext struct {
-	TenantID uuid.UUID
-	UserID   uuid.UUID
-	Role     Role
+	TenantID     uuid.UUID
+	UserID       uuid.UUID
+	Role         Role
+	TenantStatus string
 }
 
 func (tc TenantContext) Valid() bool {
@@ -98,13 +102,17 @@ type User struct {
 	ExternalSubject string    `json:"-"`
 	DisplayName     string    `json:"display_name"`
 	Email           string    `json:"email"`
+	IsPlatformAdmin bool      `json:"is_platform_admin"`
 }
 
 type Membership struct {
-	TenantID   uuid.UUID `json:"tenant_id"`
-	TenantName string    `json:"tenant_name"`
-	TenantSlug string    `json:"tenant_slug"`
-	Role       Role      `json:"role"`
+	TenantID                 uuid.UUID `json:"tenant_id"`
+	TenantName               string    `json:"tenant_name"`
+	TenantSlug               string    `json:"tenant_slug"`
+	Role                     Role      `json:"role"`
+	TenantStatus             string    `json:"tenant_status"`
+	PlanTier                 string    `json:"plan_tier"`
+	LiveCreditMinutesBalance int       `json:"live_credit_minutes_balance"`
 }
 
 type Member struct {

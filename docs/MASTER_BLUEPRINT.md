@@ -322,33 +322,27 @@ Keep these concepts distinct:
 
 The Whiteboard Engine is a core TutorGrid capability, not a small annotation feature. It must support visual explanation, collaborative teaching, learner participation, interactive educational objects and game/activity integration.
 
-### 4.2.1 Renderer strategy
+### 4.2.1 Renderer strategy *(Confirmed via `ADR 0008`)*
 
-The long-term strategic direction is a hybrid renderer architecture:
-- **Open-source option:** Konva.js with React Konva, MIT-licensed.
-- **Commercial option:** tldraw SDK, subject to its commercial licensing terms.
-
-The strategic intention is to support both through a TutorGrid-owned document model and shared educational feature architecture, rather than creating two unrelated whiteboard products.
-
-**Open decision:** The initial/MVP renderer has not been explicitly selected. Do not assume Konva or tldraw is approved as the initial renderer. Do not implement both immediately without an approved need and validated architecture.
-
-Before using tldraw commercially, verify in writing that the applicable license permits the intended multi-tenant SaaS use, embedding, redistribution, white-label use, and customer/end-user access model.
+TutorGrid adopts a **100% MIT open-source multi-engine rendering architecture** with clear, non-overlapping responsibilities behind TutorGrid-owned canonical JSON schemas and strict adapter boundaries:
+- **Educational Whiteboard Engine:** **Konva.js + `react-konva` v19** (MIT), paired with `perfect-freehand`, `roughjs`, and a camera-synced React DOM overlay plane for rich accessible educational primitives and embedded activities. Konva is the sole core whiteboard renderer (no dual whiteboard adapters), guarded by renderer conformance tests and performance benchmarks so it remains empirically validated and replaceable if future scale justifies a new adapter.
+- **Activity / Game Engine Runtime:** **PixiJS v8** (MIT) for animated 2D educational games, cartoon scenes, sprites, and high-frame-rate interactive simulations mounted inside first-class `activity_object` frames or standalone/live classrooms.
+- **Future Specialist Visual Asset Studio:** **Fabric.js v6** (MIT) reserved strictly as a future dedicated SVG/Image Studio when TutorGrid requires advanced SVG import/export, vector asset authoring, or raster image editing—never wired as a second core whiteboard renderer.
 
 ### 4.2.2 Whiteboard architecture boundaries
 
 The intended conceptual modules are:
-- `whiteboard-core` — document schema, object types, validation, commands and history.
-- `whiteboard-konva` — Konva renderer and adapter.
-- `whiteboard-tldraw` — tldraw renderer and adapter.
-- `whiteboard-collaboration` — synchronization and collaborative state.
-- `whiteboard-education` — educational tools and learning-specific objects.
-- `whiteboard-sdk` — integration and embedding surface.
+- `whiteboard-core` — TutorGrid-owned document schema, typed object definitions, validation, commands and history.
+- `whiteboard-konva` — Konva whiteboard renderer and adapter (sole core whiteboard renderer).
+- `activity-pixi` — PixiJS v8 rendering adapter inside the decoupled Activity/Game Engine.
+- `asset-studio-fabric` — Future specialist SVG/Image asset editor adapter (deferred post-Phase 3).
+- `collab-core` / `whiteboard-collaboration` — Reusable Go-authoritative collaboration subsystem and client sync adapter.
+- `whiteboard-education` — Educational tools and subject-specific typed objects (STEM, English/literacy, visual/cartoon manipulatives).
+- `whiteboard-sdk` — Integration and embedding surface.
 
 These are logical boundaries. They do not automatically require separate deployable services.
 
-The TutorGrid-owned document schema must not be tied to a renderer's internal scene graph. Both renderers should consume and update the same conceptual document format through adapters.
-
-Provide a capability contract and conversion/import/export tests. Be explicit that not every advanced renderer-specific feature may be losslessly portable.
+The TutorGrid-owned document schema must not be tied to any renderer's internal scene graph. Every adapter translates between TutorGrid's canonical JSON models and its engine's rendering representation, verified by renderer conformance tests and performance benchmarks.
 
 ### 4.2.3 Canvas and page model
 
@@ -1371,10 +1365,10 @@ Design AI integrations behind controlled interfaces so providers can be evaluate
 | Distribution | Standalone and embedded/integrated | Confirmed |
 | Lesson creation | TutorGrid UI and external APIs | Confirmed |
 | Branding | TutorGrid, customized, full white-label | Confirmed capability direction |
-| Whiteboard strategy | Hybrid Konva + tldraw long-term | Confirmed strategic direction |
-| Whiteboard initial renderer | Not selected | Open |
-| Whiteboard document model | TutorGrid-owned shared model | Confirmed direction |
-| Whiteboard collaboration | CRDT principles, server-authoritative permissions/order | Confirmed direction; exact library open |
+| Whiteboard strategy | 100% MIT multi-engine architecture: Konva (Whiteboard) + PixiJS v8 (Activities/Games) + future Fabric.js v6 (SVG/Image Studio) behind TutorGrid JSON schemas | Confirmed (`ADR 0008`) |
+| Whiteboard initial renderer | Konva.js + `react-konva` v19 (MIT) | Confirmed (`ADR 0008`) |
+| Whiteboard document model | TutorGrid-owned shared model (`whiteboard-core`) | Confirmed (`ADR 0008`) |
+| Whiteboard collaboration | Reusable Go-Authoritative Collaboration Core + Hybrid Op-CRDT + domain-specific command semantics | Confirmed (`ADR 0008`) |
 | Whiteboard persistence | Snapshots plus incremental operations | Confirmed |
 | Whiteboard undo | Individual by default; teacher global controls | Confirmed |
 | Game creation | Templates and advanced visual builder | Confirmed |
@@ -1462,9 +1456,9 @@ Design AI integrations behind controlled interfaces so providers can be evaluate
 
 Keep these items visibly open or recommended until the product owner confirms them or an approved ADR does so:
 
-1. **Initial whiteboard renderer:** long-term hybrid Konva/tldraw is the strategy, but the initial renderer is not selected.
-2. **tldraw licensing:** obtain written confirmation for multi-tenant SaaS, embedding, redistribution and white-label use.
-3. **CRDT implementation:** CRDT principles are selected, but the exact library and detailed algorithm are not.
+1. ~~Initial whiteboard renderer~~ — **Resolved (`ADR 0008`):** Konva.js + `react-konva` v19 (MIT) for Whiteboard, PixiJS v8 (MIT) for Activity/Game runtime, Fabric.js v6 (MIT) reserved for future specialist SVG/Image Studio.
+2. ~~Commercial whiteboard licensing~~ — **Closed (`ADR 0008`):** 100% MIT rendering architecture adopted; no commercial whiteboard SDK in TutorGrid.
+3. ~~CRDT implementation~~ — **Resolved (`ADR 0008`):** Reusable Go-Authoritative Collaboration Core with domain-specific command semantics and Hybrid Op-CRDT over Centrifugo, Redis, and PostgreSQL ops/snapshots.
 4. **Learner guest access:** invitation-based/guest access without full OAuth was discussed but is not confirmed.
 5. **External OIDC/SSO:** included in the broader integration vision, but exact provider support and timing need confirmation.
 6. **LiveKit learner media defaults and teacher-granted permissions:** recommended, not confirmed.

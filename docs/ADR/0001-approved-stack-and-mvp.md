@@ -8,7 +8,7 @@ TutorGrid targets a coherent MVP and first 1,000 registered users, with capacity
 ## Decisions
 React/Vite; Go/Echo modular monolith; PostgreSQL/Bun/Goose; Limen with Google/GitHub OAuth; Redis; Centrifugo; LiveKit Cloud; Backblaze B2; NATS JetStream; REST/OpenAPI with selective internal gRPC; Northflank candidate; Docker/GitHub Actions/GHCR/Terraform; OpenTelemetry/Prometheus/Grafana/Sentry.
 
-Long-term whiteboard strategy is hybrid (Konva open source and tldraw commercial option), but MVP ships one renderer behind TutorGrid-owned document schema. No dual renderer in MVP.
+Whiteboard & rendering strategy is superseded by `ADR 0008` (100% MIT open-source stack: Konva + `react-konva` v19 as sole core Whiteboard renderer, PixiJS v8 for Activity/Game runtime, Fabric.js v6 reserved for future specialist SVG/Image Studio behind TutorGrid-owned canonical JSON schemas; no dual whiteboard adapters).
 
 ## Consequences
 Simple deployment and clear boundaries; some advanced capabilities and scale-out work deferred. Validate provider features, cost, SDK compatibility and license before committing production usage. Any stack substitution requires a new ADR and explicit approval.

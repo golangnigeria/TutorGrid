@@ -5,6 +5,7 @@ import (
 	"bytes"
 	"context"
 	"errors"
+	"io"
 	"strings"
 	"testing"
 	"time"
@@ -40,6 +41,13 @@ func (b *bytesObjectStore) ReadRange(_ context.Context, key string, start, endIn
 		endInclusive = int64(len(d)) - 1
 	}
 	return d[start : endInclusive+1], nil
+}
+func (b *bytesObjectStore) GetObjectStream(_ context.Context, key string, _ int64) (io.ReadCloser, error) {
+	d, ok := b.data[key]
+	if !ok {
+		return nil, errors.New("not found")
+	}
+	return io.NopCloser(bytes.NewReader(d)), nil
 }
 func (b *bytesObjectStore) DeleteObject(_ context.Context, key string) error {
 	delete(b.data, key)

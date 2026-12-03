@@ -97,7 +97,20 @@ func (global *GlobalMiddlewares) Recover() echo.MiddlewareFunc {
 }
 
 func (global *GlobalMiddlewares) Secure() echo.MiddlewareFunc {
-	return middleware.Secure()
+	hstsMaxAge := 0
+	if global.server != nil && global.server.Config != nil {
+		env := global.server.Config.Primary.Env
+		if env == "production" || env == "staging" {
+			hstsMaxAge = 31536000
+		}
+	}
+	return middleware.SecureWithConfig(middleware.SecureConfig{
+		XSSProtection:      "0",
+		ContentTypeNosniff: "nosniff",
+		XFrameOptions:      "DENY",
+		ReferrerPolicy:     "strict-origin-when-cross-origin",
+		HSTSMaxAge:         hstsMaxAge,
+	})
 }
 
 func (global *GlobalMiddlewares) GlobalErrorHandler(err error, c echo.Context) {

@@ -43,6 +43,28 @@ services:
       timeout: 3s
       retries: 15
 
+  centrifugo:
+    image: centrifugo/centrifugo:v5
+    container_name: tutorgrid-centrifugo
+    command: ["centrifugo", "--config=/centrifugo/config.json"]
+    depends_on:
+      redis:
+        condition: service_healthy
+    environment:
+      CENTRIFUGO_ENGINE: redis
+      CENTRIFUGO_REDIS_ADDRESS: redis:6379
+      CENTRIFUGO_API_KEY: "${CENTRIFUGO_API_KEY:-tutorgrid_centrifugo_api_dev}"
+      CENTRIFUGO_TOKEN_HMAC_SECRET_KEY: "${CENTRIFUGO_HMAC_SECRET:-tutorgrid_centrifugo_hmac_secret_dev_key_32b}"
+    ports:
+      - "${CENTRIFUGO_PORT:-8000}:8000"
+    volumes:
+      - ./centrifugo/config.json:/centrifugo/config.json:ro
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8000/health || exit 1"]
+      interval: 3s
+      timeout: 3s
+      retries: 15
+
 volumes:
   tutorgrid_pgdata:
   tutorgrid_natsdata:

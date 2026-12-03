@@ -1,0 +1,11 @@
+# Pxxl App Static Site Configuration for TutorGrid Circle Frontend (ADR 0009)
+# Root directory in Pxxl App dashboard: apps/frontend
+
+[build]
+install_command = "bun install --frozen-lockfile"
+build_command = "bun run build"
+output_directory = "dist"
+
+[routing]
+# Single-Page Application fallback for React Router routes (/dashboard, /lessons/:id, /boards/:id, /activities/:id, /activities/runs/:runId)
+spa_fallback = "/index.html"

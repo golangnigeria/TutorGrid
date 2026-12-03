@@ -68,13 +68,10 @@ No Kubernetes, service mesh, multi-region, or database sharding in MVP.
 - Secrets are never committed or printed. Use local gitignored `.env` and platform secret storage.
 - Audit privileged changes, membership changes, permission grants/revocations, publishing, resource lifecycle, and classroom lifecycle.
 
-## Whiteboard strategy
-- MVP uses one renderer, selected after a short technical spike and licensing review.
-- Maintain TutorGrid-owned schema and adapter boundary from day one.
-- Do not implement both Konva and tldraw adapters in MVP.
-- Prior discovery selected a hybrid long-term option: open-source Konva/React Konva and paid tldraw SDK. This is a strategic option, not a requirement to ship both now.
-- Before choosing commercial SDK, confirm license covers multi-tenant SaaS, embedding, redistribution, and white-label.
-- CRDT-inspired collaboration principles and server-authoritative permissions are architectural direction; exact CRDT library is not yet frozen.
+## Whiteboard & collaboration strategy (`ADR 0008`)
+- Maintain TutorGrid-owned canonical JSON schemas (`whiteboard-core`, activity definitions, resources) and strict adapter boundaries from day one.
+- **100% MIT Rendering Split:** **Konva.js + `react-konva` v19** (+ `perfect-freehand`, `roughjs`, synced React DOM overlay) is the sole core Whiteboard renderer (validated with conformance tests and performance benchmarks so it stays replaceable); **PixiJS v8** is the Activity/Game Engine rendering runtime for animated scenes/simulations; **Fabric.js v6** is reserved strictly for a future specialist SVG/Image Asset Studio. No dual core whiteboard adapters; `tldraw` is permanently removed.
+- **Reusable Go Collaboration Core (`internal/collab`):** All persistent collaborative mutations across whiteboards, activities, and learner workspaces flow through Go-authoritative validation, RBAC/object-level enforcement, domain-specific command semantics (Hybrid Op-CRDT for board state, idempotent events for learner answers, authoritative permission transitions, validated activity state machines), monotonic sequencing into PostgreSQL ops + compacted snapshots, and Centrifugo + Redis realtime delivery (two-phase coalesced ink & ephemeral presence).
 
 ## LiveKit strategy
 - LiveKit is mandatory for WebRTC media; LiveKit Cloud first, Hetzner Cloud self-hosting is a later cost/operations decision.

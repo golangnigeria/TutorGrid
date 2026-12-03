@@ -158,6 +158,13 @@ export function getResourceDownloadURL(resourceId: string): Promise<PresignedDow
   );
 }
 
+export function rescanResource(resourceId: string): Promise<{ resource: ResourceItem }> {
+  return requestResourceJSON<{ resource: ResourceItem }>(
+    `/api/v1/resources/${encodeURIComponent(resourceId)}/rescan`,
+    { method: "POST" },
+  );
+}
+
 export function deleteResource(resourceId: string): Promise<{ status: string }> {
   return requestResourceJSON<{ status: string }>(
     `/api/v1/resources/${encodeURIComponent(resourceId)}`,

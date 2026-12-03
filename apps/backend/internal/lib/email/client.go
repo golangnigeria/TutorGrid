@@ -63,3 +63,20 @@ func (c *Client) SendEmail(to, subject string, templateName Template, data map[s
 
 	return nil
 }
+
+// SendRawHTML sends an already-escaped HTML transactional notification via Resend.
+func (c *Client) SendRawHTML(to, subject, htmlBody string) error {
+	if c == nil || c.client == nil {
+		return errors.New("email client is not configured")
+	}
+	params := &resend.SendEmailRequest{
+		From:    fmt.Sprintf("%s <%s>", c.fromName, c.fromEmail),
+		To:      []string{to},
+		Subject: subject,
+		Html:    htmlBody,
+	}
+	if _, err := c.client.Emails.Send(params); err != nil {
+		return fmt.Errorf("failed to send email: %w", err)
+	}
+	return nil
+}

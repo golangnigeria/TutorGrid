@@ -22,6 +22,16 @@ type ResourceJobPayload struct {
 	ResourceID uuid.UUID `json:"resource_id"`
 }
 
+// CollabCompactionHandler compacts whiteboard_ops into whiteboard_snapshots asynchronously via NATS JetStream.
+type CollabCompactionHandler interface {
+	CompactWorkspace(ctx context.Context, tenantID, workspaceID uuid.UUID) error
+}
+
+type CollabCompactPayload struct {
+	TenantID    uuid.UUID `json:"tenant_id"`
+	WorkspaceID uuid.UUID `json:"workspace_id"`
+}
+
 func (j *JobService) handleWelcomeEmail(_ context.Context, env Envelope) error {
 	var p WelcomeEmailPayload
 	if err := json.Unmarshal(env.Payload, &p); err != nil {
@@ -137,7 +147,24 @@ func (j *JobService) handleResourceMessage(ctx context.Context, subject string, 
 		return handler.ReconcileDeletingResource(ctx, p.TenantID, p.ResourceID)
 	case SubjectResourceCleanup:
 		return handler.CleanupAbandonedPending(ctx, p.TenantID, p.ResourceID)
+	case SubjectResourceScan:
+		return handler.ScanResource(ctx, p.TenantID, p.ResourceID)
 	default:
 		return nil
 	}
+}
+
+func (j *JobService) handleCollabCompactMessage(ctx context.Context, env Envelope) error {
+	var p CollabCompactPayload
+	if err := json.Unmarshal(env.Payload, &p); err != nil {
+		return fmt.Errorf("failed to unmarshal collab compact payload: %w", err)
+	}
+
+	j.mu.RLock()
+	handler := j.collabCompactionHandler
+	j.mu.RUnlock()
+	if handler == nil {
+		return nil
+	}
+	return handler.CompactWorkspace(ctx, p.TenantID, p.WorkspaceID)
 }

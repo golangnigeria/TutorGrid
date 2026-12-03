@@ -206,6 +206,31 @@ func (r *ResourceRepository) MarkStatus(ctx context.Context, tenantID, resourceI
 	return affected > 0, nil
 }
 
+func (r *ResourceRepository) UpdateMalwareScanStatus(
+	ctx context.Context,
+	tenantID, resourceID uuid.UUID,
+	status model.MalwareScanStatus,
+) error {
+	return database.RunInTenantTx(ctx, r.pool, tenantID, func(ctx context.Context, tx pgx.Tx) error {
+		tag, err := tx.Exec(ctx, `
+			UPDATE public.resources
+			SET malware_scan_status = @scan_status,
+			    updated_at = NOW()
+			WHERE id = @id
+		`, pgx.StrictNamedArgs{
+			"id":          resourceID,
+			"scan_status": string(status),
+		})
+		if err != nil {
+			return fmt.Errorf("repository: update malware_scan_status: %w", err)
+		}
+		if tag.RowsAffected() == 0 {
+			return ErrResourceNotFound
+		}
+		return nil
+	})
+}
+
 func (r *ResourceRepository) DeleteByIDWithStatus(ctx context.Context, tenantID, resourceID uuid.UUID, expectedStatus model.ResourceStatus) (bool, error) {
 	var affected int64
 	err := database.RunInTenantTx(ctx, r.pool, tenantID, func(ctx context.Context, tx pgx.Tx) error {
@@ -334,6 +359,66 @@ func (r *ResourceRepository) ListReady(
 		return nil, fmt.Errorf("repository: list ready resources: %w", err)
 	}
 	return items, nil
+}
+
+// GetReadyByIDs batch-fetches tenant-scoped ready resources under PostgreSQL RLS.
+func (r *ResourceRepository) GetReadyByIDs(
+	ctx context.Context,
+	tenantID uuid.UUID,
+	ids []uuid.UUID,
+) (map[uuid.UUID]model.Resource, error) {
+	result := make(map[uuid.UUID]model.Resource, len(ids))
+	if len(ids) == 0 {
+		return result, nil
+	}
+
+	err := database.RunInTenantTx(ctx, r.pool, tenantID, func(ctx context.Context, tx pgx.Tx) error {
+		rows, err := tx.Query(ctx, `
+			SELECT id, tenant_id, uploaded_by_user_id, filename, content_type,
+			       size_bytes, object_key, etag, status, malware_scan_status, created_at, updated_at
+			FROM public.resources
+			WHERE id = ANY(@ids) AND status = 'ready'
+		`, pgx.StrictNamedArgs{
+			"ids": ids,
+		})
+		if err != nil {
+			return err
+		}
+		defer rows.Close()
+
+		for rows.Next() {
+			var res model.Resource
+			var statusStr, scanStr string
+			var etagPtr *string
+			if err := rows.Scan(
+				&res.ID,
+				&res.TenantID,
+				&res.UploadedByUserID,
+				&res.Filename,
+				&res.ContentType,
+				&res.SizeBytes,
+				&res.ObjectKey,
+				&etagPtr,
+				&statusStr,
+				&scanStr,
+				&res.CreatedAt,
+				&res.UpdatedAt,
+			); err != nil {
+				return err
+			}
+			if etagPtr != nil {
+				res.ETag = *etagPtr
+			}
+			res.Status = model.ResourceStatus(statusStr)
+			res.MalwareScanStatus = model.MalwareScanStatus(scanStr)
+			result[res.ID] = res
+		}
+		return rows.Err()
+	})
+	if err != nil {
+		return nil, fmt.Errorf("repository: batch get ready resources: %w", err)
+	}
+	return result, nil
 }
 
 // ListReconcileCandidates calls the tightly constrained SECURITY DEFINER pointer function

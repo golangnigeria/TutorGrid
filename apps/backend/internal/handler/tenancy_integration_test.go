@@ -135,6 +135,7 @@ func TestTenancyDualRLSInvitationsOutboxAndRBAC(t *testing.T) {
 	v1 := e.Group("/api/v1")
 	authed := v1.Group("", authMW.RequireAuth)
 	authed.GET("/me", tenancyHandler.Me)
+	authed.PATCH("/me", tenancyHandler.UpdateMe)
 	authed.GET("/me/invitations", tenancyHandler.ListMyPendingInvitations)
 	authed.POST("/me/invitations/:id/accept", tenancyHandler.AcceptMyInvitation)
 	authed.POST("/tenants", tenancyHandler.CreateTenant)
@@ -142,6 +143,7 @@ func TestTenancyDualRLSInvitationsOutboxAndRBAC(t *testing.T) {
 	authed.POST("/invitations/accept", tenancyHandler.AcceptInvitation)
 
 	tenantScoped := authed.Group("/tenants/current", authMW.RequireTenant)
+	tenantScoped.PATCH("", tenancyHandler.UpdateCurrentTenant, authMW.RequirePermission(model.PermissionTenantManageSettings))
 	tenantScoped.GET("/members", tenancyHandler.ListCurrentMembers, authMW.RequirePermission(model.PermissionTenantReadMembers))
 	tenantScoped.GET("/invitations", tenancyHandler.ListCurrentInvitations, authMW.RequirePermission(model.PermissionTenantInviteMember))
 	tenantScoped.POST("/invitations", tenancyHandler.CreateInvitation, authMW.RequirePermission(model.PermissionTenantInviteMember))
@@ -438,6 +440,71 @@ func TestTenancyDualRLSInvitationsOutboxAndRBAC(t *testing.T) {
 		_, _ = migratorConn.Exec(ctx, "DELETE FROM tenant_memberships WHERE tenant_id = $1 AND user_id = (SELECT id FROM users WHERE email = 'learner-b@example.com')", respA.Membership.TenantID)
 		if rec := doJSON(http.MethodGet, "/api/v1/tenants/current/members", "sess-b", nil, nil); rec.Code != http.StatusPreconditionRequired {
 			t.Fatalf("expected 428 immediately after membership deletion, got %d: %s", rec.Code, rec.Body.String())
+		}
+	})
+
+	// 10. Settings mutations: PATCH /api/v1/me persists custom display name across OAuth sync; PATCH /api/v1/tenants/current enforces org_admin RBAC & RLS.
+	t.Run("settings display name update and admin-only workspace rename", func(t *testing.T) {
+		// Reject invalid 1-char display name (400)
+		if rec := doJSON(http.MethodPatch, "/api/v1/me", "sess-a",
+			map[string]string{"display_name": "A"}, nil); rec.Code != http.StatusBadRequest {
+			t.Fatalf("expected 400 for short display name, got %d: %s", rec.Code, rec.Body.String())
+		}
+
+		// Valid display name update by User A
+		recUpd := doJSON(http.MethodPatch, "/api/v1/me", "sess-a",
+			map[string]string{"display_name": "Prof. Ada Lovelace"}, nil)
+		if recUpd.Code != http.StatusOK {
+			t.Fatalf("expected 200 updating display name, got %d: %s", recUpd.Code, recUpd.Body.String())
+		}
+
+		// Subsequent GET /api/v1/me (which runs RequireAuth -> UpsertUserBySubject) MUST preserve custom display name
+		recMe := doJSON(http.MethodGet, "/api/v1/me", "sess-a", nil, nil)
+		if recMe.Code != http.StatusOK {
+			t.Fatalf("expected 200 on GET /me, got %d", recMe.Code)
+		}
+		var mePayload struct {
+			User model.User `json:"user"`
+		}
+		if err := json.Unmarshal(recMe.Body.Bytes(), &mePayload); err != nil {
+			t.Fatalf("decode /me: %v", err)
+		}
+		if mePayload.User.DisplayName != "Prof. Ada Lovelace" {
+			t.Fatalf("expected custom display_name to persist across OAuth sync, got %q", mePayload.User.DisplayName)
+		}
+
+		// Teacher (User C, currently active in Tenant A as teacher) must receive 403 renaming workspace
+		if rec := doJSON(http.MethodPatch, "/api/v1/tenants/current", "sess-c",
+			map[string]string{"name": "Unauthorized Rename"}, nil); rec.Code != http.StatusForbidden {
+			t.Fatalf("expected 403 for teacher renaming workspace, got %d: %s", rec.Code, rec.Body.String())
+		}
+
+		// Invalid short workspace name by org_admin -> 400
+		if rec := doJSON(http.MethodPatch, "/api/v1/tenants/current", "sess-a",
+			map[string]string{"name": "X"}, nil); rec.Code != http.StatusBadRequest {
+			t.Fatalf("expected 400 for short workspace name, got %d", rec.Code)
+		}
+
+		// Valid workspace rename by org_admin (User A in Tenant A) -> 200, slug unchanged, Tenant B untouched
+		recRename := doJSON(http.MethodPatch, "/api/v1/tenants/current", "sess-a",
+			map[string]string{"name": "Alpha Academy Renamed"}, nil)
+		if recRename.Code != http.StatusOK {
+			t.Fatalf("expected 200 renaming active workspace as org_admin, got %d: %s", recRename.Code, recRename.Body.String())
+		}
+		var renamed struct {
+			Membership model.Membership `json:"membership"`
+		}
+		_ = json.Unmarshal(recRename.Body.Bytes(), &renamed)
+		if renamed.Membership.TenantName != "Alpha Academy Renamed" || renamed.Membership.TenantSlug != respA.Membership.TenantSlug {
+			t.Fatalf("unexpected renamed membership: %+v", renamed.Membership)
+		}
+
+		var tenantBName string
+		if err := migratorConn.QueryRow(ctx, "SELECT name FROM tenants WHERE id = $1", respB.Membership.TenantID).Scan(&tenantBName); err != nil {
+			t.Fatalf("verify tenant B untouched: %v", err)
+		}
+		if tenantBName != respB.Membership.TenantName {
+			t.Fatalf("expected Tenant B untouched under FORCE RLS (%q), got %q", respB.Membership.TenantName, tenantBName)
 		}
 	})
 }

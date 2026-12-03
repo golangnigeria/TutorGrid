@@ -99,6 +99,12 @@ func (auth *AuthMiddleware) RequireTenant(next echo.HandlerFunc) echo.HandlerFun
 					"message": "An active teaching space is required",
 				})
 			}
+			if errors.Is(err, repository.ErrTenantSuspended) {
+				return c.JSON(http.StatusForbidden, map[string]any{
+					"code":    "TENANT_SUSPENDED",
+					"message": "This teaching space is currently suspended. Please contact TutorGrid support for assistance.",
+				})
+			}
 			if errors.Is(err, repository.ErrNotMember) {
 				return errs.NewForbiddenError("Not a member of the active teaching space", false)
 			}
@@ -124,6 +130,20 @@ func (auth *AuthMiddleware) RequirePermission(perm model.Permission) echo.Middle
 			}
 			return next(c)
 		}
+	}
+}
+
+// RequirePlatformAdmin enforces that the verified authenticated user is a global platform operator.
+func (auth *AuthMiddleware) RequirePlatformAdmin(next echo.HandlerFunc) echo.HandlerFunc {
+	return func(c echo.Context) error {
+		user, ok := GetVerifiedUser(c)
+		if !ok {
+			return errs.NewUnauthorizedError("Unauthorized", false)
+		}
+		if !user.IsPlatformAdmin {
+			return errs.NewForbiddenError("Platform operator access required", false)
+		}
+		return next(c)
 	}
 }
 
