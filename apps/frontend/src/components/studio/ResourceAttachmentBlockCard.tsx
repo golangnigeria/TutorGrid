@@ -93,9 +93,21 @@ export function ResourceAttachmentBlockCard({
                 <span className="rounded-full border border-[#D97373]/40 bg-[#D97373]/12 px-2 py-0.5 font-medium text-[#F4C2C2]">
                   Resource Unavailable
                 </span>
+              ) : scanStatus === "infected" ? (
+                <span className="rounded-full border border-[#D97373]/60 bg-[#D97373]/20 px-2 py-0.5 font-semibold text-[#F4C2C2]">
+                  Quarantined — Blocked
+                </span>
+              ) : scanStatus === "clean" ? (
+                <span className="rounded-full border border-[#8FAF94]/35 bg-[#8FAF94]/14 px-2 py-0.5 font-medium text-[#8FAF94]">
+                  Verified Clean
+                </span>
+              ) : scanStatus === "skipped" ? (
+                <span className="rounded-full border border-[#D6C29F]/40 bg-[#D6C29F]/12 px-2 py-0.5 font-medium text-[#D6C29F]">
+                  Scan Skipped · Attachment only
+                </span>
               ) : (
                 <span className="rounded-full border border-[#D6C29F]/30 bg-[#D6C29F]/10 px-2 py-0.5 font-medium text-[#D6C29F]">
-                  {scanStatus === "clean" ? "Scanned" : "Unscanned · Attachment only"}
+                  Scanning… · Attachment only
                 </span>
               )}
             </div>
@@ -115,7 +127,7 @@ export function ResourceAttachmentBlockCard({
           )}
           <button
             type="button"
-            disabled={!isAvailable || downloading}
+            disabled={!isAvailable || downloading || scanStatus === "infected"}
             onClick={() => void handleDownload()}
             className="inline-flex min-h-8 cursor-pointer items-center gap-1.5 rounded-lg border border-[#8FAF94]/35 bg-[#8FAF94]/14 px-3 py-1 text-xs font-medium text-[#8FAF94] hover:bg-[#8FAF94]/24 disabled:cursor-not-allowed disabled:opacity-45"
           >

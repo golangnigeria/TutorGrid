@@ -2,6 +2,7 @@ package service
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"strings"
@@ -15,9 +16,10 @@ import (
 )
 
 type WhiteboardService struct {
-	repo       *repository.WhiteboardRepository
-	lessonRepo *repository.LessonRepository
-	logger     *zerolog.Logger
+	repo         *repository.WhiteboardRepository
+	lessonRepo   *repository.LessonRepository
+	resourceRepo *repository.ResourceRepository
+	logger       *zerolog.Logger
 }
 
 func NewWhiteboardService(
@@ -30,6 +32,10 @@ func NewWhiteboardService(
 		lessonRepo: lessonRepo,
 		logger:     logger,
 	}
+}
+
+func (s *WhiteboardService) SetResourceRepository(repo *repository.ResourceRepository) {
+	s.resourceRepo = repo
 }
 
 func canEditWhiteboard(tc model.TenantContext, b model.WhiteboardBoard) bool {
@@ -76,6 +82,51 @@ func (s *WhiteboardService) verifyLinkedLesson(
 	return &id, nil
 }
 
+func (s *WhiteboardService) verifyLinkedLessonVersion(
+	ctx context.Context,
+	tenantID uuid.UUID,
+	lessonID *uuid.UUID,
+	versionID *uuid.UUID,
+	versionNumber *int,
+) (*uuid.UUID, *int, error) {
+	if (versionID == nil || *versionID == uuid.Nil) && (versionNumber == nil || *versionNumber < 1) {
+		return nil, nil, nil
+	}
+	if lessonID == nil || *lessonID == uuid.Nil {
+		return nil, nil, fmt.Errorf("%w: source_lesson_version requires a linked lesson_id", ErrLinkedLessonInvalid)
+	}
+	if s.lessonRepo == nil {
+		return nil, nil, ErrLinkedLessonInvalid
+	}
+
+	var resolved model.LessonVersionSummary
+	var err error
+	if versionID != nil && *versionID != uuid.Nil {
+		resolved, _, err = s.lessonRepo.GetVersionByID(ctx, tenantID, *versionID)
+		if err != nil {
+			if errors.Is(err, repository.ErrLessonVersionNotFound) {
+				return nil, nil, ErrLinkedLessonInvalid
+			}
+			return nil, nil, err
+		}
+		if resolved.LessonID != *lessonID {
+			return nil, nil, fmt.Errorf("%w: source_lesson_version does not belong to lesson", ErrLinkedLessonInvalid)
+		}
+	} else {
+		resolved, _, err = s.lessonRepo.GetVersionByNumber(ctx, tenantID, *lessonID, *versionNumber)
+		if err != nil {
+			if errors.Is(err, repository.ErrLessonVersionNotFound) {
+				return nil, nil, ErrLinkedLessonInvalid
+			}
+			return nil, nil, err
+		}
+	}
+
+	idCopy := resolved.ID
+	numCopy := resolved.VersionNumber
+	return &idCopy, &numCopy, nil
+}
+
 func (s *WhiteboardService) CreateBoard(
 	ctx context.Context,
 	tc model.TenantContext,
@@ -92,10 +143,18 @@ func (s *WhiteboardService) CreateBoard(
 	if err != nil {
 		return model.WhiteboardBoardDetail{}, err
 	}
+	srcVerID, srcVerNum, err := s.verifyLinkedLessonVersion(ctx, tc.TenantID, lessonID, in.SourceLessonVersionID, in.SourceLessonVersionNumber)
+	if err != nil {
+		return model.WhiteboardBoardDetail{}, err
+	}
 
 	var doc model.WhiteboardDocument
 	if in.Document != nil {
 		doc, err = ValidateWhiteboardDocument(*in.Document)
+		if err != nil {
+			return model.WhiteboardBoardDetail{}, err
+		}
+		doc, err = s.verifyAndHydrateResourceObjects(ctx, tc.TenantID, doc, nil)
 		if err != nil {
 			return model.WhiteboardBoardDetail{}, err
 		}
@@ -104,25 +163,32 @@ func (s *WhiteboardService) CreateBoard(
 	}
 
 	board := model.WhiteboardBoard{
-		ID:            uuid.New(),
-		LessonID:      lessonID,
-		Title:         title,
-		Description:   desc,
-		Subject:       subject,
-		GradeBand:     gradeBand,
-		DensityMode:   density,
-		SchemaVersion: doc.SchemaVersion,
+		ID:                        uuid.New(),
+		LessonID:                  lessonID,
+		SourceLessonVersionID:     srcVerID,
+		SourceLessonVersionNumber: srcVerNum,
+		Title:                     title,
+		Description:               desc,
+		Subject:                   subject,
+		GradeBand:                 gradeBand,
+		DensityMode:               density,
+		SchemaVersion:             doc.SchemaVersion,
 	}
 
 	created, createdDoc, err := s.repo.CreateBoard(ctx, tc, board, doc)
 	if err != nil {
 		return model.WhiteboardBoardDetail{}, err
 	}
+	avail, err := s.resolveBoardResourceAvailability(ctx, tc.TenantID, createdDoc)
+	if err != nil {
+		return model.WhiteboardBoardDetail{}, err
+	}
 
 	return model.WhiteboardBoardDetail{
-		Board:    created,
-		Document: createdDoc,
-		CanEdit:  true,
+		Board:                created,
+		Document:             createdDoc,
+		ResourceAvailability: avail,
+		CanEdit:              true,
 	}, nil
 }
 
@@ -162,14 +228,18 @@ func (s *WhiteboardService) GetBoard(
 	if err != nil {
 		return model.WhiteboardBoardDetail{}, err
 	}
-	if !canViewWhiteboard(tc, board) {
-		return model.WhiteboardBoardDetail{}, repository.ErrWhiteboardNotFound
-	}
 
 	editable := canEditWhiteboard(tc, board)
-	// Peer teachers viewing another teacher's published board read strictly from the latest
-	// immutable published snapshot so unpublished draft edits are never exposed.
-	if !editable {
+	if !canViewWhiteboard(tc, board) {
+		hasActive, activeErr := s.repo.HasActiveSession(ctx, tc.TenantID, boardID)
+		if activeErr != nil || !hasActive || board.Status == model.WhiteboardStatusArchived {
+			return model.WhiteboardBoardDetail{}, repository.ErrWhiteboardNotFound
+		}
+		// Non-author joining an active live session on an unpublished draft board:
+		// read-only shell (live canvas state streams from the collab session workspace).
+	} else if !editable {
+		// Peer teachers or learners viewing another teacher's published board read strictly from the latest
+		// immutable published snapshot so unpublished draft edits are never exposed offline.
 		if board.LatestPublishedVersionID == nil {
 			return model.WhiteboardBoardDetail{}, repository.ErrWhiteboardNotFound
 		}
@@ -180,11 +250,16 @@ func (s *WhiteboardService) GetBoard(
 		board = applySnapshotToBoard(board, snap)
 		doc = snap.Document
 	}
+	avail, err := s.resolveBoardResourceAvailability(ctx, tc.TenantID, doc)
+	if err != nil {
+		return model.WhiteboardBoardDetail{}, err
+	}
 
 	return model.WhiteboardBoardDetail{
-		Board:    board,
-		Document: doc,
-		CanEdit:  editable,
+		Board:                board,
+		Document:             doc,
+		ResourceAvailability: avail,
+		CanEdit:              editable,
 	}, nil
 }
 
@@ -198,7 +273,7 @@ func (s *WhiteboardService) SaveDraft(
 		return model.WhiteboardBoardDetail{}, fmt.Errorf("%w: expected_draft_revision must be >= 1", ErrInvalidWhiteboardInput)
 	}
 
-	existing, err := s.repo.GetBoardSummary(ctx, tc.TenantID, boardID)
+	existing, existingDoc, err := s.repo.GetBoardWithDraft(ctx, tc.TenantID, boardID)
 	if err != nil {
 		return model.WhiteboardBoardDetail{}, err
 	}
@@ -214,14 +289,26 @@ func (s *WhiteboardService) SaveDraft(
 	}
 
 	lessonID := existing.LessonID
+	srcVerID := existing.SourceLessonVersionID
+	srcVerNum := existing.SourceLessonVersionNumber
 	if in.LessonID != nil {
 		lessonID, err = s.verifyLinkedLesson(ctx, tc.TenantID, in.LessonID)
 		if err != nil {
 			return model.WhiteboardBoardDetail{}, err
 		}
 	}
+	if in.SourceLessonVersionID != nil || in.SourceLessonVersionNumber != nil {
+		srcVerID, srcVerNum, err = s.verifyLinkedLessonVersion(ctx, tc.TenantID, lessonID, in.SourceLessonVersionID, in.SourceLessonVersionNumber)
+		if err != nil {
+			return model.WhiteboardBoardDetail{}, err
+		}
+	}
 
 	cleanDoc, err := ValidateWhiteboardDocument(in.Document)
+	if err != nil {
+		return model.WhiteboardBoardDetail{}, err
+	}
+	cleanDoc, err = s.verifyAndHydrateResourceObjects(ctx, tc.TenantID, cleanDoc, &existingDoc)
 	if err != nil {
 		return model.WhiteboardBoardDetail{}, err
 	}
@@ -232,23 +319,30 @@ func (s *WhiteboardService) SaveDraft(
 		boardID,
 		in.ExpectedDraftRevision,
 		model.WhiteboardBoard{
-			Title:       title,
-			Description: desc,
-			Subject:     subject,
-			GradeBand:   gradeBand,
-			DensityMode: density,
-			LessonID:    lessonID,
+			Title:                     title,
+			Description:               desc,
+			Subject:                   subject,
+			GradeBand:                 gradeBand,
+			DensityMode:               density,
+			LessonID:                  lessonID,
+			SourceLessonVersionID:     srcVerID,
+			SourceLessonVersionNumber: srcVerNum,
 		},
 		cleanDoc,
 	)
 	if err != nil {
 		return model.WhiteboardBoardDetail{}, err
 	}
+	avail, err := s.resolveBoardResourceAvailability(ctx, tc.TenantID, updatedDoc)
+	if err != nil {
+		return model.WhiteboardBoardDetail{}, err
+	}
 
 	return model.WhiteboardBoardDetail{
-		Board:    updated,
-		Document: updatedDoc,
-		CanEdit:  true,
+		Board:                updated,
+		Document:             updatedDoc,
+		ResourceAvailability: avail,
+		CanEdit:              true,
 	}, nil
 }
 
@@ -327,9 +421,14 @@ func (s *WhiteboardService) GetVersion(
 	if err != nil {
 		return model.WhiteboardVersionDetail{}, err
 	}
+	avail, err := s.resolveBoardResourceAvailability(ctx, tc.TenantID, snap.Document)
+	if err != nil {
+		return model.WhiteboardVersionDetail{}, err
+	}
 	return model.WhiteboardVersionDetail{
-		Version:  ver,
-		Snapshot: snap,
+		Version:              ver,
+		Snapshot:             snap,
+		ResourceAvailability: avail,
 	}, nil
 }
 
@@ -366,23 +465,30 @@ func (s *WhiteboardService) RestoreVersionToDraft(
 		boardID,
 		expectedDraftRevision,
 		model.WhiteboardBoard{
-			Title:       snap.Title,
-			Description: snap.Description,
-			Subject:     snap.Subject,
-			GradeBand:   snap.GradeBand,
-			DensityMode: snap.DensityMode,
-			LessonID:    board.LessonID,
+			Title:                     snap.Title,
+			Description:               snap.Description,
+			Subject:                   snap.Subject,
+			GradeBand:                 snap.GradeBand,
+			DensityMode:               snap.DensityMode,
+			LessonID:                  board.LessonID,
+			SourceLessonVersionID:     board.SourceLessonVersionID,
+			SourceLessonVersionNumber: board.SourceLessonVersionNumber,
 		},
 		snap.Document,
 	)
 	if err != nil {
 		return model.WhiteboardBoardDetail{}, err
 	}
+	avail, err := s.resolveBoardResourceAvailability(ctx, tc.TenantID, updatedDoc)
+	if err != nil {
+		return model.WhiteboardBoardDetail{}, err
+	}
 
 	return model.WhiteboardBoardDetail{
-		Board:    updated,
-		Document: updatedDoc,
-		CanEdit:  true,
+		Board:                updated,
+		Document:             updatedDoc,
+		ResourceAvailability: avail,
+		CanEdit:              true,
 	}, nil
 }
 
@@ -420,25 +526,32 @@ func (s *WhiteboardService) DuplicateBoard(
 
 	clonedDoc := CloneWhiteboardDocumentWithFreshIDs(doc)
 	newBoard := model.WhiteboardBoard{
-		ID:            uuid.New(),
-		LessonID:      board.LessonID,
-		Title:         newTitle,
-		Description:   board.Description,
-		Subject:       board.Subject,
-		GradeBand:     board.GradeBand,
-		DensityMode:   board.DensityMode,
-		SchemaVersion: clonedDoc.SchemaVersion,
+		ID:                        uuid.New(),
+		LessonID:                  board.LessonID,
+		SourceLessonVersionID:     board.SourceLessonVersionID,
+		SourceLessonVersionNumber: board.SourceLessonVersionNumber,
+		Title:                     newTitle,
+		Description:               board.Description,
+		Subject:                   board.Subject,
+		GradeBand:                 board.GradeBand,
+		DensityMode:               board.DensityMode,
+		SchemaVersion:             clonedDoc.SchemaVersion,
 	}
 
 	created, createdDoc, err := s.repo.CreateBoard(ctx, tc, newBoard, clonedDoc)
 	if err != nil {
 		return model.WhiteboardBoardDetail{}, err
 	}
+	avail, err := s.resolveBoardResourceAvailability(ctx, tc.TenantID, createdDoc)
+	if err != nil {
+		return model.WhiteboardBoardDetail{}, err
+	}
 
 	return model.WhiteboardBoardDetail{
-		Board:    created,
-		Document: createdDoc,
-		CanEdit:  true,
+		Board:                created,
+		Document:             createdDoc,
+		ResourceAvailability: avail,
+		CanEdit:              true,
 	}, nil
 }
 
@@ -492,4 +605,132 @@ func (s *WhiteboardService) DeleteBoard(
 		return ErrWhiteboardPublishedDel
 	}
 	return s.repo.DeleteUnpublishedBoard(ctx, tc.TenantID, boardID)
+}
+
+func extractBoardResourceSnapshots(doc *model.WhiteboardDocument) map[uuid.UUID]model.ResourceObjectPayload {
+	out := make(map[uuid.UUID]model.ResourceObjectPayload)
+	if doc == nil {
+		return out
+	}
+	for _, p := range doc.Pages {
+		for _, o := range p.Objects {
+			if o.Type != model.WhiteboardObjResourceObject {
+				continue
+			}
+			var rp model.ResourceObjectPayload
+			if err := json.Unmarshal(o.Payload, &rp); err == nil && rp.ResourceID != uuid.Nil {
+				out[rp.ResourceID] = rp
+			}
+		}
+	}
+	return out
+}
+
+func (s *WhiteboardService) verifyAndHydrateResourceObjects(
+	ctx context.Context,
+	tenantID uuid.UUID,
+	doc model.WhiteboardDocument,
+	prevDoc *model.WhiteboardDocument,
+) (model.WhiteboardDocument, error) {
+	idSet := make(map[uuid.UUID]struct{})
+	ids := make([]uuid.UUID, 0)
+	for _, p := range doc.Pages {
+		for _, o := range p.Objects {
+			if o.Type != model.WhiteboardObjResourceObject {
+				continue
+			}
+			var rp model.ResourceObjectPayload
+			if err := json.Unmarshal(o.Payload, &rp); err != nil || rp.ResourceID == uuid.Nil {
+				return doc, fmt.Errorf("%w: malformed resource_object payload", ErrInvalidWhiteboardInput)
+			}
+			if _, ok := idSet[rp.ResourceID]; !ok {
+				idSet[rp.ResourceID] = struct{}{}
+				ids = append(ids, rp.ResourceID)
+			}
+		}
+	}
+	if len(ids) == 0 {
+		return doc, nil
+	}
+	if s.resourceRepo == nil {
+		return doc, errors.New("whiteboard: resource repository not configured")
+	}
+
+	readyMap, err := s.resourceRepo.GetReadyByIDs(ctx, tenantID, ids)
+	if err != nil {
+		return doc, err
+	}
+	prevSnaps := extractBoardResourceSnapshots(prevDoc)
+
+	for pi := range doc.Pages {
+		for oi := range doc.Pages[pi].Objects {
+			obj := &doc.Pages[pi].Objects[oi]
+			if obj.Type != model.WhiteboardObjResourceObject {
+				continue
+			}
+			var rp model.ResourceObjectPayload
+			if err := json.Unmarshal(obj.Payload, &rp); err != nil {
+				return doc, fmt.Errorf("%w: malformed resource_object payload", ErrInvalidWhiteboardInput)
+			}
+			if res, ok := readyMap[rp.ResourceID]; ok {
+				rp.Filename = res.Filename
+				rp.ContentType = res.ContentType
+				rp.SizeBytes = res.SizeBytes
+			} else if prev, existed := prevSnaps[rp.ResourceID]; existed {
+				rp.Filename = prev.Filename
+				rp.ContentType = prev.ContentType
+				rp.SizeBytes = prev.SizeBytes
+			} else {
+				return doc, fmt.Errorf("%w: resource %s is unavailable or unauthorized", ErrInvalidWhiteboardInput, rp.ResourceID)
+			}
+			hydrated, mErr := json.Marshal(rp)
+			if mErr != nil {
+				return doc, mErr
+			}
+			obj.Payload = hydrated
+		}
+	}
+	return doc, nil
+}
+
+func (s *WhiteboardService) resolveBoardResourceAvailability(
+	ctx context.Context,
+	tenantID uuid.UUID,
+	doc model.WhiteboardDocument,
+) (map[string]model.ResourceRefInfo, error) {
+	out := make(map[string]model.ResourceRefInfo)
+	snaps := extractBoardResourceSnapshots(&doc)
+	if len(snaps) == 0 || s.resourceRepo == nil {
+		return out, nil
+	}
+	ids := make([]uuid.UUID, 0, len(snaps))
+	for id := range snaps {
+		ids = append(ids, id)
+	}
+	readyMap, err := s.resourceRepo.GetReadyByIDs(ctx, tenantID, ids)
+	if err != nil {
+		return nil, err
+	}
+	for id, snap := range snaps {
+		if res, ok := readyMap[id]; ok {
+			out[id.String()] = model.ResourceRefInfo{
+				ID:                res.ID,
+				Filename:          res.Filename,
+				ContentType:       res.ContentType,
+				SizeBytes:         res.SizeBytes,
+				MalwareScanStatus: res.MalwareScanStatus,
+				Available:         true,
+			}
+		} else {
+			out[id.String()] = model.ResourceRefInfo{
+				ID:                id,
+				Filename:          snap.Filename,
+				ContentType:       snap.ContentType,
+				SizeBytes:         snap.SizeBytes,
+				MalwareScanStatus: model.MalwareScanPending,
+				Available:         false,
+			}
+		}
+	}
+	return out, nil
 }

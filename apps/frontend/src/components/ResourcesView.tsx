@@ -20,6 +20,7 @@ import {
   getResourceDownloadURL,
   listResources,
   requestUploadURL,
+  rescanResource,
   uploadFileDirectlyToB2,
   validateFilePreFlight,
   type ResourceCategory,
@@ -105,6 +106,7 @@ export function ResourcesView({ me }: ResourcesViewProps) {
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState<ResourceCategory>("all");
   const [downloadingId, setDownloadingId] = useState<string | null>(null);
+  const [rescanningId, setRescanningId] = useState<string | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
 
   const loadResources = useCallback(async () => {
@@ -206,6 +208,23 @@ export function ResourcesView({ me }: ResourcesViewProps) {
     }
   };
 
+  const handleRescan = async (item: ResourceItem) => {
+    setRescanningId(item.id);
+    try {
+      const updated = await rescanResource(item.id);
+      setResources((prev) =>
+        prev.map((r) => (r.id === item.id ? updated.resource : r)),
+      );
+      toast.success(`Re-queued malware scan for ${item.filename}`);
+    } catch (err) {
+      toast.error(
+        err instanceof AuthApiError ? err.message : "Failed to enqueue malware scan.",
+      );
+    } finally {
+      setRescanningId(null);
+    }
+  };
+
   const handleDelete = async (item: ResourceItem) => {
     setDeletingId(item.id);
     try {
@@ -269,8 +288,8 @@ export function ResourcesView({ me }: ResourcesViewProps) {
               <span className="text-[#F3F0E8]">{activeMembership.tenant_name}</span>.
             </p>
           </div>
-          <span className="inline-flex w-fit items-center rounded-full border border-[#D6C29F]/30 bg-[#D6C29F]/10 px-3 py-1 text-[11px] font-medium text-[#D6C29F]">
-            Downloads only · Malware scan pending
+          <span className="inline-flex w-fit items-center rounded-full border border-[#8FAF94]/30 bg-[#8FAF94]/10 px-3 py-1 text-[11px] font-medium text-[#8FAF94]">
+            Direct B2 Storage · Cloudmersive Malware Gate
           </span>
         </div>
 
@@ -432,9 +451,24 @@ export function ResourcesView({ me }: ResourcesViewProps) {
                         <span>{formatBytes(item.size_bytes)}</span>
                         <span>·</span>
                         <span>{formatDate(item.created_at)}</span>
+                        {item.malware_scan_status === "clean" && (
+                          <span className="rounded-full border border-[#8FAF94]/35 bg-[#8FAF94]/14 px-2 py-0.5 text-[10px] font-medium text-[#8FAF94]">
+                            Verified Clean
+                          </span>
+                        )}
                         {item.malware_scan_status === "pending" && (
                           <span className="rounded-full border border-[#D6C29F]/30 bg-[#D6C29F]/10 px-2 py-0.5 text-[10px] font-medium text-[#D6C29F]">
-                            Unscanned
+                            Scanning…
+                          </span>
+                        )}
+                        {item.malware_scan_status === "skipped" && (
+                          <span className="rounded-full border border-[#D6C29F]/35 bg-[#D6C29F]/12 px-2 py-0.5 text-[10px] font-medium text-[#D6C29F]">
+                            Scan Skipped
+                          </span>
+                        )}
+                        {item.malware_scan_status === "infected" && (
+                          <span className="rounded-full border border-[#D97373]/60 bg-[#D97373]/22 px-2 py-0.5 text-[10px] font-semibold text-[#F4C2C2]">
+                            Quarantined
                           </span>
                         )}
                       </div>
@@ -442,14 +476,33 @@ export function ResourcesView({ me }: ResourcesViewProps) {
                   </div>
 
                   <div className="flex shrink-0 items-center gap-2 self-start sm:self-center">
+                    {!isLearner &&
+                      (item.malware_scan_status === "skipped" ||
+                        item.malware_scan_status === "pending") && (
+                        <button
+                          type="button"
+                          disabled={rescanningId === item.id}
+                          onClick={() => void handleRescan(item)}
+                          className="inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-lg border border-[#D6C29F]/35 bg-[#D6C29F]/12 px-3 py-1.5 text-xs font-medium text-[#D6C29F] transition-colors hover:bg-[#D6C29F]/22 disabled:opacity-50"
+                        >
+                          {rescanningId === item.id ? "Queuing..." : "Retry Scan"}
+                        </button>
+                      )}
                     <button
                       type="button"
-                      disabled={downloadingId === item.id}
+                      disabled={
+                        downloadingId === item.id ||
+                        item.malware_scan_status === "infected"
+                      }
                       onClick={() => void handleDownload(item)}
-                      className="inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-lg border border-[#8FAF94]/35 bg-[#8FAF94]/12 px-3 py-1.5 text-xs font-medium text-[#8FAF94] transition-colors hover:bg-[#8FAF94]/22 disabled:opacity-50"
+                      className="inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-lg border border-[#8FAF94]/35 bg-[#8FAF94]/12 px-3 py-1.5 text-xs font-medium text-[#8FAF94] transition-colors hover:bg-[#8FAF94]/22 disabled:cursor-not-allowed disabled:opacity-45"
                     >
                       <Download className="h-3.5 w-3.5" aria-hidden="true" />
-                      {downloadingId === item.id ? "Preparing..." : "Download"}
+                      {item.malware_scan_status === "infected"
+                        ? "Blocked"
+                        : downloadingId === item.id
+                          ? "Preparing..."
+                          : "Download"}
                     </button>
 
                     {canDelete && (

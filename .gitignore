@@ -7,6 +7,11 @@
 # Environment files
 .env
 .env.local
+.env.prod
+deployments/.env.prod
+
+# Local test backup rehearsal output
+.tmp-backups/
 
 # Frontend & Monorepo
 node_modules/

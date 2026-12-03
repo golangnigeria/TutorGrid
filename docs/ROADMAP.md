@@ -52,12 +52,12 @@
 - [x] **Slice 5a — `whiteboard-core` Schema, Prepared Multi-Page Boards & Core Editing Tools:**
   - PostgreSQL `whiteboard_documents` & immutable `whiteboard_versions` (`FORCE RLS`), Go schema validation & command applier, standalone `/boards` + Lesson Studio prepared-board integration.
   - `whiteboard-konva` adapter: multi-page navigation (create, rename, reorder, duplicate, delete, save/restore), expandable pan/zoom/fit-to-page canvas, isolated surface themes (`dark_slate`, `light_paper`, `chalkboard`), grids & templates, smooth pen/highlighter (`perfect-freehand`), `roughjs` cartoon-sketch style option, eraser, shapes, lines/arrows, structured text boxes, layers/z-order, grouping, locking, alignment, copy/paste, and local undo/redo.
-- [ ] **Slice 5b — Typed Educational Primitives (`whiteboard-education`):**
+- [x] **Slice 5b — Typed Educational Primitives (`whiteboard-education`):**
   - First-class structured educational objects (editable in place, never flattened drawings): **KaTeX math equations**, **interactive number lines** (integers/fractions/decimals, jumps), **coordinate planes & graphing**, **geometry tools & manipulatives** (ruler, protractor, draggable polygon angle/side readouts, fraction bars), **diagrams/flowcharts/mind maps** with snap-bound connectors, **structured bar/line/pie charts**, **English grammar & syllable manipulative tiles** (`compromise` + Web Speech read-aloud), and **MIT Fluent illustrated sticker pack**.
-- [ ] **Slice 5c — Resource Objects & First-Class Activity Engine Integration:**
+- [x] **Slice 5c — Resource Objects & First-Class Activity Engine Integration:**
   - Backblaze B2 `resource_object` placement on boards (respecting `ADR 0003` unscanned-file security rules and zero PDF/PPTX auto-conversion, graceful `Resource Unavailable` handling).
   - Decoupled `internal/activities` + frontend `activity-runtime` contract (declarative JSON only; zero arbitrary teacher code) with **2 real starter board activities**: *Quick Quiz / Multiple-Choice Check* and *PixiJS v8 Interactive Drag-and-Drop Sorting/Matching* — full teacher configure, preview, launch, learner permission assignment, live response monitoring, pause/resume, end, and idempotent result review right on the board.
-- [ ] **Slice 5d — Reusable Go Collaboration Core, Isolated Live Sessions & Classroom Permissions:**
+- [x] **Slice 5d — Reusable Go Collaboration Core, Isolated Live Sessions & Classroom Permissions:**
   - Add Centrifugo + Redis broker wiring with backend-minted short-lived channel JWTs (`docker-compose.dev.yml` + CI).
   - Prepared board cloning into isolated `whiteboard_sessions` & `whiteboard_workspaces` (`main`, `individual`, `group`), explicit teacher Save-Copy-Back without mutating source prepared boards.
   - Server-enforced Go authorization across all 6 collaboration modes (`teacher_only`, `learner_view_only`, `learner_annotate`, `selected_objects`, `individual_workspaces`, `group_workspaces`) with live teacher grant/revoke, two-phase coalesced ink & soft text-focus presence, individual + teacher global undo, snapshot compaction, and reconnect catch-up.
@@ -66,42 +66,36 @@
 
 ---
 
-## Phase 4 — Live Classroom Engine Vertical Slices *(Slice 6)*
-Build the durable classroom orchestration foundation—not merely a video call wrapper—coordinating all three TutorGrid educational engines under server-authoritative security:
-- **Lesson Studio Orchestration:** Pin every live session to an immutable published `lesson_version_id`; support both teacher-guided and flexible learner lesson navigation with live mode switching.
-- **Whiteboard Engine Orchestration:** Clone prepared board versions into isolated live session workspaces (`whiteboard_sessions` / `whiteboard_workspaces`) with typed educational objects, live teacher controls, and all 6 collaboration modes (`ADR 0008`).
-- **Activity Engine Orchestration:** Surface activities embedded in lessons or launched directly into the classroom across individual and teacher-led shared gameplay modes.
-- **Mandatory LiveKit Media Adapter:** Integrate **LiveKit Cloud** audio/video/screen sharing behind a TutorGrid-owned Go media adapter issuing short-lived scoped tokens (Hetzner Cloud self-hosting evaluated post-MVP only when justified).
-- **Classroom Session Model:** Full session lifecycle (create, schedule/ready, start, pause/resume, end), participant registry, roles, presence, teacher controls, resilient reconnect/recovery, and persisted participation records (`FORCE RLS`).
-- **Centrifugo Realtime Control Plane:** Deliver classroom presence and real-time application events via Centrifugo + the reusable Go Collaboration Core, strictly separated from LiveKit media transport.
-- **Server-Authoritative Classroom Security:** Backend validates session joins, classroom actions, whiteboard permission transitions, and LiveKit media publish grants. Policy decisions remain visibly open within this unified classroom permission model:
-  - *Open decision `OD-04`:* guest learner access policy (short-lived scoped invite tokens vs. full accounts).
-  - *Recommended, Pending Approval `OD-05`:* learner media defaults (join media-disabled by default; teacher grants/revokes mic/camera/screen share server-side).
+## Phase 4 — Board-Direct Live Teaching & LiveKit Cloud Media *(Slice 6 — Complete, Unified via Migration 016)*
+Integrate **LiveKit Cloud** audio/video/screen sharing and real-time Centrifugo collaboration directly inside `/boards/:id` (`WhiteboardStudioView`)—eliminating separate `/classrooms` routes and duplicate whiteboard shells while keeping all three TutorGrid engines unified:
+- [x] **Single Direct Teaching Surface (`/boards/:id`):** Teachers author and click **Go Live** right inside `/boards/:id`, activating `whiteboard_sessions` + Centrifugo real-time sync (live cursors, ink previews, 6 collaboration modes, individual & global undo, Lesson Companion Drawer, and interactive activities) without leaving the board.
+- [x] **Mandatory LiveKit Cloud Media Adapter (`internal/media/livekit.go`):** `CollabService.LaunchSession` provisions `tg-board-<sessionId>` on LiveKit Cloud, `POST /api/v1/collab/sessions/:id/tokens` mints scoped LiveKit JWTs alongside Centrifugo channel JWTs, and `EndSession` tears down the LiveKit room cleanly.
+- [x] **Floating Draggable PiP Media Strip (`BoardLiveKitStrip`):** Anchored bottom-right over `/boards/:id` with single-flight guarded LiveKit `Room` lifecycle (zero React StrictMode reconnect loops), compact video/screen tiles, Mic/Cam/Screen toggles for teachers, muted listener mode for workspace learners, live participant count, and End Live confirmation.
+- [x] **Draft Sync & Snapshot Immutability (`ADR 0008` Addendum):** Ending a live session persists the main workspace back onto `whiteboard_documents` (the working draft), while published `whiteboard_versions` and source `lesson_versions` remain strictly immutable (`SELECT, INSERT` only).
+- [x] **Workspace-Member RBAC & Learner Live Access:** `GET /api/v1/whiteboards` and `GET /api/v1/whiteboards/:id` allow workspace learners (`PermissionClassroomJoin`) to view published or actively live boards (`can_edit: false`), while authoring (`POST/PUT/DELETE`) stays strictly `PermissionLessonAuthor` (`403` for learners). Teachers/admins publish audio/video/screen on LiveKit (`CanPublish: true`); learners join as muted listeners (`CanPublish: false`).
 
-**Exit gate:** A teacher runs an integrated live classroom session combining a pinned published lesson, an isolated collaborative whiteboard, LiveKit audio/video, and a live activity; unauthorized join, classroom action, whiteboard mutation, and LiveKit media publish attempts are rejected server-side; mid-session reconnect, permission grant/revoke, and end-session persistence pass real integration tests.
+**Exit gate:** Verified with `TestLiveKitTokenGrantsAndPermissionUpdates`, `TestCollabCoreSixModesIsolationUndoCatchupAndRLS` (real PostgreSQL `FORCE RLS` + LiveKit SDK grants + EndSession draft sync + immutable `whiteboard_versions` v1 + Centrifugo event fan-out), migration parity `15 → 2 → 16` on `tutorgrid_test`, frontend `bun test`, ESLint, and Vite production build.
 
 ---
 
-## Phase 5 — Educational Activity & Game Engine Expansion *(Slice 7)*
-Expand the decoupled, reusable educational runtime introduced in Slice 5c into TutorGrid's full Pre-K–12 Activity & Game Engine—never hard-coding the platform around a handful of quiz templates:
-- **Declarative, Versioned Runtime Architecture:** Versioned activity definitions, extensible configuration schemas, and a strict sandboxed runtime contract (**zero arbitrary teacher-uploaded code execution**), supporting DOM/React UI runtimes alongside **PixiJS v8** (`ADR 0008`) for animated games and interactive simulations.
-- **Full Activity Lifecycle:** Draft, configure, preview, publish, launch, pause, resume, complete, and review—strictly separating prepared lesson/whiteboard references & configuration snapshots from live `activity_runs` session state.
-- **Gameplay & Delivery Modes:** Individual learner play and teacher-led shared/collaborative activities working seamlessly across Lesson Studio, Whiteboard Engine (`activity_object`), Live Classroom, and standalone/embedded delivery through stable contracts.
-- **Server-Validated Events & Durable Results:** Typed interaction and response events validated server-side in Go through the reusable Collaboration Core (`ADR 0008`) with idempotent result persistence, attempts, completion, progress, and teacher review.
-- **Extensible Activity Catalog:** Deliver a polished MVP starter set over this general engine (*Open decision `OD-08`: finalize exact starter catalog spanning quiz, matching, sorting, fill-in-the-blank, interactive diagrams, and simulations*) while ensuring new activity types plug in without rewriting Lesson Studio, Whiteboard, or Live Classroom.
+## Phase 5 — Educational Activity & Game Engine Expansion *(Slices 7a & 7b — Complete)*
+Expanded the decoupled, reusable educational runtime introduced in Slice 5c into TutorGrid's full Wayground-style Pre-K–12 Activity & Game Engine (`OD-08` resolved):
+- [x] **Declarative 5-Type Activity Engine (`OD-08` Confirmed):** `quick_quiz` (DOM + KaTeX `trust: false`), `sort_match` (PixiJS v8 drag-and-drop), `fill_blank` (DOM cloze passage with `{{blank_id}}`, case/numeric tolerance, word bank), `memory_match` (PixiJS v8 card-flip with opaque SHA-256 card IDs on learner redaction), and `diagram_label` (5 SVG STEM presets + workspace Backblaze B2 `custom_image` hotspot pins) — zero arbitrary teacher-uploaded code execution.
+- [x] **Wayground-Style 3-Mode Authoritative Go Game Server:** `classic_focus` (calm practice), `live_arena` (streaks, speed bonus, live leaderboard, synchronized `current_step_index`), and `mastery_summit` (PixiJS v8 animated alpine dusk mountain climb `PixiMasterySummitStage`, spaced-repetition `redemption_queue`, and server-validated Power-Ups `fifty_fifty`, `double_points`, `streak_shield`, `time_freeze` earned on streak milestones, keeping competitive `game_points` strictly separate from academic `accuracy_percent`).
+- [x] **Multi-Surface Delivery (One Runtime Contract):** Dedicated `/activities` Library (with 1-click **"Live Games Now"** + 6-character workspace Join Code + 5 curated templates), `/activities/:id` full-viewport Game Builder Studio (visual editors + click-to-place diagram hotspot placer + live Preview & Test + Publish/Version History/Restore), `/activities/runs/:runId` full-screen Live Game Arena & Teacher Live Command Dashboard (`collab:activity_run.<runId>` via Centrifugo), Lesson Studio `activity_ref` block (authoring, preview, Lesson-to-Whiteboard import), and Whiteboard 5-type `activity_object` upgrade + 1-click "Open Full-Screen Arena" pop-out.
+- [x] **PostgreSQL `017_activity_game_engine_expansion.sql` & `FORCE RLS`:** Added `activity_run_participants` (atomic `FOR UPDATE` row-locked idempotent step & power-up state), extended `activity_runs` (join codes, gameplay/pacing modes, mastery goal, power-up/leaderboard flags), and expanded `lesson_blocks` for `activity_ref`.
 
-**Exit gate:** Teachers author, configure, preview, and publish multiple activity types (including DOM and PixiJS-backed interactive activities), launch them both inside Lesson Studio/Whiteboard and Live Classroom across individual and teacher-led modes, and verify server-validated state transitions, zero duplicate submissions under concurrent replay, and complete teacher result review.
+**Exit gate:** Verified with Go unit tests (`service/activity_validation_test.go`), real PostgreSQL `FORCE RLS` + Centrifugo integration tests (`TestActivityEngineLifecycleRedactionIdempotencyAndRLS` and `TestWaygroundGameEngineMasterySummitPowerUpsAndRLS`), migration parity `17 → 2 → 17` on `tutorgrid_test`, dev forward-only migration `16 → 17`, frontend `bun test`, ESLint, and Vite production build.
 
 ---
 
-## Phase 6 — Pilot Hardening & Operational Readiness
-Validate the **actual integrated TutorGrid educational platform** end-to-end before broader pilot rollout:
-- **Integrated End-to-End Flows:** Verify complete `Lesson Studio → Prepared Board & Activity → Published Version → Live Classroom → Collaborative Whiteboard & LiveKit Media → Activity Run & Results → Review` workflows across desktop, tablet, and mobile browsers with real teacher/learner usability sessions.
-- **Security, Tenancy & Media Audit:** End-to-end verification of PostgreSQL `FORCE RLS`, workspace/session isolation, role & object-level permissions, LiveKit token & unauthorized media publish rejection, signed Backblaze B2 URLs + **mandatory real malware-scanning gate** before broader learner-facing resource delivery (`ADR 0003` / `ADR 0007`), XSS/Tiptap/KaTeX validation, and security audit trail coverage.
-- **Collaboration & Activity Resilience:** Verify whiteboard multi-user collaboration, network drop/reconnect operation recovery, prepared-board immutability, activity state-machine enforcement, server-side response validation, and idempotent duplicate-submission handling.
-- **Infrastructure, Observability & Recovery:** Real **Backblaze B2** staging CORS & presigned URL verification (`OD-11`), **Northflank** capability validation (`OD-10`), pilot load testing against an explicit measured concurrency profile (`OD-07`), backup/restore rehearsal against pilot RPO/RTO targets (24h/24h initial), deployment rollback rehearsal, and **New Relic APM + Zerolog** (`ADR 0005`) dashboards and alerts.
-
-**Exit gate:** Integrated educational platform flows, security/isolation audits, pilot load profile benchmarks, and backup/rollback rehearsals pass; known limitations are documented and operational runbooks exist.
+## Phase 6 — Pilot Hardening & Operational Readiness *(Slices 8a & 8b — Code & Local Rehearsals Complete)*
+Validated the **actual integrated TutorGrid educational platform** for Early Pilot rollout on **Pxxl App** (`ADR 0009`, superseding Northflank):
+- [x] **Pxxl App Production Packaging & Hardening (`ADR 0009` / `OD-10` Resolved):** React/Vite Pxxl Static App config (`apps/frontend/pxxl.toml`, `_redirects`), multi-stage Go `apps/backend/Dockerfile`, hardened VPS `deployments/docker-compose.prod.yml` (private Postgres 16 `init-roles.prod.sh`, Redis 7 auth, NATS JetStream auth/volumes, Centrifugo v5 origin allowlist, Caddy v2 auto-TLS blocking external `/api*`), `.env.production.example`, Limen cross-subdomain HttpOnly cookies, strict security headers, and `/healthz` + `/readyz` probes.
+- [x] **Cloudmersive Malware Scanning Gate (`ADR 0003` / `ADR 0007` / `ADR 0009`):** Implemented `internal/lib/scanner/cloudmersive.go`, bounded Backblaze B2 `GetObjectStream`, NATS JetStream `resource.scan` worker, fail-closed learner download blocking (`403` on `pending`/`failed`/`infected`, universal `403` quarantine on `infected`), teacher `POST /api/v1/resources/:id/rescan`, and frontend scan status badges.
+- [x] **Security, RLS, Resilience & `OD-07` Concurrency Verification:** Automated `TestPhase6MalwareGateFailClosedAndRescan` and `TestPhase6OD07PilotConcurrencyResilienceAndIdempotency` (15 concurrent live boards × op bursts + dropped-sequence reconnect catch-up + 15 concurrent duplicate activity step replays under PostgreSQL `FORCE RLS`).
+- [x] **Operations, Backup & Rollback Runbook:** Documented in [`docs/OPERATIONS_RUNBOOK.md`](./OPERATIONS_RUNBOOK.md) with verified `task db:backup:test` & `task db:restore:test` rehearsal against isolated `tutorgrid_test` (24h RPO / 24h RTO baseline) and New Relic APM + Zerolog alert conditions.
+- [ ] **Live External Staging Cutover Gates (Pending Real Staging Credentials):** Run live Cloudmersive scan smoke test (`TUTORGRID_SCANNER.CLOUDMERSIVE_API_KEY`), live Backblaze B2 staging CORS check (`OD-11`), and live Pxxl App + linked VPS DNS/TLS cutover once staging domain & keys are supplied.
 
 ---
 
@@ -117,5 +111,5 @@ Treat the first 1,000 registered users as a **rollout and capacity milestone—n
 
 ---
 
-## Scope-Change Process
+## Scope-Change Process  
 Any proposed scope change must state: user value, architectural integrity ("long-term architecture; phased delivery"), dependencies, estimate/risk, security/privacy impact, cost/operational impact, and what is deferred if added. Product owner approves all scope changes.

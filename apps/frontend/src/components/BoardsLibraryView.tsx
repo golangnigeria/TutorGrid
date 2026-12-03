@@ -81,14 +81,10 @@ export function BoardsLibraryView({ me }: BoardsLibraryViewProps) {
   const [deleting, setDeleting] = useState(false);
 
   const loadBoards = useCallback(async () => {
-    if (isLearner) {
-      setLoading(false);
-      return;
-    }
     setLoading(true);
     try {
       const list = await listWhiteboards({
-        status: statusTab || undefined,
+        status: isLearner ? undefined : statusTab || undefined,
         search: search.trim() || undefined,
       });
       setBoards(list);
@@ -107,28 +103,6 @@ export function BoardsLibraryView({ me }: BoardsLibraryViewProps) {
     }, 180);
     return () => window.clearTimeout(timer);
   }, [loadBoards]);
-
-  if (isLearner) {
-    return (
-      <section className="mx-auto my-8 max-w-xl rounded-2xl border border-[#F3F0E8]/14 bg-[#181F1A]/85 p-8 text-center backdrop-blur-md">
-        <PenTool className="mx-auto h-8 w-8 text-[#8FAF94]" />
-        <h1 className="mt-3 font-display text-2xl font-semibold text-[#F3F0E8]">
-          Prepared Whiteboards
-        </h1>
-        <p className="mt-2 text-sm text-[#A6B0A8]">
-          Prepared board authoring is available to teachers and workspace
-          administrators. Interactive learner boards will launch directly inside
-          Live Classroom sessions.
-        </p>
-        <Link
-          to="/dashboard"
-          className="mt-5 inline-flex items-center rounded-xl bg-[#8FAF94] px-4 py-2 text-xs font-semibold text-[#101411]"
-        >
-          Back to Dashboard
-        </Link>
-      </section>
-    );
-  }
 
   const handleCreate = async () => {
     const trimmed = newTitle.trim();
@@ -207,47 +181,55 @@ export function BoardsLibraryView({ me }: BoardsLibraryViewProps) {
 
   return (
     <section className="space-y-5 pb-6">
-      {/* Slim Workspace Header */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="font-display text-2xl font-semibold tracking-tight text-[#F3F0E8]">
             Whiteboards
           </h1>
           <p className="mt-0.5 text-xs text-[#A6B0A8]">
-            Multi-page educational canvases built on TutorGrid&apos;s canonical
-            whiteboard-core engine.
+            {isLearner
+              ? "Open published whiteboards or join active live sessions directly."
+              : "Multi-page educational canvases with real-time collaboration and LiveKit audio/video."}
           </p>
         </div>
-        <button
-          type="button"
-          onClick={() => setCreateOpen(true)}
-          className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-xl bg-[#8FAF94] px-4 text-xs font-semibold text-[#101411] transition-colors hover:bg-[#A3C2A8]"
-        >
-          <Plus className="h-4 w-4" aria-hidden="true" />
-          New Whiteboard
-        </button>
+        {!isLearner && (
+          <button
+            type="button"
+            onClick={() => setCreateOpen(true)}
+            className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-xl bg-[#8FAF94] px-4 text-xs font-semibold text-[#101411] transition-colors hover:bg-[#A3C2A8]"
+          >
+            <Plus className="h-4 w-4" aria-hidden="true" />
+            New Whiteboard
+          </button>
+        )}
       </div>
 
       {/* Unified Linear-Style Frosted Table Card */}
       <div className="overflow-hidden rounded-2xl border border-[#F3F0E8]/14 bg-[#181F1A]/85 backdrop-blur-md">
         {/* Status Tabs & Search Toolbar */}
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#F3F0E8]/10 px-4 py-3">
-          <div className="flex items-center gap-1">
-            {STATUS_TABS.map((t) => (
-              <button
-                key={t.label}
-                type="button"
-                onClick={() => setStatusTab(t.id)}
-                className={`cursor-pointer rounded-lg px-2.5 py-1.5 text-xs font-medium transition-colors ${
-                  statusTab === t.id
-                    ? "border border-[#8FAF94]/40 bg-[#8FAF94]/18 text-[#F3F0E8]"
-                    : "border border-transparent text-[#A6B0A8] hover:text-[#F3F0E8]"
-                }`}
-              >
-                {t.label}
-              </button>
-            ))}
-          </div>
+          {!isLearner ? (
+            <div className="flex items-center gap-1">
+              {STATUS_TABS.map((t) => (
+                <button
+                  key={t.label}
+                  type="button"
+                  onClick={() => setStatusTab(t.id)}
+                  className={`cursor-pointer rounded-lg px-2.5 py-1.5 text-xs font-medium transition-colors ${
+                    statusTab === t.id
+                      ? "border border-[#8FAF94]/40 bg-[#8FAF94]/18 text-[#F3F0E8]"
+                      : "border border-transparent text-[#A6B0A8] hover:text-[#F3F0E8]"
+                  }`}
+                >
+                  {t.label}
+                </button>
+              ))}
+            </div>
+          ) : (
+            <span className="text-xs font-medium text-[#A6B0A8]">
+              Available Boards
+            </span>
+          )}
 
           <div className="relative w-full sm:w-64">
             <Search
@@ -276,17 +258,20 @@ export function BoardsLibraryView({ me }: BoardsLibraryViewProps) {
               No whiteboards yet
             </p>
             <p className="mt-1 text-xs text-[#A6B0A8]">
-              Create a multi-page teaching board with math grids, hand-drawn
-              RoughJS shapes, and versioned snapshots.
+              {isLearner
+                ? "When your teacher publishes a board or goes live, it will appear here."
+                : "Create a multi-page teaching board with math grids, hand-drawn RoughJS shapes, and versioned snapshots."}
             </p>
-            <button
-              type="button"
-              onClick={() => setCreateOpen(true)}
-              className="mt-4 inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-[#8FAF94] px-4 py-2 text-xs font-semibold text-[#101411] hover:bg-[#A3C2A8]"
-            >
-              <Plus className="h-3.5 w-3.5" />
-              Create First Whiteboard
-            </button>
+            {!isLearner && (
+              <button
+                type="button"
+                onClick={() => setCreateOpen(true)}
+                className="mt-4 inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-[#8FAF94] px-4 py-2 text-xs font-semibold text-[#101411] hover:bg-[#A3C2A8]"
+              >
+                <Plus className="h-3.5 w-3.5" />
+                Create First Whiteboard
+              </button>
+            )}
           </div>
         ) : (
           <div className="divide-y divide-[#F3F0E8]/8">
@@ -361,63 +346,65 @@ export function BoardsLibraryView({ me }: BoardsLibraryViewProps) {
                       to={`/boards/${board.id}`}
                       className="inline-flex h-8 items-center rounded-lg border border-[#8FAF94]/35 bg-[#8FAF94]/15 px-3 text-xs font-medium text-[#F3F0E8] transition-colors hover:bg-[#8FAF94]/25"
                     >
-                      Open
+                      {can_edit ? "Open Board" : "Open"}
                     </Link>
 
-                    <DropdownMenu>
-                      <DropdownMenuTrigger asChild>
-                        <button
-                          type="button"
-                          aria-label={`Actions for ${board.title}`}
-                          className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-white/10 bg-[#101411]/70 text-[#A6B0A8] hover:text-[#F3F0E8]"
-                        >
-                          <MoreHorizontal className="h-4 w-4" />
-                        </button>
-                      </DropdownMenuTrigger>
-                      <DropdownMenuContent
-                        align="end"
-                        className="w-48 rounded-xl border border-[#F3F0E8]/15 bg-[#181F1A]/95 p-1 text-[#F3F0E8] shadow-none backdrop-blur-md"
-                      >
-                        <DropdownMenuItem
-                          onSelect={() => void handleDuplicate(board.id)}
-                          className="flex cursor-pointer items-center gap-2 rounded-lg px-2.5 py-1.5 text-xs focus:bg-[#222B24]"
-                        >
-                          <Copy className="h-3.5 w-3.5 text-[#A6B0A8]" />
-                          Duplicate
-                        </DropdownMenuItem>
-                        {can_edit && (
-                          <DropdownMenuItem
-                            onSelect={() => void handleArchiveToggle(item)}
-                            className="flex cursor-pointer items-center gap-2 rounded-lg px-2.5 py-1.5 text-xs text-[#D6C29F] focus:bg-[#222B24]"
+                    {!isLearner && (
+                      <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                          <button
+                            type="button"
+                            aria-label={`Actions for ${board.title}`}
+                            className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-white/10 bg-[#101411]/70 text-[#A6B0A8] hover:text-[#F3F0E8]"
                           >
-                            {board.status === "archived" ? (
+                            <MoreHorizontal className="h-4 w-4" />
+                          </button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent
+                          align="end"
+                          className="w-48 rounded-xl border border-[#F3F0E8]/15 bg-[#181F1A]/95 p-1 text-[#F3F0E8] shadow-none backdrop-blur-md"
+                        >
+                          <DropdownMenuItem
+                            onSelect={() => void handleDuplicate(board.id)}
+                            className="flex cursor-pointer items-center gap-2 rounded-lg px-2.5 py-1.5 text-xs focus:bg-[#222B24]"
+                          >
+                            <Copy className="h-3.5 w-3.5 text-[#A6B0A8]" />
+                            Duplicate
+                          </DropdownMenuItem>
+                          {can_edit && (
+                            <DropdownMenuItem
+                              onSelect={() => void handleArchiveToggle(item)}
+                              className="flex cursor-pointer items-center gap-2 rounded-lg px-2.5 py-1.5 text-xs text-[#D6C29F] focus:bg-[#222B24]"
+                            >
+                              {board.status === "archived" ? (
+                                <>
+                                  <ArchiveRestore className="h-3.5 w-3.5" />
+                                  Restore
+                                </>
+                              ) : (
+                                <>
+                                  <Archive className="h-3.5 w-3.5" />
+                                  Archive
+                                </>
+                              )}
+                            </DropdownMenuItem>
+                          )}
+                          {can_edit &&
+                            board.latest_published_version_number === 0 && (
                               <>
-                                <ArchiveRestore className="h-3.5 w-3.5" />
-                                Restore
-                              </>
-                            ) : (
-                              <>
-                                <Archive className="h-3.5 w-3.5" />
-                                Archive
+                                <DropdownMenuSeparator className="my-1 bg-white/10" />
+                                <DropdownMenuItem
+                                  onSelect={() => setDeleteTarget(item)}
+                                  className="flex cursor-pointer items-center gap-2 rounded-lg px-2.5 py-1.5 text-xs text-[#F4C2C2] focus:bg-[#D97373]/18"
+                                >
+                                  <Trash2 className="h-3.5 w-3.5" />
+                                  Delete Draft
+                                </DropdownMenuItem>
                               </>
                             )}
-                          </DropdownMenuItem>
-                        )}
-                        {can_edit &&
-                          board.latest_published_version_number === 0 && (
-                            <>
-                              <DropdownMenuSeparator className="my-1 bg-white/10" />
-                              <DropdownMenuItem
-                                onSelect={() => setDeleteTarget(item)}
-                                className="flex cursor-pointer items-center gap-2 rounded-lg px-2.5 py-1.5 text-xs text-[#F4C2C2] focus:bg-[#D97373]/18"
-                              >
-                                <Trash2 className="h-3.5 w-3.5" />
-                                Delete Draft
-                              </DropdownMenuItem>
-                            </>
-                          )}
-                      </DropdownMenuContent>
-                    </DropdownMenu>
+                        </DropdownMenuContent>
+                      </DropdownMenu>
+                    )}
                   </div>
                 </div>
               );

@@ -2,9 +2,11 @@ package server
 
 import (
 	"context"
+	"crypto/tls"
 	"errors"
 	"fmt"
 	"net/http"
+	"strings"
 	"time"
 
 	"github.com/newrelic/go-agent/v3/integrations/nrredis-v9"
@@ -14,6 +16,8 @@ import (
 	"github.com/tutorgrid/tutorgrid/internal/database"
 	"github.com/tutorgrid/tutorgrid/internal/lib/job"
 	loggerPkg "github.com/tutorgrid/tutorgrid/internal/logger"
+	"github.com/tutorgrid/tutorgrid/internal/media"
+	"github.com/tutorgrid/tutorgrid/internal/realtime"
 )
 
 type Server struct {
@@ -22,6 +26,8 @@ type Server struct {
 	LoggerService *loggerPkg.LoggerService
 	DB            *database.Database
 	Redis         *redis.Client
+	Centrifugo    *realtime.CentrifugoClient
+	Media         media.Adapter
 	httpServer    *http.Server
 	Job           *job.JobService
 }
@@ -32,23 +38,30 @@ func New(cfg *config.Config, logger *zerolog.Logger, loggerService *loggerPkg.Lo
 		return nil, fmt.Errorf("failed to initialize database: %w", err)
 	}
 
-	// Redis client with New Relic integration
-	redisClient := redis.NewClient(&redis.Options{
-		Addr: cfg.Redis.Address,
-	})
+	// Redis client with New Relic integration (supports password & TLS for production)
+	redisOpts := &redis.Options{
+		Addr:     cfg.Redis.Address,
+		Password: cfg.Redis.Password,
+	}
+	if cfg.Redis.TLS {
+		redisOpts.TLSConfig = &tls.Config{MinVersion: tls.VersionTLS12}
+	}
+	redisClient := redis.NewClient(redisOpts)
 
 	// Add New Relic Redis hooks if available
 	if loggerService != nil && loggerService.GetApplication() != nil {
 		redisClient.AddHook(nrredis.NewHook(redisClient.Options()))
 	}
 
-	// Test Redis connection
+	// Test Redis connection (fail-fast in staging/production)
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
 
 	if err := redisClient.Ping(ctx).Err(); err != nil {
-		logger.Error().Err(err).Msg("Failed to connect to Redis, continuing without Redis")
-		// Don't fail startup if Redis is unavailable
+		if strings.EqualFold(cfg.Primary.Env, "production") || strings.EqualFold(cfg.Primary.Env, "staging") {
+			return nil, fmt.Errorf("failed to connect to Redis in %s: %w", cfg.Primary.Env, err)
+		}
+		logger.Error().Err(err).Msg("Failed to connect to Redis, continuing without Redis in development")
 	}
 
 	// Durable background job service (NATS JetStream — ADR 0006)
@@ -64,12 +77,29 @@ func New(cfg *config.Config, logger *zerolog.Logger, loggerService *loggerPkg.Lo
 		return nil, err
 	}
 
+	centrifugoClient := realtime.NewCentrifugoClient(
+		cfg.Centrifugo.APIURL,
+		cfg.Centrifugo.WSURL,
+		cfg.Centrifugo.APIKey,
+		cfg.Centrifugo.TokenHMACSecret,
+		logger,
+	)
+
+	livekitAdapter := media.NewLiveKitAdapter(
+		cfg.LiveKit.URL,
+		cfg.LiveKit.APIKey,
+		cfg.LiveKit.APISecret,
+		logger,
+	)
+
 	server := &Server{
 		Config:        cfg,
 		Logger:        logger,
 		LoggerService: loggerService,
 		DB:            db,
 		Redis:         redisClient,
+		Centrifugo:    centrifugoClient,
+		Media:         livekitAdapter,
 		Job:           jobService,
 	}
 

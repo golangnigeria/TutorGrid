@@ -116,6 +116,22 @@ func (m *memoryObjectStore) ReadRange(_ context.Context, key string, start, endI
 	return cp, nil
 }
 
+func (m *memoryObjectStore) GetObjectStream(_ context.Context, key string, maxBytes int64) (io.ReadCloser, error) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	obj, ok := m.objects[key]
+	if !ok {
+		return nil, errors.New("not found")
+	}
+	cp := make([]byte, len(obj.data))
+	copy(cp, obj.data)
+	var r io.Reader = bytes.NewReader(cp)
+	if maxBytes > 0 {
+		r = io.LimitReader(r, maxBytes+1)
+	}
+	return io.NopCloser(r), nil
+}
+
 func (m *memoryObjectStore) DeleteObject(_ context.Context, key string) error {
 	m.mu.Lock()
 	defer m.mu.Unlock()

@@ -4,12 +4,14 @@ import { motion } from "motion/react";
 import {
   BookOpen,
   FolderOpen,
+  Gamepad2,
   Home,
   Layers,
   LayoutDashboard,
   MoreHorizontal,
   PenTool,
   Settings,
+  ShieldCheck,
 } from "lucide-react";
 import type { Role } from "@/lib/auth";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -17,6 +19,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 export interface MobileFooterDockProps {
   isAuthenticated: boolean;
   activeRole?: Role | null;
+  isPlatformAdmin?: boolean;
 }
 
 interface DockItem {
@@ -39,7 +42,11 @@ const unauthenticatedItems: DockItem[] = [
   { key: "engines", label: "Engines", to: "/#engines", icon: Layers },
 ];
 
-export function MobileFooterDock({ isAuthenticated, activeRole }: MobileFooterDockProps) {
+export function MobileFooterDock({
+  isAuthenticated,
+  activeRole,
+  isPlatformAdmin = false,
+}: MobileFooterDockProps) {
   const location = useLocation();
   const [moreOpen, setMoreOpen] = useState(false);
 
@@ -62,9 +69,16 @@ export function MobileFooterDock({ isAuthenticated, activeRole }: MobileFooterDo
   const moreItems: MoreMenuItem[] = canAccessStudio
     ? [
         {
+          key: "activities",
+          label: "Activities",
+          description: "Interactive games & live arenas",
+          to: "/activities",
+          icon: Gamepad2,
+        },
+        {
           key: "boards",
-          label: "Whiteboards",
-          description: "Multi-page visual teaching canvases",
+          label: "Boards",
+          description: "Whiteboards & live teaching sessions",
           to: "/boards",
           icon: PenTool,
         },
@@ -85,6 +99,20 @@ export function MobileFooterDock({ isAuthenticated, activeRole }: MobileFooterDo
       ]
     : [
         {
+          key: "activities",
+          label: "Activities",
+          description: "Join live games with a code",
+          to: "/activities",
+          icon: Gamepad2,
+        },
+        {
+          key: "boards",
+          label: "Boards",
+          description: "Shared & live whiteboards",
+          to: "/boards",
+          icon: PenTool,
+        },
+        {
           key: "settings",
           label: "Settings",
           description: "Teaching spaces & account",
@@ -92,6 +120,19 @@ export function MobileFooterDock({ isAuthenticated, activeRole }: MobileFooterDo
           icon: Settings,
         },
       ];
+
+  const resolvedMoreItems: MoreMenuItem[] = isPlatformAdmin
+    ? [
+        ...moreItems,
+        {
+          key: "admin",
+          label: "Admin Portal",
+          description: "Platform ops, credits, pilots & security",
+          to: "/admin",
+          icon: ShieldCheck,
+        },
+      ]
+    : moreItems;
 
   const items = isAuthenticated ? authenticatedItems : unauthenticatedItems;
 
@@ -110,7 +151,7 @@ export function MobileFooterDock({ isAuthenticated, activeRole }: MobileFooterDo
 
   const isMoreRouteActive =
     isAuthenticated &&
-    moreItems.some(
+    resolvedMoreItems.some(
       (mi) => location.pathname === mi.to || location.pathname.startsWith(`${mi.to}/`),
     );
 
@@ -186,7 +227,7 @@ export function MobileFooterDock({ isAuthenticated, activeRole }: MobileFooterDo
                 More
               </p>
               <div className="space-y-0.5">
-                {moreItems.map((mi) => {
+                {resolvedMoreItems.map((mi) => {
                   const Icon = mi.icon;
                   const active =
                     location.pathname === mi.to || location.pathname.startsWith(`${mi.to}/`);

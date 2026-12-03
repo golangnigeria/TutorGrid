@@ -72,3 +72,18 @@ tasks:
     cmds:
       - go mod tidy
       - go mod verify
+
+  prod:validate:
+    desc: Validate production Pxxl-linked VPS Docker Compose syntax
+    cmds:
+      - docker compose --env-file .env.production.example -f deployments/docker-compose.prod.yml config --quiet
+
+  db:backup:test:
+    desc: Rehearse PostgreSQL pg_dump backup against isolated tutorgrid_test ONLY (never dev)
+    cmds:
+      - powershell -NoProfile -Command "$u = (docker exec tutorgrid-postgres printenv POSTGRES_USER).Trim(); New-Item -ItemType Directory -Force -Path .tmp-backups | Out-Null; docker exec tutorgrid-postgres pg_dump -U $u -d tutorgrid_test -Fc -f /tmp/tutorgrid_test_backup.dump; docker cp tutorgrid-postgres:/tmp/tutorgrid_test_backup.dump .tmp-backups/tutorgrid_test_backup.dump; Write-Host 'Backup written to .tmp-backups/tutorgrid_test_backup.dump'"
+
+  db:restore:test:
+    desc: Rehearse PostgreSQL clean restore against isolated tutorgrid_test ONLY (never dev; preserves RLS/definer/immutable ACLs)
+    cmds:
+      - powershell -NoProfile -Command "$u = (docker exec tutorgrid-postgres printenv POSTGRES_USER).Trim(); docker cp .tmp-backups/tutorgrid_test_backup.dump tutorgrid-postgres:/tmp/tutorgrid_test_backup.dump; docker exec tutorgrid-postgres pg_restore -U $u -d tutorgrid_test --clean --if-exists /tmp/tutorgrid_test_backup.dump; Get-Content deployments/postgres/post-restore-acls.sql | docker exec -i tutorgrid-postgres psql -v ON_ERROR_STOP=1 -U $u -d tutorgrid_test; docker exec tutorgrid-postgres psql -U $u -d tutorgrid_test -c 'SELECT version FROM schema_version;'"

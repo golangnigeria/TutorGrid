@@ -138,6 +138,10 @@ func (h *ResourceHandler) GetDownloadURL(c echo.Context) error {
 			return errs.NewNotFoundError("Resource not found", false, nil)
 		case errors.Is(err, service.ErrResourceNotReady):
 			return errs.NewBadRequestError("Resource is not ready for download", false, nil, nil, nil)
+		case errors.Is(err, service.ErrResourceInfected):
+			return errs.NewForbiddenError("This file has been quarantined by malware scanning and cannot be downloaded.", false)
+		case errors.Is(err, service.ErrResourceScanPending):
+			return errs.NewForbiddenError("This file is still undergoing malware scanning and is not yet available to learners.", false)
 		default:
 			if h.server != nil && h.server.Logger != nil {
 				h.server.Logger.Error().Err(err).Msg("failed to sign download URL")
@@ -147,6 +151,37 @@ func (h *ResourceHandler) GetDownloadURL(c echo.Context) error {
 	}
 
 	return c.JSON(http.StatusOK, download)
+}
+
+func (h *ResourceHandler) Rescan(c echo.Context) error {
+	tc, ok := middleware.GetTenantContext(c)
+	if !ok {
+		return errs.NewForbiddenError("Tenant context required", false)
+	}
+
+	resourceID, err := uuid.Parse(c.Param("id"))
+	if err != nil {
+		return errs.NewBadRequestError("Invalid resource ID", false, nil, nil, nil)
+	}
+
+	res, err := h.resourceSvc.RequestRescan(c.Request().Context(), tc, resourceID)
+	if err != nil {
+		switch {
+		case errors.Is(err, repository.ErrResourceNotFound):
+			return errs.NewNotFoundError("Resource not found", false, nil)
+		case errors.Is(err, service.ErrResourceNotReady):
+			return errs.NewBadRequestError("Resource is not ready for scanning", false, nil, nil, nil)
+		case errors.Is(err, service.ErrResourceInfected):
+			return errs.NewForbiddenError("Quarantined infected files cannot be re-scanned; delete and upload a clean file.", false)
+		default:
+			if h.server != nil && h.server.Logger != nil {
+				h.server.Logger.Error().Err(err).Msg("failed to enqueue resource rescan")
+			}
+			return errs.NewInternalServerError()
+		}
+	}
+
+	return c.JSON(http.StatusAccepted, map[string]any{"resource": res})
 }
 
 func (h *ResourceHandler) Delete(c echo.Context) error {

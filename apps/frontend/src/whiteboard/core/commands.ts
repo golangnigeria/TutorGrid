@@ -3,6 +3,8 @@ import {
   clonePageWithFreshIDs,
   createUuid,
   createWhiteboardPage,
+  type ConnectorPort,
+  type LineArrowPayload,
   type WhiteboardDocument,
   type WhiteboardGroup,
   type WhiteboardObject,
@@ -30,6 +32,11 @@ export type WhiteboardCommand =
       name?: string;
       theme?: WhiteboardTheme;
       template?: WhiteboardTemplate;
+    }
+  | {
+      type: "page.append_many";
+      pages: WhiteboardPage[];
+      replace_if_single_blank?: boolean;
     }
   | {
       type: "page.rename";
@@ -117,6 +124,126 @@ export type WhiteboardCommand =
       permissions: Partial<WhiteboardObjectPermissions>;
     };
 
+function portAnchor(
+  box: WhiteboardObject,
+  port: ConnectorPort | undefined,
+  targetX: number,
+  targetY: number,
+): [number, number] {
+  const cx = box.x + box.width / 2;
+  const cy = box.y + box.height / 2;
+  if (port === "n") return [cx, box.y];
+  if (port === "s") return [cx, box.y + box.height];
+  if (port === "w") return [box.x, cy];
+  if (port === "e") return [box.x + box.width, cy];
+
+  const dx = targetX - cx;
+  const dy = targetY - cy;
+  if (Math.abs(dx) < 1e-4 && Math.abs(dy) < 1e-4) {
+    return [cx, cy];
+  }
+  const halfW = Math.max(8, box.width / 2);
+  const halfH = Math.max(8, box.height / 2);
+  const tx = Math.abs(dx) > 1e-4 ? halfW / Math.abs(dx) : Infinity;
+  const ty = Math.abs(dy) > 1e-4 ? halfH / Math.abs(dy) : Infinity;
+  const t = Math.min(tx, ty);
+  return [cx + dx * t, cy + dy * t];
+}
+
+/**
+ * Automatically updates snap-bound diagram/flowchart connectors (`from_object_id` / `to_object_id`)
+ * whenever a connected node moves, resizes, aligns, or is deleted.
+ */
+export function reconcileBoundConnectors(page: WhiteboardPage): WhiteboardPage {
+  const hasBound = page.objects.some((o) => {
+    if (o.type !== "line_arrow") return false;
+    const lp = o.payload as LineArrowPayload;
+    return Boolean(lp.from_object_id || lp.to_object_id);
+  });
+  if (!hasBound) return page;
+
+  const byId = new Map(page.objects.map((o) => [o.id, o]));
+  let changed = false;
+
+  const objects = page.objects.map((o) => {
+    if (o.type !== "line_arrow") return o;
+    const lp = o.payload as LineArrowPayload;
+    if (!lp.from_object_id && !lp.to_object_id) return o;
+
+    const fromNode = lp.from_object_id ? byId.get(lp.from_object_id) : undefined;
+    const toNode = lp.to_object_id ? byId.get(lp.to_object_id) : undefined;
+
+    if (!fromNode && !toNode) {
+      changed = true;
+      return {
+        ...o,
+        payload: { ...lp, from_object_id: undefined, to_object_id: undefined },
+      };
+    }
+
+    const absStartX = o.x + (lp.points[0] ?? 0);
+    const absStartY = o.y + (lp.points[1] ?? 0);
+    const absEndX = o.x + (lp.points[lp.points.length - 2] ?? o.width);
+    const absEndY = o.y + (lp.points[lp.points.length - 1] ?? o.height);
+
+    const toRefX = toNode ? toNode.x + toNode.width / 2 : absEndX;
+    const toRefY = toNode ? toNode.y + toNode.height / 2 : absEndY;
+    const fromRefX = fromNode ? fromNode.x + fromNode.width / 2 : absStartX;
+    const fromRefY = fromNode ? fromNode.y + fromNode.height / 2 : absStartY;
+
+    const [sx, sy] = fromNode
+      ? portAnchor(fromNode, lp.from_port, toRefX, toRefY)
+      : [absStartX, absStartY];
+    const [ex, ey] = toNode
+      ? portAnchor(toNode, lp.to_port, fromRefX, fromRefY)
+      : [absEndX, absEndY];
+
+    const pad = 12;
+    const minX = Number((Math.min(sx, ex) - pad).toFixed(2));
+    const minY = Number((Math.min(sy, ey) - pad).toFixed(2));
+    const width = Number(Math.max(24, Math.abs(ex - sx) + pad * 2).toFixed(2));
+    const height = Number(Math.max(24, Math.abs(ey - sy) + pad * 2).toFixed(2));
+    const nextPts = [
+      Number((sx - minX).toFixed(2)),
+      Number((sy - minY).toFixed(2)),
+      Number((ex - minX).toFixed(2)),
+      Number((ey - minY).toFixed(2)),
+    ];
+
+    const sameGeom =
+      Math.abs(o.x - minX) < 0.1 &&
+      Math.abs(o.y - minY) < 0.1 &&
+      Math.abs(o.width - width) < 0.1 &&
+      Math.abs(o.height - height) < 0.1 &&
+      lp.points.length === 4 &&
+      Math.abs(lp.points[0] - nextPts[0]) < 0.1 &&
+      Math.abs(lp.points[1] - nextPts[1]) < 0.1 &&
+      Math.abs(lp.points[2] - nextPts[2]) < 0.1 &&
+      Math.abs(lp.points[3] - nextPts[3]) < 0.1 &&
+      Boolean(fromNode) === Boolean(lp.from_object_id) &&
+      Boolean(toNode) === Boolean(lp.to_object_id);
+
+    if (sameGeom) return o;
+    changed = true;
+    return {
+      ...o,
+      x: minX,
+      y: minY,
+      width,
+      height,
+      rotation: 0,
+      payload: {
+        ...lp,
+        points: nextPts,
+        from_object_id: fromNode ? fromNode.id : undefined,
+        to_object_id: toNode ? toNode.id : undefined,
+      },
+    };
+  });
+
+  return changed ? { ...page, objects } : page;
+}
+
 function mapPage(
   doc: WhiteboardDocument,
   pageId: string,
@@ -126,7 +253,7 @@ function mapPage(
   const pages = doc.pages.map((p) => {
     if (p.id !== pageId) return p;
     changed = true;
-    return updater(p);
+    return reconcileBoundConnectors(updater(p));
   });
   return changed ? { ...doc, pages } : doc;
 }
@@ -156,6 +283,30 @@ export function applyWhiteboardCommand(
       return {
         ...doc,
         pages: [...doc.pages, newPage],
+      };
+    }
+
+    case "page.append_many": {
+      if (cmd.pages.length === 0) return doc;
+      const shouldReplace =
+        Boolean(cmd.replace_if_single_blank) &&
+        doc.pages.length === 1 &&
+        doc.pages[0].objects.length === 0;
+      const basePages = shouldReplace ? [] : sortByOrderKey(doc.pages);
+      const room = Math.max(0, 50 - basePages.length);
+      if (room === 0) return doc;
+
+      let cursor = basePages.at(-1)?.order_key ?? null;
+      const appended = cmd.pages.slice(0, room).map((pg) => {
+        cursor = generateKeyBetween(cursor, null);
+        return {
+          ...pg,
+          order_key: cursor,
+        };
+      });
+      return {
+        ...doc,
+        pages: [...basePages, ...appended],
       };
     }
 

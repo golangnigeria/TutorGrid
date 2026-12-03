@@ -22,6 +22,14 @@ func NewHealthHandler(s *server.Server) *HealthHandler {
 	}
 }
 
+// Liveness responds immediately for container/proxy liveness probes (/healthz).
+func (h *HealthHandler) Liveness(c echo.Context) error {
+	return c.JSON(http.StatusOK, map[string]interface{}{
+		"status":    "ok",
+		"timestamp": time.Now().UTC(),
+	})
+}
+
 func (h *HealthHandler) CheckHealth(c echo.Context) error {
 	start := time.Now()
 	logger := middleware.GetLogger(c).With().
@@ -83,6 +91,9 @@ func (h *HealthHandler) CheckHealth(c echo.Context) error {
 				"response_time": time.Since(redisStart).String(),
 				"error":         err.Error(),
 			}
+			if h.server.Config.Primary.Env == "production" || h.server.Config.Primary.Env == "staging" {
+				isHealthy = false
+			}
 			logger.Error().Err(err).Dur("response_time", time.Since(redisStart)).Msg("redis health check failed")
 			if h.server.LoggerService != nil && h.server.LoggerService.GetApplication() != nil {
 				h.server.LoggerService.GetApplication().RecordCustomEvent(
@@ -100,6 +111,16 @@ func (h *HealthHandler) CheckHealth(c echo.Context) error {
 				"response_time": time.Since(redisStart).String(),
 			}
 			logger.Info().Dur("response_time", time.Since(redisStart)).Msg("redis health check passed")
+		}
+	}
+
+	// Check NATS JetStream connectivity
+	if h.server.Job != nil {
+		if h.server.Job.IsConnected() {
+			checks["nats"] = map[string]interface{}{"status": "healthy"}
+		} else {
+			checks["nats"] = map[string]interface{}{"status": "unhealthy", "error": "disconnected"}
+			isHealthy = false
 		}
 	}
 

@@ -8,6 +8,10 @@ type Repositories struct {
 	Lesson          *LessonRepository
 	ReusableLibrary *ReusableLibraryRepository
 	Whiteboard      *WhiteboardRepository
+	Activity        *ActivityRepository
+	Collab          *CollabRepository
+	Admin           *AdminRepository
+	Billing         *BillingRepository
 }
 
 func NewRepositories(s *server.Server) *Repositories {
@@ -17,5 +21,9 @@ func NewRepositories(s *server.Server) *Repositories {
 		Lesson:          NewLessonRepository(s.DB.Pool),
 		ReusableLibrary: NewReusableLibraryRepository(s.DB.Pool),
 		Whiteboard:      NewWhiteboardRepository(s.DB.Pool),
+		Activity:        NewActivityRepository(s.DB.Pool),
+		Collab:          NewCollabRepository(s.DB.Pool),
+		Admin:           NewAdminRepository(s.DB.Pool),
+		Billing:         NewBillingRepository(s.DB.Pool),
 	}
 }

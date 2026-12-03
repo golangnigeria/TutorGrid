@@ -25,6 +25,7 @@ type LessonService struct {
 	repo           *repository.LessonRepository
 	resourceRepo   *repository.ResourceRepository
 	whiteboardRepo *repository.WhiteboardRepository
+	activityRepo   *repository.ActivityRepository
 	logger         *zerolog.Logger
 }
 
@@ -42,6 +43,10 @@ func NewLessonService(
 
 func (s *LessonService) SetWhiteboardRepository(repo *repository.WhiteboardRepository) {
 	s.whiteboardRepo = repo
+}
+
+func (s *LessonService) SetActivityRepository(repo *repository.ActivityRepository) {
+	s.activityRepo = repo
 }
 
 func isWorkspaceAdmin(role model.Role) bool {
@@ -312,6 +317,32 @@ func (s *LessonService) SaveDraft(
 				}
 				normBlocks[i].Payload = json.RawMessage(hydrated)
 			}
+		}
+	}
+
+	if s.activityRepo != nil {
+		for i, blk := range normBlocks {
+			if blk.BlockType != model.BlockTypeActivityRef {
+				continue
+			}
+			var p model.ActivityRefPayload
+			if err := json.Unmarshal(blk.Payload, &p); err != nil {
+				return model.LessonDocument{}, ErrInvalidBlockPayload
+			}
+			act, err := s.activityRepo.GetActivity(ctx, tc.TenantID, p.ActivityID)
+			if err != nil {
+				return model.LessonDocument{}, fmt.Errorf("%w: linked activity %s not found in workspace", ErrInvalidBlockPayload, p.ActivityID)
+			}
+			p.Title = act.Title
+			p.ActivityType = act.ActivityType
+			if act.LatestPublishedVersionID != nil {
+				p.ActivityVersionID = act.LatestPublishedVersionID
+			}
+			hydrated, err := json.Marshal(p)
+			if err != nil {
+				return model.LessonDocument{}, fmt.Errorf("lesson: hydrate activity_ref payload: %w", err)
+			}
+			normBlocks[i].Payload = json.RawMessage(hydrated)
 		}
 	}
 

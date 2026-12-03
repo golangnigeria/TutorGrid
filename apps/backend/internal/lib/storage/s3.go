@@ -34,6 +34,7 @@ type ObjectStore interface {
 	PresignGet(ctx context.Context, key, downloadFilename string, ttl time.Duration) (string, error)
 	HeadObject(ctx context.Context, key string) (ObjectInfo, error)
 	ReadRange(ctx context.Context, key string, start, endInclusive int64) ([]byte, error)
+	GetObjectStream(ctx context.Context, key string, maxBytes int64) (io.ReadCloser, error)
 	DeleteObject(ctx context.Context, key string) error
 	ObjectURL(key string) string
 }
@@ -170,6 +171,32 @@ func (s *B2Store) ReadRange(ctx context.Context, key string, start, endInclusive
 		return nil, fmt.Errorf("storage: read range body: %w", err)
 	}
 	return data, nil
+}
+
+type limitedReadCloser struct {
+	r io.Reader
+	c io.Closer
+}
+
+func (l *limitedReadCloser) Read(p []byte) (int, error) { return l.r.Read(p) }
+func (l *limitedReadCloser) Close() error               { return l.c.Close() }
+
+// GetObjectStream returns a bounded stream for server-side malware scanning (ADR 0009).
+func (s *B2Store) GetObjectStream(ctx context.Context, key string, maxBytes int64) (io.ReadCloser, error) {
+	out, err := s.client.GetObject(ctx, &s3.GetObjectInput{
+		Bucket: aws.String(s.bucket),
+		Key:    aws.String(key),
+	})
+	if err != nil {
+		return nil, fmt.Errorf("storage: get object stream: %w", err)
+	}
+	if maxBytes <= 0 {
+		return out.Body, nil
+	}
+	return &limitedReadCloser{
+		r: io.LimitReader(out.Body, maxBytes+1),
+		c: out.Body,
+	}, nil
 }
 
 // DeleteObject is idempotent: missing objects (NotFound / NoSuchKey) return nil.

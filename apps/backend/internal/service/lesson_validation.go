@@ -409,6 +409,8 @@ func ValidateDraftSectionsAndBlocks(
 			cleanPayload, err = ValidateTeacherNotePayload(b.Payload)
 		case model.BlockTypeWhiteboardRef:
 			_, cleanPayload, err = ValidateWhiteboardRefPayload(b.Payload)
+		case model.BlockTypeActivityRef:
+			_, cleanPayload, err = ValidateActivityRefPayload(b.Payload)
 		default:
 			err = fmt.Errorf("%w: unsupported block_type %q", ErrInvalidBlockPayload, b.BlockType)
 		}
@@ -783,6 +785,37 @@ func ValidateWhiteboardRefPayload(raw json.RawMessage) (model.WhiteboardRefPaylo
 	encoded, err := json.Marshal(p)
 	if err != nil {
 		return model.WhiteboardRefPayload{}, nil, fmt.Errorf("%w: marshal whiteboard_ref: %v", ErrInvalidBlockPayload, err)
+	}
+	return p, json.RawMessage(encoded), nil
+}
+
+func ValidateActivityRefPayload(raw json.RawMessage) (model.ActivityRefPayload, json.RawMessage, error) {
+	var p model.ActivityRefPayload
+	if err := json.Unmarshal(raw, &p); err != nil {
+		return model.ActivityRefPayload{}, nil, fmt.Errorf("%w: malformed activity_ref JSON: %v", ErrInvalidBlockPayload, err)
+	}
+	if p.ActivityID == uuid.Nil {
+		return model.ActivityRefPayload{}, nil, fmt.Errorf("%w: activity_id is required", ErrInvalidBlockPayload)
+	}
+	if p.ActivityType != "" && !p.ActivityType.Valid() {
+		return model.ActivityRefPayload{}, nil, fmt.Errorf("%w: unsupported activity_type %q", ErrInvalidBlockPayload, p.ActivityType)
+	}
+	if p.DefaultGameplayMode == "" {
+		p.DefaultGameplayMode = model.GameplayMasterySummit
+	} else if !p.DefaultGameplayMode.Valid() {
+		return model.ActivityRefPayload{}, nil, fmt.Errorf("%w: unsupported default_gameplay_mode %q", ErrInvalidBlockPayload, p.DefaultGameplayMode)
+	}
+	p.Title = strings.TrimSpace(p.Title)
+	if utf8.RuneCountInString(p.Title) > MaxLessonTitleLen {
+		return model.ActivityRefPayload{}, nil, fmt.Errorf("%w: activity_ref title exceeds %d characters", ErrInvalidBlockPayload, MaxLessonTitleLen)
+	}
+	p.Caption = strings.TrimSpace(p.Caption)
+	if utf8.RuneCountInString(p.Caption) > MaxCaptionLen {
+		return model.ActivityRefPayload{}, nil, fmt.Errorf("%w: activity_ref caption exceeds %d characters", ErrInvalidBlockPayload, MaxCaptionLen)
+	}
+	encoded, err := json.Marshal(p)
+	if err != nil {
+		return model.ActivityRefPayload{}, nil, fmt.Errorf("%w: marshal activity_ref: %v", ErrInvalidBlockPayload, err)
 	}
 	return p, json.RawMessage(encoded), nil
 }

@@ -66,3 +66,48 @@ export function computeFitViewport(
   const y = (stageHeight - pageHeight * zoom) / 2;
   return { x, y, zoom };
 }
+
+/**
+ * Computes an infinite-canvas viewport that cleanly frames all objects on a page,
+ * or centers neatly near world origin (0, 0) at 100% zoom when the canvas is empty.
+ */
+export function computeFitContentViewport(
+  objects: readonly WhiteboardObject[],
+  stageWidth: number,
+  stageHeight: number,
+  padding = 96,
+): WhiteboardViewport {
+  if (stageWidth <= 0 || stageHeight <= 0) {
+    return { x: 0, y: 0, zoom: 1 };
+  }
+  if (objects.length === 0) {
+    return {
+      x: Math.round(stageWidth * 0.12),
+      y: Math.round(stageHeight * 0.14),
+      zoom: 1,
+    };
+  }
+
+  let minX = Infinity;
+  let minY = Infinity;
+  let maxX = -Infinity;
+  let maxY = -Infinity;
+  for (const o of objects) {
+    if (o.x < minX) minX = o.x;
+    if (o.y < minY) minY = o.y;
+    if (o.x + Math.max(20, o.width) > maxX) maxX = o.x + Math.max(20, o.width);
+    if (o.y + Math.max(20, o.height) > maxY) maxY = o.y + Math.max(20, o.height);
+  }
+  const contentW = Math.max(200, maxX - minX);
+  const contentH = Math.max(160, maxY - minY);
+  const availW = Math.max(160, stageWidth - padding * 2);
+  const availH = Math.max(140, stageHeight - padding * 2);
+  const zoom = Math.max(0.2, Math.min(1.4, Math.min(availW / contentW, availH / contentH)));
+  const centerX = (minX + maxX) / 2;
+  const centerY = (minY + maxY) / 2;
+  return {
+    zoom,
+    x: stageWidth / 2 - centerX * zoom,
+    y: stageHeight / 2 - centerY * zoom,
+  };
+}

@@ -37,10 +37,11 @@ type TaskEnqueuer interface {
 }
 
 type TenancyService struct {
-	repo            *repository.TenancyRepository
-	enqueuer        TaskEnqueuer
-	frontendBaseURL string
-	logger          *zerolog.Logger
+	repo                *repository.TenancyRepository
+	enqueuer            TaskEnqueuer
+	frontendBaseURL     string
+	platformAdminEmails map[string]struct{}
+	logger              *zerolog.Logger
 }
 
 func NewTenancyService(
@@ -66,6 +67,18 @@ func (s *TenancyService) SetTaskEnqueuer(e TaskEnqueuer) {
 	s.enqueuer = e
 }
 
+// SetPlatformAdminEmails configures the lowercase allowlist of emails auto-promoted to platform admin on sign-in.
+func (s *TenancyService) SetPlatformAdminEmails(emails []string) {
+	m := make(map[string]struct{}, len(emails))
+	for _, raw := range emails {
+		normalized := strings.ToLower(strings.TrimSpace(raw))
+		if normalized != "" {
+			m[normalized] = struct{}{}
+		}
+	}
+	s.platformAdminEmails = m
+}
+
 func (s *TenancyService) UpsertUserBySubject(ctx context.Context, externalSubject, displayName, email string) (model.User, error) {
 	if strings.TrimSpace(externalSubject) == "" || strings.TrimSpace(email) == "" {
 		return model.User{}, errors.New("tenancy: external subject and email are required")
@@ -73,7 +86,9 @@ func (s *TenancyService) UpsertUserBySubject(ctx context.Context, externalSubjec
 	if strings.TrimSpace(displayName) == "" {
 		displayName = email
 	}
-	return s.repo.UpsertUserBySubject(ctx, externalSubject, displayName, email)
+	normalizedEmail := strings.ToLower(strings.TrimSpace(email))
+	_, promoteAdmin := s.platformAdminEmails[normalizedEmail]
+	return s.repo.UpsertUserBySubjectWithAdmin(ctx, externalSubject, displayName, email, promoteAdmin)
 }
 
 func (s *TenancyService) ListUserMemberships(ctx context.Context, userID uuid.UUID) ([]model.Membership, error) {

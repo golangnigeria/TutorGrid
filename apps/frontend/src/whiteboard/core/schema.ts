@@ -35,6 +35,8 @@ export type WhiteboardObjectType =
   | "geometry_tool"
   | "diagram_node"
   | "chart"
+  | "english_tiles"
+  | "sticker"
   | "resource_object"
   | "activity_object"
   | "assessment_ref";
@@ -53,13 +55,18 @@ export type StrokeToolKind = "pen" | "highlighter";
 export type TextFontFamily = "Inter" | "Fredoka" | "JetBrains Mono";
 export type TextFontWeight = "normal" | "medium" | "semibold" | "bold";
 export type TextFontStyle = "normal" | "italic";
+export type TextDecoration = "none" | "underline";
 export type TextAlign = "left" | "center" | "right";
+export type LineRouting = "straight" | "curved" | "elbow";
+export type ConnectorPort = "auto" | "n" | "e" | "s" | "w";
+export type CanvasMode = "infinite" | "frame";
 
 export interface WhiteboardPageBackground {
   theme: WhiteboardTheme;
   grid: WhiteboardGrid;
   grid_size: number;
   template: WhiteboardTemplate;
+  canvas_mode?: CanvasMode;
 }
 
 export interface WhiteboardGroup {
@@ -98,6 +105,11 @@ export interface ShapePayload {
   label?: string;
   label_color?: string;
   label_font_size?: number;
+  font_family?: TextFontFamily;
+  font_weight?: TextFontWeight;
+  font_style?: TextFontStyle;
+  text_decoration?: TextDecoration;
+  text_align?: TextAlign;
 }
 
 export interface LineArrowPayload {
@@ -108,6 +120,11 @@ export interface LineArrowPayload {
   dash?: number[];
   rough_seed?: number;
   label?: string;
+  routing?: LineRouting;
+  from_object_id?: string;
+  to_object_id?: string;
+  from_port?: ConnectorPort;
+  to_port?: ConnectorPort;
 }
 
 export interface TextPayload {
@@ -116,10 +133,225 @@ export interface TextPayload {
   font_size: number;
   font_weight: TextFontWeight;
   font_style: TextFontStyle;
+  text_decoration?: TextDecoration;
   text_align: TextAlign;
   color: string;
   background_color?: string;
   padding: number;
+}
+
+export interface WhiteboardMathEquationPayload {
+  latex: string;
+  display_mode: "block" | "inline";
+  font_size: number;
+  font_weight?: TextFontWeight;
+  font_style?: TextFontStyle;
+  color: string;
+  background_color?: string;
+  caption?: string;
+}
+
+export interface NumberLineMarker {
+  id: string;
+  value: number;
+  label: string;
+  color: string;
+}
+
+export interface NumberLineJump {
+  id: string;
+  from: number;
+  to: number;
+  label: string;
+  color: string;
+}
+
+export interface NumberLinePayload {
+  min: number;
+  max: number;
+  step: number;
+  mode: "integers" | "fractions" | "decimals";
+  denominator: number;
+  color: string;
+  accent_color: string;
+  font_family?: TextFontFamily;
+  font_weight?: TextFontWeight;
+  font_style?: TextFontStyle;
+  show_labels: boolean;
+  markers: NumberLineMarker[];
+  jumps: NumberLineJump[];
+}
+
+export interface CoordinatePoint {
+  id: string;
+  x: number;
+  y: number;
+  label: string;
+  color: string;
+}
+
+export interface CoordinateFunction {
+  id: string;
+  expression: string;
+  label: string;
+  color: string;
+  visible: boolean;
+}
+
+export interface CoordinatePlanePayload {
+  x_min: number;
+  x_max: number;
+  y_min: number;
+  y_max: number;
+  grid_step: number;
+  show_grid: boolean;
+  show_labels: boolean;
+  axis_color: string;
+  grid_color: string;
+  points: CoordinatePoint[];
+  functions: CoordinateFunction[];
+}
+
+export type GeometryToolKind =
+  | "ruler"
+  | "protractor"
+  | "polygon"
+  | "fraction_bar";
+
+export interface GeometryToolPayload {
+  tool_kind: GeometryToolKind;
+  units: "cm" | "in";
+  length_units: number;
+  angle_deg: number;
+  vertices?: number[][];
+  show_measurements: boolean;
+  numerator: number;
+  denominator: number;
+  accent_color: string;
+  stroke_color: string;
+  font_family?: TextFontFamily;
+  font_weight?: TextFontWeight;
+  font_style?: TextFontStyle;
+  label?: string;
+}
+
+export type DiagramNodeKind =
+  | "process"
+  | "decision"
+  | "start_end"
+  | "mind_root"
+  | "mind_branch"
+  | "callout";
+
+export interface DiagramNodePayload {
+  node_kind: DiagramNodeKind;
+  title: string;
+  subtitle?: string;
+  fill: string;
+  stroke: string;
+  text_color: string;
+  font_family?: TextFontFamily;
+  font_size?: number;
+  font_weight?: TextFontWeight;
+  font_style?: TextFontStyle;
+  text_decoration?: TextDecoration;
+  text_align?: TextAlign;
+}
+
+export type ChartKind = "bar" | "line" | "pie";
+
+export interface ChartDataPoint {
+  label: string;
+  value: number;
+  color: string;
+}
+
+export interface ChartPayload {
+  chart_kind: ChartKind;
+  title: string;
+  x_label?: string;
+  y_label?: string;
+  font_family?: TextFontFamily;
+  font_weight?: TextFontWeight;
+  font_style?: TextFontStyle;
+  text_color?: string;
+  show_values: boolean;
+  show_legend: boolean;
+  data: ChartDataPoint[];
+}
+
+export interface EnglishWordTile {
+  id: string;
+  text: string;
+  pos: string;
+  syllables: string[];
+  highlighted: boolean;
+}
+
+export interface EnglishTilesPayload {
+  sentence: string;
+  mode: "grammar" | "syllables" | "both";
+  show_pos_colors: boolean;
+  speech_rate: number;
+  font_family?: TextFontFamily;
+  font_weight?: TextFontWeight;
+  font_style?: TextFontStyle;
+  tiles: EnglishWordTile[];
+}
+
+export type EducationalStickerId =
+  | "owl_mentor"
+  | "microscope"
+  | "rocket"
+  | "atom"
+  | "book_stack"
+  | "globe"
+  | "trophy"
+  | "lightbulb"
+  | "compass"
+  | "leaf_sprout"
+  | "music_note"
+  | "sun_beam"
+  | "apple_fresh"
+  | "dna_helix"
+  | "pencil_hero"
+  | "check_badge";
+
+export interface StickerPayload {
+  sticker_id: EducationalStickerId;
+  label?: string;
+  accent_color: string;
+  font_family?: TextFontFamily;
+  font_weight?: TextFontWeight;
+  font_style?: TextFontStyle;
+  text_color?: string;
+  show_label: boolean;
+}
+
+export interface ResourceObjectPayload {
+  resource_id: string;
+  filename: string;
+  content_type: string;
+  size_bytes: number;
+  caption?: string;
+  presentation_cue?: string;
+  accent_color?: string;
+}
+
+export interface ActivityObjectPayload {
+  activity_id: string;
+  activity_version_id?: string | null;
+  activity_type:
+    | "quick_quiz"
+    | "sort_match"
+    | "fill_blank"
+    | "memory_match"
+    | "diagram_label";
+  title: string;
+  instructions?: string;
+  accent_color?: string;
+  active_run_id?: string | null;
+  config_snapshot?: Record<string, unknown>;
 }
 
 export type WhiteboardObjectPayload =
@@ -127,6 +359,16 @@ export type WhiteboardObjectPayload =
   | ShapePayload
   | LineArrowPayload
   | TextPayload
+  | WhiteboardMathEquationPayload
+  | NumberLinePayload
+  | CoordinatePlanePayload
+  | GeometryToolPayload
+  | DiagramNodePayload
+  | ChartPayload
+  | EnglishTilesPayload
+  | StickerPayload
+  | ResourceObjectPayload
+  | ActivityObjectPayload
   | Record<string, unknown>;
 
 export interface WhiteboardObject<
@@ -144,6 +386,7 @@ export interface WhiteboardObject<
   locked: boolean;
   group_id?: string | null;
   style_mode: WhiteboardStyleMode;
+  created_by?: string;
   permissions: WhiteboardObjectPermissions;
   field_clocks?: Record<string, string>;
   payload: P;
@@ -372,6 +615,7 @@ export function createWhiteboardPage(opts?: {
       grid,
       grid_size: 32,
       template,
+      canvas_mode: "infinite",
     },
     groups: [],
     objects,

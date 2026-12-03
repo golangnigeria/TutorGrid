@@ -1,4 +1,5 @@
 import type {
+  ActivityRefPayload,
   CodeSnippetPayload,
   LessonBlock,
   LessonBlockPayload,
@@ -19,6 +20,7 @@ import { TableBlockEditor } from "@/components/studio/blocks/TableBlockEditor";
 import { WorkedExampleBlockEditor } from "@/components/studio/blocks/WorkedExampleBlockEditor";
 import { TeacherNoteBlockEditor } from "@/components/studio/blocks/TeacherNoteBlockEditor";
 import { WhiteboardRefBlockCard } from "@/components/studio/blocks/WhiteboardRefBlockCard";
+import { ActivityRefBlockCard } from "@/components/studio/blocks/ActivityRefBlockCard";
 
 interface BlockRendererProps {
   block: LessonBlock;
@@ -29,6 +31,7 @@ interface BlockRendererProps {
   onChangePayload?: (next: LessonBlockPayload) => void;
   onReplaceAttachment?: () => void;
   onReplaceWhiteboard?: () => void;
+  onReplaceActivity?: () => void;
 }
 
 const noop = () => {};
@@ -42,6 +45,7 @@ export function BlockRenderer({
   onChangePayload = noop,
   onReplaceAttachment = noop,
   onReplaceWhiteboard,
+  onReplaceActivity,
 }: BlockRendererProps) {
   if (audience === "learner" && block.block_type === "teacher_note") {
     return null;
@@ -118,6 +122,17 @@ export function BlockRenderer({
           audience={audience}
           onChange={(next) => onChangePayload(next)}
           onReplaceBoard={onReplaceWhiteboard}
+        />
+      );
+    case "activity_ref":
+      return (
+        <ActivityRefBlockCard
+          payload={block.payload as ActivityRefPayload}
+          lessonId={lessonId}
+          editable={editable}
+          audience={audience}
+          onChange={(next) => onChangePayload(next)}
+          onReplaceActivity={onReplaceActivity}
         />
       );
     default:

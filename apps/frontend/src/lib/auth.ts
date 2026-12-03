@@ -6,6 +6,7 @@ export interface AuthUser {
   id: string;
   email: string;
   display_name: string;
+  is_platform_admin: boolean;
 }
 
 export interface Membership {
@@ -13,6 +14,9 @@ export interface Membership {
   tenant_name: string;
   tenant_slug: string;
   role: Role;
+  tenant_status?: "active" | "suspended";
+  plan_tier?: "free" | "founding_pilot" | "credit_pack" | "center_pass";
+  live_credit_minutes_balance?: number;
 }
 
 export interface MeResponse {

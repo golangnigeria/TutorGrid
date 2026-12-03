@@ -80,6 +80,7 @@ const (
 	BlockTypeWorkedExample      BlockType = "worked_example"
 	BlockTypeTeacherNote        BlockType = "teacher_note"
 	BlockTypeWhiteboardRef      BlockType = "whiteboard_ref"
+	BlockTypeActivityRef        BlockType = "activity_ref"
 )
 
 func (b BlockType) Valid() bool {
@@ -91,7 +92,8 @@ func (b BlockType) Valid() bool {
 		BlockTypeTable,
 		BlockTypeWorkedExample,
 		BlockTypeTeacherNote,
-		BlockTypeWhiteboardRef:
+		BlockTypeWhiteboardRef,
+		BlockTypeActivityRef:
 		return true
 	default:
 		return false
@@ -244,6 +246,16 @@ type WhiteboardRefPayload struct {
 	PageCount       int       `json:"page_count"`
 	Caption         string    `json:"caption"`
 	PresentationCue string    `json:"presentation_cue"`
+}
+
+// ActivityRefPayload links a prepared declarative Educational Activity into a Lesson Studio section.
+type ActivityRefPayload struct {
+	ActivityID          uuid.UUID            `json:"activity_id"`
+	ActivityVersionID   *uuid.UUID           `json:"activity_version_id,omitempty"`
+	ActivityType        ActivityType         `json:"activity_type"`
+	Title               string               `json:"title"`
+	DefaultGameplayMode ActivityGameplayMode `json:"default_gameplay_mode,omitempty"`
+	Caption             string               `json:"caption,omitempty"`
 }
 
 // ResourceRefInfo conveys live availability and scan status of an attached Backblaze B2 resource.

@@ -1,6 +1,7 @@
 import { API_URL } from "@/config/env";
 import { AuthApiError } from "@/lib/auth";
 import type { MalwareScanStatus } from "@/lib/resources";
+import type { ActivityGameplayMode, ActivityType } from "@/lib/activities";
 
 export type DensityMode = "early_learners" | "primary" | "middle" | "high_school";
 export type LessonStatus = "draft" | "published" | "archived";
@@ -21,7 +22,8 @@ export type BlockType =
   | "table"
   | "worked_example"
   | "teacher_note"
-  | "whiteboard_ref";
+  | "whiteboard_ref"
+  | "activity_ref";
 
 export type TeacherNoteType = "prep" | "pacing" | "differentiation" | "answer_key";
 
@@ -135,6 +137,15 @@ export interface WhiteboardRefPayload {
   presentation_cue: string;
 }
 
+export interface ActivityRefPayload {
+  activity_id: string;
+  activity_version_id?: string | null;
+  activity_type: ActivityType;
+  title: string;
+  default_gameplay_mode?: ActivityGameplayMode;
+  caption?: string;
+}
+
 export type LessonBlockPayload =
   | TiptapJSONDoc
   | ResourceAttachmentPayload
@@ -143,7 +154,8 @@ export type LessonBlockPayload =
   | TablePayload
   | WorkedExamplePayload
   | TeacherNotePayload
-  | WhiteboardRefPayload;
+  | WhiteboardRefPayload
+  | ActivityRefPayload;
 
 export interface LessonBlock {
   id: string;
@@ -333,6 +345,8 @@ export function blockTypeLabel(blockType: BlockType): string {
       return "Teacher Only Note";
     case "whiteboard_ref":
       return "Educational Whiteboard";
+    case "activity_ref":
+      return "Activity / Game";
   }
 }
 

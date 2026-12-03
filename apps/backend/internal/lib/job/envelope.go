@@ -13,10 +13,13 @@ const (
 	SubjectJobsWildcard          = "tutorgrid.jobs.>"
 	SubjectEmailWildcard         = "tutorgrid.jobs.email.>"
 	SubjectResourcesWildcard     = "tutorgrid.jobs.resources.>"
+	SubjectCollabWildcard        = "tutorgrid.jobs.collab.>"
 	SubjectEmailWelcome          = "tutorgrid.jobs.email.welcome"
 	SubjectEmailTenantInvitation = "tutorgrid.jobs.email.tenant_invitation"
 	SubjectResourceDelete        = "tutorgrid.jobs.resources.delete"
 	SubjectResourceCleanup       = "tutorgrid.jobs.resources.cleanup_pending"
+	SubjectResourceScan          = "tutorgrid.jobs.resources.scan"
+	SubjectCollabCompact         = "tutorgrid.jobs.collab.compact"
 
 	CurrentSchemaVersion = 1
 )

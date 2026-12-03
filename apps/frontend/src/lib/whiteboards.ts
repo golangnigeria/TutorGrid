@@ -1,5 +1,6 @@
 import { API_URL } from "@/config/env";
 import { AuthApiError } from "@/lib/auth";
+import type { ResourceRefInfo } from "@/lib/lessons";
 import type {
   WhiteboardDensityMode,
   WhiteboardDocument,
@@ -14,6 +15,8 @@ export interface WhiteboardBoard {
   created_by_user_id: string;
   updated_by_user_id: string;
   lesson_id?: string | null;
+  source_lesson_version_id?: string | null;
+  source_lesson_version_number?: number | null;
   title: string;
   description: string;
   subject: string;
@@ -38,6 +41,7 @@ export interface WhiteboardListItem {
 export interface WhiteboardBoardDetail {
   board: WhiteboardBoard;
   document: WhiteboardDocument;
+  resource_availability?: Record<string, ResourceRefInfo>;
   can_edit: boolean;
 }
 
@@ -64,6 +68,7 @@ export interface WhiteboardVersionSummary {
 export interface WhiteboardVersionDetail {
   version: WhiteboardVersionSummary;
   snapshot: WhiteboardSnapshot;
+  resource_availability?: Record<string, ResourceRefInfo>;
 }
 
 export interface CreateWhiteboardInput {
@@ -73,6 +78,8 @@ export interface CreateWhiteboardInput {
   grade_band?: string;
   density_mode?: WhiteboardDensityMode;
   lesson_id?: string | null;
+  source_lesson_version_id?: string | null;
+  source_lesson_version_number?: number | null;
   template?: WhiteboardTemplate;
   theme?: WhiteboardTheme;
   document?: WhiteboardDocument;
@@ -86,6 +93,8 @@ export interface SaveWhiteboardDraftInput {
   grade_band: string;
   density_mode: WhiteboardDensityMode;
   lesson_id?: string | null;
+  source_lesson_version_id?: string | null;
+  source_lesson_version_number?: number | null;
   document: WhiteboardDocument;
 }
 

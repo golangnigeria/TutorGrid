@@ -46,6 +46,15 @@ func MigrateConn(ctx context.Context, logger *zerolog.Logger, conn *pgx.Conn) er
 	return MigrateConnTo(ctx, logger, conn, -1)
 }
 
+// CurrentMigrationVersion returns the currently applied tern schema version on conn.
+func CurrentMigrationVersion(ctx context.Context, conn *pgx.Conn) (int32, error) {
+	m, err := tern.NewMigrator(ctx, conn, "schema_version")
+	if err != nil {
+		return 0, fmt.Errorf("constructing database migrator: %w", err)
+	}
+	return m.GetCurrentVersion(ctx)
+}
+
 // MigrateConnTo runs embedded tern migrations to targetVersion (-1 migrates to latest).
 func MigrateConnTo(ctx context.Context, logger *zerolog.Logger, conn *pgx.Conn, targetVersion int32) error {
 	m, err := tern.NewMigrator(ctx, conn, "schema_version")

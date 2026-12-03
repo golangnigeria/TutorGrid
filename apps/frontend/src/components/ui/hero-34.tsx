@@ -10,13 +10,13 @@ import {
   Eye,
   Gamepad2,
   Layers,
-  Lock,
   Paperclip,
   PenTool,
   ShieldCheck,
   Sigma,
   Video,
 } from "lucide-react";
+import { PublicFooter } from "@/components/public/PublicFooter";
 
 type EngineTabId = "lesson_studio" | "whiteboard" | "activity" | "classroom";
 
@@ -24,7 +24,6 @@ interface EngineShowcase {
   id: EngineTabId;
   label: string;
   badge: string;
-  badgeTone: "live" | "upcoming";
   icon: typeof BookOpen;
   headline: string;
   summary: string;
@@ -38,14 +37,13 @@ const ENGINE_SHOWCASES: EngineShowcase[] = [
     id: "lesson_studio",
     label: "Lesson Studio",
     badge: "Available Now",
-    badgeTone: "live",
     icon: BookOpen,
     headline: "Structured Pre-K–12 instructional authoring",
     summary:
-      "Author reusable, versioned lessons with 2-level outlines, typed STEM and pedagogical blocks, attached reference files, and live Teacher vs. Learner previews.",
+      "Author reusable, versioned lessons with 2-level outlines, typed STEM and pedagogical blocks, attached reference files, embedded whiteboards, activities, and live Teacher vs. Learner previews.",
     highlights: [
-      "7 typed content blocks: Rich Text, KaTeX Math, Syntax Code, Tables, Worked Examples, Private Teacher Notes & Reference Files",
-      "Immutable published snapshots (v1, v2...) with Restore-to-Draft so live classrooms never mutate prepared lessons",
+      "Typed content blocks: Rich Text, KaTeX Math, Syntax Code, Tables, Worked Examples, Private Teacher Notes, Reference Files, Whiteboards & Activities",
+      "Immutable published snapshots (v1, v2...) with Restore-to-Draft so live teaching never mutates prepared curriculum",
       "Pre-K–12 age-adaptive density modes plus Document & keyboard-navigable Slide Deck previews",
       "Personal & workspace-shared reusable templates, sections, and blocks (deep-copied safely on insert)",
     ],
@@ -60,70 +58,67 @@ const ENGINE_SHOWCASES: EngineShowcase[] = [
   {
     id: "whiteboard",
     label: "Whiteboard Engine",
-    badge: "Available Now (5a)",
-    badgeTone: "live",
+    badge: "Available Now",
     icon: PenTool,
-    headline: "Multi-page educational whiteboard built for classrooms",
+    headline: "Multi-page collaborative whiteboard built for classrooms",
     summary:
-      "A TutorGrid-owned canonical whiteboard-core engine on Konva.js with smooth freehand ink, RoughJS hand-drawn mode, isolated page surfaces, templates, and immutable published snapshots.",
+      "A TutorGrid-owned canonical whiteboard-core engine on Konva.js with typed STEM & ELA primitives, smooth freehand ink, RoughJS sketch mode, Backblaze B2 file placement, and 6 server-enforced live collaboration modes.",
     highlights: [
       "Renderer-independent canonical whiteboard-core schema with multi-page navigation, grouping, locking, alignment & layers",
-      "Isolated Dark Slate, Warm Paper & Chalkboard surfaces with math grids, ruled writing lines, coordinate planes & 4-panel storyboards",
-      "Clean vector or RoughJS hand-sketch shapes, arrows, pressure-aware ink, and camera-synced inline text editing",
-      "Prepared board snapshots embedded inside Lesson Studio today; educational primitives (5b), activities (5c) & live collaboration (5d) next",
+      "Typed educational primitives: KaTeX equations, number lines, graphing, ruler/protractor/angle polygons, fraction bars, flowcharts, charts, English NLP tiles with speech & MIT stickers",
+      "6 live classroom collaboration modes: Teacher-Only, View-Only, Annotate, Selected Objects, Individual & Group Learner Workspaces",
+      "Prepared board vs. Live Session isolation with explicit Save Copy Back so classroom ink never overwrites source boards",
     ],
     schematicTitle: "Prepared vs. Live Board Isolation",
     schematicRows: [
       { label: "Canonical whiteboard-core Engine", meta: "Konva + RoughJS + Freehand", accent: true },
-      { label: "Immutable Published Versions", meta: "v1 · v2 · Lesson-linked", accent: true },
-      { label: "Object-Level Classroom Permissions", meta: "Schema ready for live sync" },
-      { label: "Live Session & Learner Copies", meta: "Centrifugo + Go Core (5d)" },
+      { label: "Typed Educational Primitives", meta: "Math · Graph · Geom · ELA · Charts", accent: true },
+      { label: "Go-Authoritative Collaboration Core", meta: "Centrifugo + Hybrid Op-CRDT" },
+      { label: "Live Session & Learner Workspaces", meta: "6 Server-Enforced Modes", accent: true },
     ],
   },
   {
     id: "activity",
-    label: "Activity Engine",
-    badge: "Phase 5",
-    badgeTone: "upcoming",
+    label: "Activity & Game Engine",
+    badge: "Available Now",
     icon: Gamepad2,
-    headline: "Safe, declarative educational games & practice",
+    headline: "Safe, declarative educational games & live arenas",
     summary:
-      "Embed interactive classroom activities directly inside lessons using controlled, schema-validated templates—never executing arbitrary uploaded code in learner browsers.",
+      "Build and run interactive classroom games across 5 declarative types and 3 engaging modes — Mastery Summit, Team Battle, and Classic Sprint — with zero arbitrary code execution in learner browsers.",
     highlights: [
-      "Declarative configuration runtime with zero arbitrary third-party script execution",
-      "Configure and preview activities directly inside Lesson Studio before teaching",
-      "Launch individual learner practice or teacher-led shared classroom rounds",
-      "Server-validated, idempotent result persistence with clean teacher review",
+      "5 declarative activity types: Quiz Arena, Memory & Pair Match, Bucket Sorting, Fill-in-the-Blank, and Sequence Ordering",
+      "3 live game modes with PixiJS animations, streaks, spaced-repetition Redemption Rounds, and classroom Power-Ups",
+      "Launch directly inside Live Whiteboards, attach to Lessons, or share a 6-character Join Code for standalone play",
+      "Server-authoritative scoring, idempotent step submission, and clean teacher accuracy review",
     ],
     schematicTitle: "Controlled Activity Runtime",
     schematicRows: [
-      { label: "Declarative Activity Templates", meta: "Quiz · Matching · Sorting", accent: true },
-      { label: "Sandboxed Browser Execution", meta: "Zero untrusted teacher code" },
-      { label: "Classroom Launch Modes", meta: "Individual & Teacher-Led" },
-      { label: "Idempotent Result Persistence", meta: "Server-validated scoring" },
+      { label: "5 Declarative Activity Templates", meta: "Quiz · Match · Sort · Blanks · Order", accent: true },
+      { label: "PixiJS Animated Game Modes", meta: "Mastery Summit · Team Battle", accent: true },
+      { label: "Zero Untrusted Code Execution", meta: "Schema-validated components" },
+      { label: "Idempotent Server Scoring", meta: "Streaks · Accuracy · Review" },
     ],
   },
   {
     id: "classroom",
-    label: "Live Classroom",
-    badge: "Phase 4",
-    badgeTone: "upcoming",
+    label: "Live Delivery",
+    badge: "Available Now",
     icon: Video,
-    headline: "Real-time delivery pinned to published lessons",
+    headline: "Real-time audio, video & collaboration in one tab",
     summary:
-      "Deliver lessons, collaborative whiteboards, and educational activities together over LiveKit audio/video with server-enforced tenant boundaries and participant controls.",
+      "Deliver live teaching right on top of your interactive whiteboard with LiveKit WebRTC audio/video, Centrifugo real-time state, and backend-enforced participant media permissions.",
     highlights: [
-      "Every live session pins an immutable published lesson version for reliable delivery",
-      "LiveKit real-time audio, video, and screen sharing with short-lived backend tokens",
-      "Guided teacher-paced navigation or free learner exploration modes",
-      "Server-controlled learner media permissions and tenant-isolated session access",
+      "LiveKit WebRTC audio, video, and screen sharing minted via short-lived backend tokens",
+      "Teachers control learner mic, camera, screen share, and board interaction modes in real time",
+      "Zero tab-switching between Zoom, Miro, Kahoot, and Google Docs during live sessions",
+      "Strict PostgreSQL FORCE RLS tenant boundaries and Cloudmersive malware scanning on shared files",
     ],
     schematicTitle: "Live Session Delivery Stack",
     schematicRows: [
-      { label: "Pinned Published Lesson Snapshot", meta: "Immutable vN reference", accent: true },
-      { label: "LiveKit Cloud Audio / Video", meta: "Backend-minted short tokens" },
-      { label: "Presence & Guided Navigation", meta: "Centrifugo realtime events" },
-      { label: "Tenant-Isolated Access Control", meta: "PostgreSQL FORCE RLS + RBAC" },
+      { label: "LiveKit Cloud Audio / Video", meta: "Backend-minted short tokens", accent: true },
+      { label: "Centrifugo Realtime Presence", meta: "Ephemeral cursors & sync" },
+      { label: "Server-Controlled Permissions", meta: "Grant/revoke media & board" },
+      { label: "Tenant-Isolated Access Control", meta: "PostgreSQL FORCE RLS + RBAC", accent: true },
     ],
   },
 ];
@@ -183,7 +178,7 @@ export function Hero34() {
           className="inline-flex items-center gap-1.5 rounded-full border border-[#D6C29F]/35 bg-[#181F1A]/80 px-3 py-1 text-xs font-medium text-[#D6C29F] backdrop-blur-md"
         >
           <Layers className="h-3.5 w-3.5" aria-hidden="true" />
-          TutorGrid Circle · Pre-K through Grade 12
+          TutorGrid Circle · Author Free Forever · Pre-K through Grade 12
         </motion.span>
 
         <motion.h1
@@ -210,8 +205,9 @@ export function Hero34() {
             variants={bodyItemVariants}
             className="max-w-xl text-base leading-relaxed text-[#E3E1D8] sm:text-lg"
           >
-            Bring Lesson Studio, Whiteboard Engine, Educational Activities, and Live Classroom
-            together in one calm, tenant-isolated workspace for tutors and schools.
+            Replace your four-tab duct-tape stack. Bring Lesson Studio, Collaborative Whiteboard,
+            Interactive Educational Games, and Live Audio/Video together in one calm workspace —
+            with zero per-seat subscription tax.
           </motion.p>
 
           <motion.div
@@ -222,8 +218,14 @@ export function Hero34() {
               to="/sign-in"
               className="group inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#8FAF94] px-5 py-2.5 text-sm font-semibold text-[#101411] transition-colors hover:bg-[#A3C2A8] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D6C29F]"
             >
-              Sign in to Workspace
+              Start Teaching Free
               <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+            </Link>
+            <Link
+              to="/pricing"
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-[#D6C29F]/35 bg-[#181F1A]/82 px-4 py-2.5 text-sm font-medium text-[#D6C29F] backdrop-blur-md transition-colors hover:border-[#D6C29F]/60 hover:bg-[#222B24]/85"
+            >
+              Pricing &amp; Live Credits
             </Link>
             <button
               type="button"
@@ -231,7 +233,7 @@ export function Hero34() {
               className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-xl border border-[#F3F0E8]/20 bg-[#181F1A]/78 px-4 py-2.5 text-sm font-medium text-[#F3F0E8] backdrop-blur-md transition-colors hover:border-[#D6C29F]/45 hover:bg-[#222B24]/85"
             >
               <span>Explore Engines</span>
-              <ArrowDown className="h-4 w-4 text-[#D6C29F]" aria-hidden="true" />
+              <ArrowDown className="h-4 w-4 text-[#8FAF94]" aria-hidden="true" />
             </button>
           </motion.div>
 
@@ -241,15 +243,15 @@ export function Hero34() {
           >
             <span className="inline-flex items-center gap-1.5">
               <Sigma className="h-3.5 w-3.5 text-[#8FAF94]" aria-hidden="true" />
-              KaTeX Math &amp; STEM Blocks
+              5 Free Starter Live Hours Included
             </span>
             <span className="inline-flex items-center gap-1.5">
               <Code2 className="h-3.5 w-3.5 text-[#8FAF94]" aria-hidden="true" />
-              Syntax Code &amp; Worked Examples
+              Rollover Live Credits · Pooled for Teams
             </span>
             <span className="inline-flex items-center gap-1.5">
               <ShieldCheck className="h-3.5 w-3.5 text-[#D6C29F]" aria-hidden="true" />
-              PostgreSQL FORCE RLS Tenant Isolation
+              PostgreSQL FORCE RLS + Malware Scanning
             </span>
           </motion.div>
         </motion.div>
@@ -290,14 +292,8 @@ export function Hero34() {
                     />
                     <span className="truncate text-xs font-semibold">{engine.label}</span>
                   </div>
-                  <span
-                    className={`hidden shrink-0 rounded-full px-1.5 py-0.5 text-[9px] font-semibold lg:inline-flex ${
-                      engine.badgeTone === "live"
-                        ? "bg-[#8FAF94]/20 text-[#8FAF94]"
-                        : "bg-[#222B24] text-[#A6B0A8]"
-                    }`}
-                  >
-                    {engine.badgeTone === "live" ? "Live" : engine.badge}
+                  <span className="hidden shrink-0 rounded-full bg-[#8FAF94]/20 px-1.5 py-0.5 text-[9px] font-semibold text-[#8FAF94] lg:inline-flex">
+                    Live
                   </span>
                 </button>
               );
@@ -316,21 +312,10 @@ export function Hero34() {
             transition={{ duration: 0.18 }}
             className="grid gap-6 p-5 sm:p-6 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:items-center"
           >
-            {/* Left: Engine Story & Capabilities */}
             <div>
               <div className="flex flex-wrap items-center gap-2">
-                <span
-                  className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${
-                    activeEngine.badgeTone === "live"
-                      ? "border-[#8FAF94]/40 bg-[#8FAF94]/14 text-[#8FAF94]"
-                      : "border-[#D6C29F]/35 bg-[#D6C29F]/10 text-[#D6C29F]"
-                  }`}
-                >
-                  {activeEngine.badgeTone === "live" ? (
-                    <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
-                  ) : (
-                    <Lock className="h-3 w-3" aria-hidden="true" />
-                  )}
+                <span className="inline-flex items-center gap-1 rounded-full border border-[#8FAF94]/40 bg-[#8FAF94]/14 px-2.5 py-0.5 text-[11px] font-semibold text-[#8FAF94]">
+                  <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
                   {activeEngine.badge}
                 </span>
                 <span className="text-xs font-medium text-[#7E8A80]">{activeEngine.label}</span>
@@ -356,7 +341,6 @@ export function Hero34() {
               </ul>
             </div>
 
-            {/* Right: Clean Architectural Schematic Card */}
             <div className="rounded-2xl border border-[#F3F0E8]/12 bg-[#101411]/75 p-4">
               <div className="flex items-center justify-between border-b border-[#F3F0E8]/10 pb-2.5">
                 <span className="text-[11px] font-semibold tracking-wider text-[#D6C29F] uppercase">
@@ -389,44 +373,83 @@ export function Hero34() {
                 ))}
               </div>
 
-              {activeEngine.id === "lesson_studio" && (
-                <div className="mt-3 flex flex-wrap items-center gap-1.5 border-t border-[#F3F0E8]/10 pt-3 text-[10px] text-[#A6B0A8]">
-                  <span className="inline-flex items-center gap-1 rounded-full border border-[#F3F0E8]/12 bg-[#181F1A] px-2 py-0.5">
-                    <Paperclip className="h-2.5 w-2.5 text-[#D6C29F]" aria-hidden="true" />
-                    Backblaze B2 Attachments
-                  </span>
-                  <span className="rounded-full border border-[#F3F0E8]/12 bg-[#181F1A] px-2 py-0.5">
-                    5 Curated Blueprints
-                  </span>
-                  <span className="rounded-full border border-[#F3F0E8]/12 bg-[#181F1A] px-2 py-0.5">
-                    Document &amp; Slide Preview
-                  </span>
-                </div>
-              )}
+              <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-[#F3F0E8]/10 pt-3 text-[10px] text-[#A6B0A8]">
+                <span className="inline-flex items-center gap-1 rounded-full border border-[#F3F0E8]/12 bg-[#181F1A] px-2 py-0.5">
+                  <Paperclip className="h-2.5 w-2.5 text-[#D6C29F]" aria-hidden="true" />
+                  Backblaze B2 + Cloudmersive Scan
+                </span>
+                <Link
+                  to="/product"
+                  className="font-medium text-[#8FAF94] transition-colors hover:text-[#A3C2A8]"
+                >
+                  Full engine tour →
+                </Link>
+              </div>
             </div>
           </motion.div>
         </AnimatePresence>
       </section>
 
-      {/* Calm Closing Sign-In Strip */}
-      <section className="flex flex-col items-start justify-between gap-4 rounded-2xl border border-[#F3F0E8]/14 bg-[#181F1A]/82 p-5 backdrop-blur-md sm:flex-row sm:items-center sm:p-6">
-        <div>
-          <h2 className="font-display text-lg font-semibold text-[#F3F0E8]">
-            Ready to open your teaching space?
-          </h2>
-          <p className="mt-0.5 text-xs text-[#A6B0A8]">
-            Sign in with Google or GitHub to create a workspace, author lessons, and invite your
-            team.
-          </p>
+      {/* Anti-Subscription Value Strip + Founding Pilot CTA */}
+      <section className="grid gap-4 md:grid-cols-2">
+        <div className="flex flex-col justify-between rounded-2xl border border-[#F3F0E8]/14 bg-[#181F1A]/84 p-5 backdrop-blur-md sm:p-6">
+          <div>
+            <span className="inline-flex rounded-full border border-[#8FAF94]/35 bg-[#8FAF94]/12 px-2.5 py-0.5 text-[11px] font-semibold text-[#8FAF94]">
+              Zero Subscription Fatigue
+            </span>
+            <h2 className="mt-3 font-display text-lg font-semibold text-[#F3F0E8]">
+              Author free forever. Top up only when you teach live.
+            </h2>
+            <p className="mt-2 text-xs leading-relaxed text-[#A6B0A8]">
+              Every workspace starts with 5 free live teaching hours plus unlimited Lesson Studio,
+              Whiteboard prep, and async games. When you need more live hours, purchase rollover
+              packs pooled across your entire team — with global &amp; local checkout via Bachs.
+            </p>
+          </div>
+          <div className="mt-5 flex flex-wrap gap-2.5">
+            <Link
+              to="/pricing"
+              className="inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-[#F3F0E8]/18 bg-[#222B24] px-4 py-2 text-xs font-medium text-[#F3F0E8] transition-colors hover:border-[#D6C29F]/45"
+            >
+              See Live Credit Packs
+            </Link>
+            <Link
+              to="/sign-in"
+              className="inline-flex min-h-10 items-center gap-1.5 rounded-xl bg-[#8FAF94] px-4 py-2 text-xs font-semibold text-[#101411] transition-colors hover:bg-[#A3C2A8]"
+            >
+              Open Free Workspace
+              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </Link>
+          </div>
         </div>
-        <Link
-          to="/sign-in"
-          className="inline-flex min-h-10 shrink-0 items-center gap-2 rounded-xl bg-[#8FAF94] px-4 py-2 text-xs font-semibold text-[#101411] transition-colors hover:bg-[#A3C2A8]"
-        >
-          <span>Continue with Google or GitHub</span>
-          <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-        </Link>
+
+        <div className="flex flex-col justify-between rounded-2xl border border-[#D6C29F]/28 bg-[#181F1A]/84 p-5 backdrop-blur-md sm:p-6">
+          <div>
+            <span className="inline-flex rounded-full border border-[#D6C29F]/35 bg-[#D6C29F]/12 px-2.5 py-0.5 text-[11px] font-semibold text-[#D6C29F]">
+              Founding Educator &amp; Center Pilot
+            </span>
+            <h2 className="mt-3 font-display text-lg font-semibold text-[#F3F0E8]">
+              Running a tutoring center or daily cohort?
+            </h2>
+            <p className="mt-2 text-xs leading-relaxed text-[#A6B0A8]">
+              Apply for our Founding Pilot cohort to receive bonus live teaching credits, direct
+              onboarding with the engineering team, and a permanent Founding Member rate lock for
+              your organization.
+            </p>
+          </div>
+          <div className="mt-5">
+            <Link
+              to="/contact?type=founding_pilot"
+              className="inline-flex min-h-10 items-center gap-1.5 rounded-xl bg-[#D6C29F] px-4 py-2 text-xs font-semibold text-[#101411] transition-colors hover:bg-[#E2D1B4]"
+            >
+              Apply for Founding Pilot
+              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </Link>
+          </div>
+        </div>
       </section>
+
+      <PublicFooter />
     </div>
   );
 }

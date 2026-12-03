@@ -24,6 +24,16 @@ import { LessonsLibraryView } from "@/components/LessonsLibraryView";
 import { LessonStudioView } from "@/components/studio/LessonStudioView";
 import { BoardsLibraryView } from "@/components/BoardsLibraryView";
 import { WhiteboardStudioView } from "@/components/whiteboard/WhiteboardStudioView";
+import { ActivitiesLibraryView } from "@/components/activities/ActivitiesLibraryView";
+import { ActivityBuilderView } from "@/components/activities/ActivityBuilderView";
+import { LiveActivityArenaView } from "@/components/activities/LiveActivityArenaView";
+import { ProductPage } from "@/components/public/ProductPage";
+import { PricingPage } from "@/components/public/PricingPage";
+import { AboutPage } from "@/components/public/AboutPage";
+import { SecurityPage } from "@/components/public/SecurityPage";
+import { ContactPage } from "@/components/public/ContactPage";
+import { LegalPage } from "@/components/public/LegalPage";
+import { AdminPortalView } from "@/components/admin/AdminPortalView";
 import "./index.css";
 
 const PENDING_INVITE_STORAGE_KEY = "tg_pending_invite_token";
@@ -556,7 +566,149 @@ function WhiteboardStudioPage({ session }: { session: SessionState }) {
   if (session.me.memberships.length === 0) {
     return <Navigate to="/dashboard" replace />;
   }
-  return <WhiteboardStudioView />;
+  return <WhiteboardStudioView me={session.me} />;
+}
+
+function ActivitiesPage({ session }: { session: SessionState }) {
+  if (session.status === "loading") {
+    return (
+      <div
+        role="status"
+        className="mx-auto my-12 flex max-w-md items-center justify-center gap-3 rounded-2xl border border-[#F3F0E8]/14 bg-[#181F1A]/82 px-6 py-8 text-sm text-[#A6B0A8] backdrop-blur-md"
+      >
+        <span className="h-2 w-2 animate-pulse rounded-full bg-[#8FAF94]" />
+        Loading Activities...
+      </div>
+    );
+  }
+  if (session.status === "error") {
+    return (
+      <div
+        role="alert"
+        className="mx-auto my-12 max-w-md rounded-2xl border border-[#D97373]/40 bg-[#181F1A]/88 p-4 text-sm text-[#F4C2C2] backdrop-blur-md"
+      >
+        {session.message}
+      </div>
+    );
+  }
+  if (session.status === "unauthenticated") {
+    return <Navigate to="/sign-in?next=/activities" replace />;
+  }
+  if (session.me.memberships.length === 0) {
+    return <Navigate to="/dashboard" replace />;
+  }
+  return <ActivitiesLibraryView me={session.me} />;
+}
+
+function ActivityBuilderPage({ session }: { session: SessionState }) {
+  const location = useLocation();
+  if (session.status === "loading") {
+    return (
+      <div
+        role="status"
+        className="mx-auto my-12 flex max-w-md items-center justify-center gap-3 rounded-2xl border border-[#F3F0E8]/14 bg-[#181F1A]/82 px-6 py-8 text-sm text-[#A6B0A8] backdrop-blur-md"
+      >
+        <span className="h-2 w-2 animate-pulse rounded-full bg-[#8FAF94]" />
+        Loading Activity Studio...
+      </div>
+    );
+  }
+  if (session.status === "error") {
+    return (
+      <div
+        role="alert"
+        className="mx-auto my-12 max-w-md rounded-2xl border border-[#D97373]/40 bg-[#181F1A]/88 p-4 text-sm text-[#F4C2C2] backdrop-blur-md"
+      >
+        {session.message}
+      </div>
+    );
+  }
+  if (session.status === "unauthenticated") {
+    return <Navigate to={`/sign-in?next=${encodeURIComponent(location.pathname)}`} replace />;
+  }
+  if (session.me.memberships.length === 0) {
+    return <Navigate to="/dashboard" replace />;
+  }
+  return <ActivityBuilderView me={session.me} />;
+}
+
+function ActivityRunArenaPage({ session }: { session: SessionState }) {
+  const location = useLocation();
+  if (session.status === "loading") {
+    return (
+      <div
+        role="status"
+        className="mx-auto my-12 flex max-w-md items-center justify-center gap-3 rounded-2xl border border-[#F3F0E8]/14 bg-[#181F1A]/82 px-6 py-8 text-sm text-[#A6B0A8] backdrop-blur-md"
+      >
+        <span className="h-2 w-2 animate-pulse rounded-full bg-[#8FAF94]" />
+        Loading Live Game Arena...
+      </div>
+    );
+  }
+  if (session.status === "error") {
+    return (
+      <div
+        role="alert"
+        className="mx-auto my-12 max-w-md rounded-2xl border border-[#D97373]/40 bg-[#181F1A]/88 p-4 text-sm text-[#F4C2C2] backdrop-blur-md"
+      >
+        {session.message}
+      </div>
+    );
+  }
+  if (session.status === "unauthenticated") {
+    return <Navigate to={`/sign-in?next=${encodeURIComponent(location.pathname)}`} replace />;
+  }
+  if (session.me.memberships.length === 0) {
+    return <Navigate to="/dashboard" replace />;
+  }
+  return <LiveActivityArenaView me={session.me} />;
+}
+
+function AdminPortalPage({ session }: { session: SessionState }) {
+  if (session.status === "loading") {
+    return (
+      <div
+        role="status"
+        className="mx-auto my-12 flex max-w-md items-center justify-center gap-3 rounded-2xl border border-[#F3F0E8]/14 bg-[#181F1A]/82 px-6 py-8 text-sm text-[#A6B0A8] backdrop-blur-md"
+      >
+        <span className="h-2 w-2 animate-pulse rounded-full bg-[#D6C29F]" />
+        Verifying operator permissions...
+      </div>
+    );
+  }
+  if (session.status === "error") {
+    return (
+      <div
+        role="alert"
+        className="mx-auto my-12 max-w-md rounded-2xl border border-[#D97373]/40 bg-[#181F1A]/88 p-4 text-sm text-[#F4C2C2] backdrop-blur-md"
+      >
+        {session.message}
+      </div>
+    );
+  }
+  if (session.status === "unauthenticated") {
+    return <Navigate to="/sign-in?next=/admin" replace />;
+  }
+  if (!session.me.user.is_platform_admin) {
+    return (
+      <div className="mx-auto my-12 max-w-md rounded-2xl border border-[#D97373]/40 bg-[#181F1A]/88 p-6 text-center backdrop-blur-md">
+        <h1 className="font-display text-xl font-semibold text-[#F3F0E8]">
+          403 · Operator Access Restricted
+        </h1>
+        <p className="mt-2 text-xs leading-relaxed text-[#A6B0A8]">
+          Your account ({session.me.user.email}) does not have TutorGrid Platform Operator
+          permissions. All /api/v1/admin endpoints are enforced server-side.
+        </p>
+        <Link
+          to="/dashboard"
+          className="mt-5 inline-flex min-h-10 items-center justify-center rounded-xl bg-[#8FAF94] px-4 py-2 text-xs font-semibold text-[#101411]"
+        >
+          Return to Dashboard
+        </Link>
+      </div>
+    );
+  }
+  return <AdminPortalView me={session.me} />;
 }
 
 function HomeRoute({ session }: { session: SessionState }) {
@@ -620,7 +772,9 @@ function App() {
 
   const isStudioRoute =
     (location.pathname.startsWith("/lessons/") && location.pathname.length > "/lessons/".length) ||
-    (location.pathname.startsWith("/boards/") && location.pathname.length > "/boards/".length);
+    (location.pathname.startsWith("/boards/") && location.pathname.length > "/boards/".length) ||
+    (location.pathname.startsWith("/activities/") &&
+      location.pathname.length > "/activities/".length);
   const showBottomDock = session.status === "authenticated" && !isStudioRoute;
 
   return (
@@ -676,6 +830,17 @@ function App() {
           >
             <Routes>
               <Route path="/" element={<HomeRoute session={session} />} />
+              <Route path="/product" element={<ProductPage />} />
+              <Route
+                path="/pricing"
+                element={<PricingPage me={session.status === "authenticated" ? session.me : null} />}
+              />
+              <Route path="/about" element={<AboutPage />} />
+              <Route path="/security" element={<SecurityPage />} />
+              <Route path="/contact" element={<ContactPage />} />
+              <Route path="/privacy" element={<LegalPage mode="privacy" />} />
+              <Route path="/terms" element={<LegalPage mode="terms" />} />
+              <Route path="/admin" element={<AdminPortalPage session={session} />} />
               <Route path="/sign-in" element={<SignInPage session={session} />} />
               <Route path="/sign-out" element={<SignOutPage onSignedOut={handleSignedOut} />} />
               <Route
@@ -690,6 +855,15 @@ function App() {
               <Route path="/lessons/:id" element={<LessonStudioPage session={session} />} />
               <Route path="/boards" element={<BoardsPage session={session} />} />
               <Route path="/boards/:id" element={<WhiteboardStudioPage session={session} />} />
+              <Route path="/activities" element={<ActivitiesPage session={session} />} />
+              <Route
+                path="/activities/runs/:runId"
+                element={<ActivityRunArenaPage session={session} />}
+              />
+              <Route
+                path="/activities/:id"
+                element={<ActivityBuilderPage session={session} />}
+              />
               <Route path="/resources" element={<ResourcesPage session={session} />} />
               <Route
                 path="/settings"
@@ -705,6 +879,7 @@ function App() {
           <MobileFooterDock
             isAuthenticated
             activeRole={activeRole}
+            isPlatformAdmin={session.me.user.is_platform_admin}
           />
         )}
       </div>

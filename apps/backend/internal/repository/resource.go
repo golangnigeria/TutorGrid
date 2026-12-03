@@ -206,6 +206,31 @@ func (r *ResourceRepository) MarkStatus(ctx context.Context, tenantID, resourceI
 	return affected > 0, nil
 }
 
+func (r *ResourceRepository) UpdateMalwareScanStatus(
+	ctx context.Context,
+	tenantID, resourceID uuid.UUID,
+	status model.MalwareScanStatus,
+) error {
+	return database.RunInTenantTx(ctx, r.pool, tenantID, func(ctx context.Context, tx pgx.Tx) error {
+		tag, err := tx.Exec(ctx, `
+			UPDATE public.resources
+			SET malware_scan_status = @scan_status,
+			    updated_at = NOW()
+			WHERE id = @id
+		`, pgx.StrictNamedArgs{
+			"id":          resourceID,
+			"scan_status": string(status),
+		})
+		if err != nil {
+			return fmt.Errorf("repository: update malware_scan_status: %w", err)
+		}
+		if tag.RowsAffected() == 0 {
+			return ErrResourceNotFound
+		}
+		return nil
+	})
+}
+
 func (r *ResourceRepository) DeleteByIDWithStatus(ctx context.Context, tenantID, resourceID uuid.UUID, expectedStatus model.ResourceStatus) (bool, error) {
 	var affected int64
 	err := database.RunInTenantTx(ctx, r.pool, tenantID, func(ctx context.Context, tx pgx.Tx) error {

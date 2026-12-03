@@ -1,0 +1,210 @@
+# TutorGrid Circle — Production & Staging Docker Stack (ADR 0009)
+# Target host: Linux VPS linked to Pxxl App (2 vCPU / 4 GB RAM Early Pilot Cohort — OD-07)
+# Frontend is deployed separately as a Pxxl Static App (apps/frontend/pxxl.toml).
+# Only Caddy exposes ports 80/443; Postgres, Redis, NATS, Centrifugo API, and Go API stay on the private Docker network.
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: tutorgrid
+      POSTGRES_USER: tutorgrid_migrator
+      POSTGRES_PASSWORD: ${TUTORGRID_DB_MIGRATOR_PASSWORD:?required}
+      TUTORGRID_DB_APP_PASSWORD: ${TUTORGRID_DB_APP_PASSWORD:?required}
+    command:
+      - "postgres"
+      - "-c"
+      - "max_connections=120"
+      - "-c"
+      - "shared_buffers=512MB"
+      - "-c"
+      - "effective_cache_size=1536MB"
+      - "-c"
+      - "work_mem=8MB"
+    volumes:
+      - tutorgrid_pgdata:/var/lib/postgresql/data
+      - ./postgres/init-roles.prod.sh:/docker-entrypoint-initdb.d/01-init-roles.sh:ro
+    networks:
+      - internal
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U tutorgrid_migrator -d tutorgrid"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command:
+      - "redis-server"
+      - "--requirepass"
+      - "${TUTORGRID_REDIS_PASSWORD:?required}"
+      - "--maxmemory"
+      - "256mb"
+      - "--maxmemory-policy"
+      - "allkeys-lru"
+      - "--appendonly"
+      - "no"
+    networks:
+      - internal
+    healthcheck:
+      test: ["CMD-SHELL", "REDISCLI_AUTH=\"${TUTORGRID_REDIS_PASSWORD}\" redis-cli ping | grep -q PONG"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  nats:
+    image: nats:2.10-alpine
+    restart: unless-stopped
+    command:
+      - "-js"
+      - "-sd"
+      - "/data"
+      - "-m"
+      - "8222"
+      - "--auth"
+      - "${TUTORGRID_NATS_TOKEN:?required}"
+      - "--max_payload"
+      - "8MB"
+    volumes:
+      - tutorgrid_natsdata:/data
+    networks:
+      - internal
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8222/healthz || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  centrifugo:
+    image: centrifugo/centrifugo:v5
+    restart: unless-stopped
+    command: ["centrifugo", "--config=/centrifugo/config.json"]
+    depends_on:
+      redis:
+        condition: service_healthy
+    environment:
+      CENTRIFUGO_ENGINE: redis
+      CENTRIFUGO_REDIS_ADDRESS: redis:6379
+      CENTRIFUGO_REDIS_PASSWORD: ${TUTORGRID_REDIS_PASSWORD:?required}
+      CENTRIFUGO_API_KEY: ${TUTORGRID_CENTRIFUGO_API_KEY:?required}
+      CENTRIFUGO_TOKEN_HMAC_SECRET_KEY: ${TUTORGRID_CENTRIFUGO_HMAC_SECRET:?required}
+      CENTRIFUGO_ALLOWED_ORIGINS: ${TUTORGRID_FRONTEND_ORIGIN:?required}
+    volumes:
+      - ./centrifugo/config.prod.json:/centrifugo/config.json:ro
+    networks:
+      - internal
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8000/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build:
+      context: ..
+      dockerfile: apps/backend/Dockerfile
+    image: ${TUTORGRID_BACKEND_IMAGE:-tutorgrid-backend:latest}
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      nats:
+        condition: service_healthy
+      centrifugo:
+        condition: service_healthy
+    environment:
+      TUTORGRID_PRIMARY.ENV: ${TUTORGRID_ENV:-production}
+      TUTORGRID_SERVER.PORT: "8080"
+      TUTORGRID_SERVER.CORS_ALLOWED_ORIGINS: ${TUTORGRID_FRONTEND_ORIGIN:?required}
+      TUTORGRID_DATABASE.HOST: postgres
+      TUTORGRID_DATABASE.PORT: "5432"
+      TUTORGRID_DATABASE.USER: tutorgrid_app
+      TUTORGRID_DATABASE.PASSWORD: ${TUTORGRID_DB_APP_PASSWORD:?required}
+      TUTORGRID_DATABASE.NAME: tutorgrid
+      TUTORGRID_DATABASE.SSL_MODE: disable
+      TUTORGRID_DATABASE.MAX_OPEN_CONNS: "25"
+      TUTORGRID_DATABASE.MAX_IDLE_CONNS: "10"
+      TUTORGRID_DATABASE_MIGRATION_URL: postgres://tutorgrid_migrator:${TUTORGRID_DB_MIGRATOR_PASSWORD:?required}@postgres:5432/tutorgrid?sslmode=disable
+      TUTORGRID_REDIS.ADDRESS: redis:6379
+      TUTORGRID_REDIS.PASSWORD: ${TUTORGRID_REDIS_PASSWORD:?required}
+      TUTORGRID_NATS.URL: nats://nats:4222
+      TUTORGRID_NATS.TOKEN: ${TUTORGRID_NATS_TOKEN:?required}
+      TUTORGRID_CENTRIFUGO.API_URL: http://centrifugo:8000/api
+      TUTORGRID_CENTRIFUGO.WS_URL: wss://${WS_DOMAIN:?required}/connection/websocket
+      TUTORGRID_CENTRIFUGO.API_KEY: ${TUTORGRID_CENTRIFUGO_API_KEY:?required}
+      TUTORGRID_CENTRIFUGO.TOKEN_HMAC_SECRET: ${TUTORGRID_CENTRIFUGO_HMAC_SECRET:?required}
+      TUTORGRID_AUTH.APP_BASE_URL: https://${API_DOMAIN:?required}
+      TUTORGRID_AUTH.FRONTEND_BASE_URL: ${TUTORGRID_FRONTEND_ORIGIN:?required}
+      TUTORGRID_AUTH.COOKIE_DOMAIN: ${TUTORGRID_COOKIE_DOMAIN:-}
+      TUTORGRID_AUTH.LIMEN_SECRET: ${TUTORGRID_LIMEN_SECRET:?required}
+      TUTORGRID_AUTH.GOOGLE_CLIENT_ID: ${TUTORGRID_GOOGLE_CLIENT_ID:?required}
+      TUTORGRID_AUTH.GOOGLE_CLIENT_SECRET: ${TUTORGRID_GOOGLE_CLIENT_SECRET:?required}
+      TUTORGRID_AUTH.GITHUB_CLIENT_ID: ${TUTORGRID_GITHUB_CLIENT_ID:?required}
+      TUTORGRID_AUTH.GITHUB_CLIENT_SECRET: ${TUTORGRID_GITHUB_CLIENT_SECRET:?required}
+      TUTORGRID_LIVEKIT.URL: ${TUTORGRID_LIVEKIT_URL:?required}
+      TUTORGRID_LIVEKIT.API_KEY: ${TUTORGRID_LIVEKIT_API_KEY:?required}
+      TUTORGRID_LIVEKIT.API_SECRET: ${TUTORGRID_LIVEKIT_API_SECRET:?required}
+      TUTORGRID_STORAGE.ENDPOINT: ${TUTORGRID_B2_ENDPOINT:?required}
+      TUTORGRID_STORAGE.REGION: ${TUTORGRID_B2_REGION:?required}
+      TUTORGRID_STORAGE.BUCKET: ${TUTORGRID_B2_BUCKET:?required}
+      TUTORGRID_STORAGE.ACCESS_KEY_ID: ${TUTORGRID_B2_ACCESS_KEY_ID:?required}
+      TUTORGRID_STORAGE.SECRET_ACCESS_KEY: ${TUTORGRID_B2_SECRET_ACCESS_KEY:?required}
+      TUTORGRID_STORAGE.USE_PATH_STYLE: "true"
+      TUTORGRID_SCANNER.PROVIDER: cloudmersive
+      TUTORGRID_SCANNER.CLOUDMERSIVE_API_KEY: ${TUTORGRID_CLOUDMERSIVE_API_KEY:?required}
+      TUTORGRID_SCANNER.ENFORCE_LEARNER_CLEAN_GATE: "true"
+      TUTORGRID_INTEGRATION.RESEND_API_KEY: ${TUTORGRID_RESEND_API_KEY:?required}
+      TUTORGRID_INTEGRATION.FROM_EMAIL: ${TUTORGRID_FROM_EMAIL:?required}
+      TUTORGRID_INTEGRATION.FROM_NAME: ${TUTORGRID_FROM_NAME:-TutorGrid Circle}
+      TUTORGRID_ADMIN.PLATFORM_ADMIN_EMAILS: ${TUTORGRID_PLATFORM_ADMIN_EMAILS:-}
+      TUTORGRID_ADMIN.CONTACT_NOTIFY_EMAIL: ${TUTORGRID_CONTACT_NOTIFY_EMAIL:-}
+      TUTORGRID_BILLING.BACHS_SECRET_KEY: ${TUTORGRID_BACHS_SECRET_KEY:-}
+      TUTORGRID_BILLING.BACHS_WEBHOOK_SECRET: ${TUTORGRID_BACHS_WEBHOOK_SECRET:-}
+      TUTORGRID_OBSERVABILITY.NEW_RELIC.LICENSE_KEY: ${TUTORGRID_NEW_RELIC_LICENSE_KEY:?required}
+      TUTORGRID_OBSERVABILITY.NEW_RELIC.APP_NAME: ${TUTORGRID_NEW_RELIC_APP_NAME:-TutorGrid-Production}
+      TUTORGRID_OBSERVABILITY.NEW_RELIC.ENABLED: "true"
+    networks:
+      - internal
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8080/readyz || exit 1"]
+      interval: 15s
+      timeout: 5s
+      start_period: 20s
+      retries: 3
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+      centrifugo:
+        condition: service_healthy
+    environment:
+      ACME_EMAIL: ${ACME_EMAIL:?required}
+      API_DOMAIN: ${API_DOMAIN:?required}
+      WS_DOMAIN: ${WS_DOMAIN:?required}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - tutorgrid_caddy_data:/data
+      - tutorgrid_caddy_config:/config
+    networks:
+      - internal
+
+networks:
+  internal:
+    driver: bridge
+
+volumes:
+  tutorgrid_pgdata:
+  tutorgrid_natsdata:
+  tutorgrid_caddy_data:
+  tutorgrid_caddy_config:

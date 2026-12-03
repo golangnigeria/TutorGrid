@@ -15,6 +15,9 @@ const (
 	userSettingKey            = "app.current_user_id"
 	userEmailSettingKey       = "app.current_user_email"
 	inviteTokenHashSettingKey = "app.current_invite_token_hash"
+	platformAdminModeKey      = "app.platform_admin_mode"
+	publicContactSubmitKey    = "app.public_contact_submit"
+	billingSystemModeKey      = "app.billing_system_mode"
 )
 
 var (
@@ -112,6 +115,47 @@ func RunInInviteTx(
 	return runWithSettings(ctx, pool, map[string]string{
 		userSettingKey:            userID.String(),
 		inviteTokenHashSettingKey: tokenHashHex,
+	}, fn)
+}
+
+// RunInPlatformAdminTx sets app.current_user_id and app.platform_admin_mode = 'true'
+// transaction-locally. PostgreSQL RLS re-verifies users.is_platform_admin = TRUE inside the DB.
+func RunInPlatformAdminTx(
+	ctx context.Context,
+	pool *pgxpool.Pool,
+	adminUserID uuid.UUID,
+	fn func(ctx context.Context, tx pgx.Tx) error,
+) error {
+	if adminUserID == uuid.Nil {
+		return ErrInvalidUserID
+	}
+	return runWithSettings(ctx, pool, map[string]string{
+		userSettingKey:       adminUserID.String(),
+		platformAdminModeKey: "true",
+	}, fn)
+}
+
+// RunInPublicContactTx sets app.public_contact_submit = 'true' transaction-locally
+// solely for unauthenticated public contact & Founding Pilot inquiry insertion.
+func RunInPublicContactTx(
+	ctx context.Context,
+	pool *pgxpool.Pool,
+	fn func(ctx context.Context, tx pgx.Tx) error,
+) error {
+	return runWithSettings(ctx, pool, map[string]string{
+		publicContactSubmitKey: "true",
+	}, fn)
+}
+
+// RunInBillingSystemTx sets app.billing_system_mode = 'true' transaction-locally
+// solely for verified Bachs webhook / checkout credit ledger fulfillment.
+func RunInBillingSystemTx(
+	ctx context.Context,
+	pool *pgxpool.Pool,
+	fn func(ctx context.Context, tx pgx.Tx) error,
+) error {
+	return runWithSettings(ctx, pool, map[string]string{
+		billingSystemModeKey: "true",
 	}, fn)
 }
 

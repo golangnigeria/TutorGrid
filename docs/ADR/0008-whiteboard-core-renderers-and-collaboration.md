@@ -86,3 +86,13 @@ Collaboration is built as a **reusable Go subsystem** (`internal/collab` + share
 
 - **Positive:** 100% MIT open-source visual stack with zero commercial runtime-key/watermark risk for multi-tenant SaaS, embedding, or white-label; single Go modular monolith enforcing object-level RBAC and educational semantics without a Node.js sidecar; auditable, migratable JSON ops & snapshots; reusable collaboration and activity foundations that accelerate Phases 4 and 5 cleanly.
 - **Trade-offs:** Building core drawing/selection ergonomics on Konva takes disciplined Slice 5a engineering compared to dropping in an opinionated commercial SDK, and simultaneous character-level co-typing inside the exact same text box uses soft-focus presence + LWW unless a scoped text CRDT is warranted later.
+
+---
+
+## Addendum (2026-12-01) — Board-Direct Live Mode & Integrated LiveKit Media
+
+To eliminate duplicated whiteboard/classroom surfaces, separate `/classrooms` routes and `classrooms*` tables were removed in migration `016_remove_classrooms_and_add_board_livekit.sql`. Live teaching now runs directly inside `/boards/:id` (`WhiteboardStudioView`):
+
+- **Direct Live Activation:** Clicking **Go Live** on `/boards/:id` provisions a `whiteboard_sessions` row with a `livekit_room_name` (`tg-board-<sessionId>`), ensures the LiveKit Cloud room via `internal/media`, connects `CollabClient` (Centrifugo), and mounts a compact draggable floating PiP strip (`BoardLiveKitStrip`) in the bottom-right corner.
+- **Draft Sync with Immutable Snapshots:** Live edits made during a board session persist back onto the board's working draft (`whiteboard_documents`) when the teacher ends the session (`EndSession`), while published board snapshots (`whiteboard_versions`) and source lessons (`lesson_versions`) remain strictly immutable (`SELECT, INSERT` only) so teachers can always restore prior snapshots.
+- **Workspace-Member LiveKit Grants:** Authenticated workspace teachers/admins receive LiveKit audio/video/screen publish grants (`CanPublish: true`); workspace learners join as audio/video-muted listeners (`CanPublish: false`) with read access to active live boards on `/boards` and `/boards/:id`.

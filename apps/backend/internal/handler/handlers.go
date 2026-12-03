@@ -13,6 +13,10 @@ type Handlers struct {
 	Lesson          *LessonHandler
 	ReusableLibrary *ReusableLibraryHandler
 	Whiteboard      *WhiteboardHandler
+	Activity        *ActivityHandler
+	Collab          *CollabHandler
+	Admin           *AdminHandler
+	Billing         *BillingHandler
 }
 
 func NewHandlers(s *server.Server, services *service.Services) *Handlers {
@@ -24,5 +28,9 @@ func NewHandlers(s *server.Server, services *service.Services) *Handlers {
 		Lesson:          NewLessonHandler(s, services.Lesson),
 		ReusableLibrary: NewReusableLibraryHandler(s, services.ReusableLibrary),
 		Whiteboard:      NewWhiteboardHandler(s, services.Whiteboard),
+		Activity:        NewActivityHandler(s, services.Activity),
+		Collab:          NewCollabHandler(s, services.Collab),
+		Admin:           NewAdminHandler(s, services.Admin),
+		Billing:         NewBillingHandler(s, services.Billing),
 	}
 }

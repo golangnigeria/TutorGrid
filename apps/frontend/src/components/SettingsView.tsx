@@ -34,6 +34,7 @@ import {
   type TenantMember,
   type UserPendingInvitation,
 } from "@/lib/auth";
+import { WorkspaceBillingCard } from "@/components/WorkspaceBillingCard";
 
 interface SettingsViewProps {
   me: MeResponse;
@@ -493,6 +494,15 @@ export function SettingsView({ me, onRefreshMe }: SettingsViewProps) {
                 </p>
               )}
             </div>
+
+            {/* Workspace Plan & Live Teaching Credits (Bachs.io) */}
+            {activeMembership && canReadMembers && (
+              <WorkspaceBillingCard
+                tenantId={activeMembership.tenant_id}
+                isAdmin={isAdmin}
+                onRefreshMe={onRefreshMe}
+              />
+            )}
 
             {/* Your Teaching Spaces + Create New Space */}
             <div className="p-5 sm:p-6">

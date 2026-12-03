@@ -87,9 +87,10 @@ func Can(role Role, perm Permission) bool {
 
 // TenantContext is derived strictly server-side from verified identity + membership.
 type TenantContext struct {
-	TenantID uuid.UUID
-	UserID   uuid.UUID
-	Role     Role
+	TenantID     uuid.UUID
+	UserID       uuid.UUID
+	Role         Role
+	TenantStatus string
 }
 
 func (tc TenantContext) Valid() bool {
@@ -101,13 +102,17 @@ type User struct {
 	ExternalSubject string    `json:"-"`
 	DisplayName     string    `json:"display_name"`
 	Email           string    `json:"email"`
+	IsPlatformAdmin bool      `json:"is_platform_admin"`
 }
 
 type Membership struct {
-	TenantID   uuid.UUID `json:"tenant_id"`
-	TenantName string    `json:"tenant_name"`
-	TenantSlug string    `json:"tenant_slug"`
-	Role       Role      `json:"role"`
+	TenantID                 uuid.UUID `json:"tenant_id"`
+	TenantName               string    `json:"tenant_name"`
+	TenantSlug               string    `json:"tenant_slug"`
+	Role                     Role      `json:"role"`
+	TenantStatus             string    `json:"tenant_status"`
+	PlanTier                 string    `json:"plan_tier"`
+	LiveCreditMinutesBalance int       `json:"live_credit_minutes_balance"`
 }
 
 type Member struct {

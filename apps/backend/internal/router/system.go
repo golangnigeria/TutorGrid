@@ -7,6 +7,8 @@ import (
 )
 
 func registerSystemRoutes(r *echo.Echo, h *handler.Handlers) {
+	r.GET("/healthz", h.Health.Liveness)
+	r.GET("/readyz", h.Health.CheckHealth)
 	r.GET("/status", h.Health.CheckHealth)
 
 	r.Static("/static", "static")

@@ -391,11 +391,20 @@ func validatePageBackground(bg model.WhiteboardPageBackground) (model.Whiteboard
 		return model.WhiteboardPageBackground{}, fmt.Errorf("%w: unsupported page template %q", ErrInvalidWhiteboardInput, tpl)
 	}
 
+	canvasMode := strings.ToLower(strings.TrimSpace(bg.CanvasMode))
+	if canvasMode == "" {
+		canvasMode = "infinite"
+	}
+	if canvasMode != "infinite" && canvasMode != "frame" {
+		return model.WhiteboardPageBackground{}, fmt.Errorf("%w: unsupported canvas_mode %q", ErrInvalidWhiteboardInput, canvasMode)
+	}
+
 	return model.WhiteboardPageBackground{
-		Theme:    theme,
-		Grid:     grid,
-		GridSize: gridSize,
-		Template: tpl,
+		Theme:      theme,
+		Grid:       grid,
+		GridSize:   gridSize,
+		Template:   tpl,
+		CanvasMode: canvasMode,
 	}, nil
 }
 
@@ -472,8 +481,28 @@ func validateWhiteboardObject(
 		cleanPayload, err = validateLineArrowPayload(obj.Payload)
 	case model.WhiteboardObjText:
 		cleanPayload, err = validateTextPayload(obj.Payload)
+	case model.WhiteboardObjMathEquation:
+		cleanPayload, err = validateWhiteboardMathEquationPayload(obj.Payload)
+	case model.WhiteboardObjNumberLine:
+		cleanPayload, err = validateNumberLinePayload(obj.Payload)
+	case model.WhiteboardObjCoordinatePlane:
+		cleanPayload, err = validateCoordinatePlanePayload(obj.Payload)
+	case model.WhiteboardObjGeometryTool:
+		cleanPayload, err = validateGeometryToolPayload(obj.Payload)
+	case model.WhiteboardObjDiagramNode:
+		cleanPayload, err = validateDiagramNodePayload(obj.Payload)
+	case model.WhiteboardObjChart:
+		cleanPayload, err = validateChartPayload(obj.Payload)
+	case model.WhiteboardObjEnglishTiles:
+		cleanPayload, err = validateEnglishTilesPayload(obj.Payload)
+	case model.WhiteboardObjSticker:
+		cleanPayload, err = validateStickerPayload(obj.Payload)
+	case model.WhiteboardObjResourceObject:
+		cleanPayload, err = validateResourceObjectPayload(obj.Payload)
+	case model.WhiteboardObjActivityObject:
+		cleanPayload, err = validateActivityObjectPayload(obj.Payload)
 	default:
-		// Schema-reserved typed educational objects (Slices 5b–5c): ensure valid JSON object.
+		// Future schema-reserved objects (e.g. assessment_ref): ensure valid JSON object.
 		var generic map[string]any
 		if uErr := json.Unmarshal(obj.Payload, &generic); uErr != nil || generic == nil {
 			err = fmt.Errorf("%w: object %s payload must be a valid JSON object", ErrInvalidWhiteboardInput, id)
@@ -512,6 +541,7 @@ func validateWhiteboardObject(
 		Locked:      obj.Locked,
 		GroupID:     groupIDPtr,
 		StyleMode:   styleMode,
+		CreatedBy:   strings.TrimSpace(obj.CreatedBy),
 		Permissions: obj.Permissions,
 		FieldClocks: cleanClocks,
 		Payload:     cleanPayload,
@@ -634,6 +664,9 @@ func validateShapePayload(raw json.RawMessage) (json.RawMessage, error) {
 	if !isFiniteInRange(p.LabelFontSize, 10, 96) {
 		return nil, fmt.Errorf("%w: shape label_font_size must be between 10 and 96", ErrInvalidWhiteboardInput)
 	}
+	if err := normalizeOptionalTypography(&p.FontFamily, &p.FontWeight, &p.FontStyle, &p.TextDecoration, &p.TextAlign); err != nil {
+		return nil, err
+	}
 	return json.Marshal(p)
 }
 
@@ -684,6 +717,33 @@ func validateLineArrowPayload(raw json.RawMessage) (json.RawMessage, error) {
 	if utf8.RuneCountInString(p.Label) > MaxWhiteboardLabelLen {
 		return nil, fmt.Errorf("%w: line_arrow label exceeds %d characters", ErrInvalidWhiteboardInput, MaxWhiteboardLabelLen)
 	}
+	p.FromObjectID = strings.TrimSpace(p.FromObjectID)
+	if p.FromObjectID != "" {
+		if _, err := uuid.Parse(p.FromObjectID); err != nil {
+			return nil, fmt.Errorf("%w: line_arrow from_object_id must be a valid UUID", ErrInvalidWhiteboardInput)
+		}
+	}
+	p.ToObjectID = strings.TrimSpace(p.ToObjectID)
+	if p.ToObjectID != "" {
+		if _, err := uuid.Parse(p.ToObjectID); err != nil {
+			return nil, fmt.Errorf("%w: line_arrow to_object_id must be a valid UUID", ErrInvalidWhiteboardInput)
+		}
+	}
+	routing := strings.ToLower(strings.TrimSpace(p.Routing))
+	if routing == "" {
+		routing = "straight"
+	}
+	if routing != "straight" && routing != "curved" && routing != "elbow" {
+		return nil, fmt.Errorf("%w: unsupported line_arrow routing %q", ErrInvalidWhiteboardInput, routing)
+	}
+	p.Routing = routing
+	for _, portPtr := range []*string{&p.FromPort, &p.ToPort} {
+		pt := strings.ToLower(strings.TrimSpace(*portPtr))
+		if pt != "" && pt != "auto" && pt != "n" && pt != "e" && pt != "s" && pt != "w" {
+			return nil, fmt.Errorf("%w: unsupported connector port %q", ErrInvalidWhiteboardInput, pt)
+		}
+		*portPtr = pt
+	}
 	return json.Marshal(p)
 }
 
@@ -729,6 +789,15 @@ func validateTextPayload(raw json.RawMessage) (json.RawMessage, error) {
 		return nil, fmt.Errorf("%w: unsupported font_style %q", ErrInvalidWhiteboardInput, style)
 	}
 	p.FontStyle = style
+
+	deco := strings.ToLower(strings.TrimSpace(p.TextDecoration))
+	if deco == "" {
+		deco = "none"
+	}
+	if deco != "none" && deco != "underline" {
+		return nil, fmt.Errorf("%w: unsupported text_decoration %q", ErrInvalidWhiteboardInput, deco)
+	}
+	p.TextDecoration = deco
 
 	align := strings.ToLower(strings.TrimSpace(p.TextAlign))
 	if align == "" {
@@ -804,6 +873,7 @@ func CloneWhiteboardDocumentWithFreshIDs(src model.WhiteboardDocument) model.Whi
 				Locked:      o.Locked,
 				GroupID:     newGroupID,
 				StyleMode:   o.StyleMode,
+				CreatedBy:   o.CreatedBy,
 				Permissions: o.Permissions,
 				FieldClocks: clocks,
 				Payload:     payloadCopy,
@@ -929,6 +999,100 @@ func ApplyWhiteboardCommand(doc model.WhiteboardDocument, cmd model.WhiteboardCo
 			}
 			if !replaced {
 				next.Pages[i].Objects = append(next.Pages[i].Objects, obj)
+			}
+			break
+		}
+		if !foundPage {
+			return model.WhiteboardDocument{}, fmt.Errorf("%w: page %s not found", ErrInvalidWhiteboardInput, cmd.PageID)
+		}
+
+	case "object.upsert_many":
+		var payload struct {
+			Objects []model.WhiteboardObject `json:"objects"`
+		}
+		if err := json.Unmarshal(cmd.Payload, &payload); err != nil {
+			return model.WhiteboardDocument{}, fmt.Errorf("%w: invalid object.upsert_many payload", ErrInvalidWhiteboardInput)
+		}
+		foundPage := false
+		for i := range next.Pages {
+			if next.Pages[i].ID != cmd.PageID {
+				continue
+			}
+			foundPage = true
+			for _, obj := range payload.Objects {
+				replaced := false
+				for j := range next.Pages[i].Objects {
+					if next.Pages[i].Objects[j].ID == obj.ID {
+						next.Pages[i].Objects[j] = obj
+						replaced = true
+						break
+					}
+				}
+				if !replaced {
+					next.Pages[i].Objects = append(next.Pages[i].Objects, obj)
+				}
+			}
+			break
+		}
+		if !foundPage {
+			return model.WhiteboardDocument{}, fmt.Errorf("%w: page %s not found", ErrInvalidWhiteboardInput, cmd.PageID)
+		}
+
+	case "object.patch":
+		var payload struct {
+			ObjectIDs []string `json:"object_ids"`
+			Patch     struct {
+				X         *float64 `json:"x"`
+				Y         *float64 `json:"y"`
+				Width     *float64 `json:"width"`
+				Height    *float64 `json:"height"`
+				Rotation  *float64 `json:"rotation"`
+				Opacity   *float64 `json:"opacity"`
+				Locked    *bool    `json:"locked"`
+				StyleMode *string  `json:"style_mode"`
+			} `json:"patch"`
+		}
+		if err := json.Unmarshal(cmd.Payload, &payload); err != nil {
+			return model.WhiteboardDocument{}, fmt.Errorf("%w: invalid object.patch payload", ErrInvalidWhiteboardInput)
+		}
+		patchSet := make(map[string]struct{}, len(payload.ObjectIDs))
+		for _, id := range payload.ObjectIDs {
+			patchSet[id] = struct{}{}
+		}
+		foundPage := false
+		for i := range next.Pages {
+			if next.Pages[i].ID != cmd.PageID {
+				continue
+			}
+			foundPage = true
+			for j := range next.Pages[i].Objects {
+				if _, ok := patchSet[next.Pages[i].Objects[j].ID]; !ok {
+					continue
+				}
+				if payload.Patch.X != nil {
+					next.Pages[i].Objects[j].X = *payload.Patch.X
+				}
+				if payload.Patch.Y != nil {
+					next.Pages[i].Objects[j].Y = *payload.Patch.Y
+				}
+				if payload.Patch.Width != nil {
+					next.Pages[i].Objects[j].Width = *payload.Patch.Width
+				}
+				if payload.Patch.Height != nil {
+					next.Pages[i].Objects[j].Height = *payload.Patch.Height
+				}
+				if payload.Patch.Rotation != nil {
+					next.Pages[i].Objects[j].Rotation = *payload.Patch.Rotation
+				}
+				if payload.Patch.Opacity != nil {
+					next.Pages[i].Objects[j].Opacity = *payload.Patch.Opacity
+				}
+				if payload.Patch.Locked != nil {
+					next.Pages[i].Objects[j].Locked = *payload.Patch.Locked
+				}
+				if payload.Patch.StyleMode != nil {
+					next.Pages[i].Objects[j].StyleMode = *payload.Patch.StyleMode
+				}
 			}
 			break
 		}

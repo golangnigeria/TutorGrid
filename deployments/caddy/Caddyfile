@@ -1,0 +1,38 @@
+{
+	email {$ACME_EMAIL}
+}
+
+{$API_DOMAIN} {
+	encode zstd gzip
+
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		-Server
+	}
+
+	reverse_proxy backend:8080 {
+		health_uri /healthz
+		health_interval 15s
+		health_timeout 5s
+	}
+}
+
+{$WS_DOMAIN} {
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
+		X-Content-Type-Options "nosniff"
+		-Server
+	}
+
+	# Block external access to Centrifugo internal HTTP server API; only expose WebSocket & health publicly
+	@internal_api path /api* /metrics*
+	respond @internal_api 403
+
+	reverse_proxy centrifugo:8000 {
+		header_up Host {host}
+		header_up X-Real-IP {remote_host}
+	}
+}

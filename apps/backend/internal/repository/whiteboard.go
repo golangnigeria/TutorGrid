@@ -22,6 +22,7 @@ var (
 
 const whiteboardSummarySelectColumns = `
 	id, tenant_id, created_by_user_id, updated_by_user_id, lesson_id,
+	source_lesson_version_id, source_lesson_version_number,
 	title, description, subject, grade_band, density_mode,
 	schema_version, status, draft_revision,
 	latest_published_version_number, latest_published_version_id,
@@ -35,6 +36,7 @@ const whiteboardSummarySelectColumns = `
 
 const whiteboardDetailSelectColumns = `
 	id, tenant_id, created_by_user_id, updated_by_user_id, lesson_id,
+	source_lesson_version_id, source_lesson_version_number,
 	title, description, subject, grade_band, density_mode,
 	schema_version, status, draft_revision,
 	latest_published_version_number, latest_published_version_id,
@@ -58,6 +60,8 @@ func scanWhiteboardSummary(row pgx.Row) (model.WhiteboardBoard, error) {
 		&b.CreatedByUserID,
 		&b.UpdatedByUserID,
 		&b.LessonID,
+		&b.SourceLessonVersionID,
+		&b.SourceLessonVersionNumber,
 		&b.Title,
 		&b.Description,
 		&b.Subject,
@@ -91,6 +95,8 @@ func scanWhiteboardDetail(row pgx.Row) (model.WhiteboardBoard, model.WhiteboardD
 		&b.CreatedByUserID,
 		&b.UpdatedByUserID,
 		&b.LessonID,
+		&b.SourceLessonVersionID,
+		&b.SourceLessonVersionNumber,
 		&b.Title,
 		&b.Description,
 		&b.Subject,
@@ -143,27 +149,31 @@ func (r *WhiteboardRepository) CreateBoard(
 		created, createdDoc, err = scanWhiteboardDetail(tx.QueryRow(ctx, `
 			INSERT INTO public.whiteboard_documents (
 				id, tenant_id, created_by_user_id, updated_by_user_id, lesson_id,
+				source_lesson_version_id, source_lesson_version_number,
 				title, description, subject, grade_band, density_mode,
 				schema_version, status, document_json
 			)
 			VALUES (
 				@id, @tenant_id, @created_by_user_id, @updated_by_user_id, @lesson_id,
+				@source_lesson_version_id, @source_lesson_version_number,
 				@title, @description, @subject, @grade_band, @density_mode,
 				@schema_version, 'draft', @document_json
 			)
 			RETURNING `+whiteboardDetailSelectColumns, pgx.StrictNamedArgs{
-			"id":                 board.ID,
-			"tenant_id":          tc.TenantID,
-			"created_by_user_id": tc.UserID,
-			"updated_by_user_id": tc.UserID,
-			"lesson_id":          board.LessonID,
-			"title":              board.Title,
-			"description":        board.Description,
-			"subject":            board.Subject,
-			"grade_band":         board.GradeBand,
-			"density_mode":       string(board.DensityMode),
-			"schema_version":     doc.SchemaVersion,
-			"document_json":      docBytes,
+			"id":                           board.ID,
+			"tenant_id":                    tc.TenantID,
+			"created_by_user_id":           tc.UserID,
+			"updated_by_user_id":           tc.UserID,
+			"lesson_id":                    board.LessonID,
+			"source_lesson_version_id":     board.SourceLessonVersionID,
+			"source_lesson_version_number": board.SourceLessonVersionNumber,
+			"title":                        board.Title,
+			"description":                  board.Description,
+			"subject":                      board.Subject,
+			"grade_band":                   board.GradeBand,
+			"density_mode":                 string(board.DensityMode),
+			"schema_version":               doc.SchemaVersion,
+			"document_json":                docBytes,
 		}))
 		return err
 	})
@@ -205,6 +215,12 @@ func (r *WhiteboardRepository) ListBoards(
 				@is_admin
 				OR created_by_user_id = @user_id
 				OR (latest_published_version_number > 0 AND status <> 'archived')
+				OR EXISTS (
+					SELECT 1
+					FROM public.whiteboard_sessions ws
+					WHERE ws.source_board_id = public.whiteboard_documents.id
+					  AND ws.status = 'active'
+				)
 			)
 			  AND (
 				title ILIKE @search
@@ -391,6 +407,8 @@ func (r *WhiteboardRepository) SaveDraft(
 				grade_band = @grade_band,
 				density_mode = @density_mode,
 				lesson_id = @lesson_id,
+				source_lesson_version_id = @source_lesson_version_id,
+				source_lesson_version_number = @source_lesson_version_number,
 				schema_version = @schema_version,
 				document_json = @document_json,
 				draft_revision = draft_revision + 1,
@@ -398,16 +416,18 @@ func (r *WhiteboardRepository) SaveDraft(
 				updated_at = NOW()
 			WHERE id = @id
 			RETURNING `+whiteboardDetailSelectColumns, pgx.StrictNamedArgs{
-			"id":                 boardID,
-			"title":              update.Title,
-			"description":        update.Description,
-			"subject":            update.Subject,
-			"grade_band":         update.GradeBand,
-			"density_mode":       string(update.DensityMode),
-			"lesson_id":          update.LessonID,
-			"schema_version":     doc.SchemaVersion,
-			"document_json":      docBytes,
-			"updated_by_user_id": tc.UserID,
+			"id":                           boardID,
+			"title":                        update.Title,
+			"description":                  update.Description,
+			"subject":                      update.Subject,
+			"grade_band":                   update.GradeBand,
+			"density_mode":                 string(update.DensityMode),
+			"lesson_id":                    update.LessonID,
+			"source_lesson_version_id":     update.SourceLessonVersionID,
+			"source_lesson_version_number": update.SourceLessonVersionNumber,
+			"schema_version":               doc.SchemaVersion,
+			"document_json":                docBytes,
+			"updated_by_user_id":           tc.UserID,
 		}))
 		return err
 	})
@@ -697,4 +717,24 @@ func (r *WhiteboardRepository) DeleteUnpublishedBoard(
 		}
 		return nil
 	})
+}
+
+func (r *WhiteboardRepository) HasActiveSession(
+	ctx context.Context,
+	tenantID, boardID uuid.UUID,
+) (bool, error) {
+	var exists bool
+	err := database.RunInTenantTx(ctx, r.pool, tenantID, func(ctx context.Context, tx pgx.Tx) error {
+		return tx.QueryRow(ctx, `
+			SELECT EXISTS (
+				SELECT 1
+				FROM public.whiteboard_sessions
+				WHERE source_board_id = @board_id
+				  AND status = 'active'
+			)
+		`, pgx.StrictNamedArgs{
+			"board_id": boardID,
+		}).Scan(&exists)
+	})
+	return exists, err
 }

@@ -16,6 +16,7 @@ import {
   Eye,
   EyeOff,
   FilePlus2,
+  Gamepad2,
   History,
   ListChecks,
   Loader2,
@@ -55,6 +56,7 @@ import {
   restoreLessonVersion,
   saveLessonDraft,
   unarchiveLesson,
+  type ActivityRefPayload,
   type BlockType,
   type DensityMode,
   type Lesson,
@@ -72,10 +74,12 @@ import {
   type WhiteboardRefPayload,
 } from "@/lib/lessons";
 import type { WhiteboardBoard } from "@/lib/whiteboards";
+import type { ActivityDetail } from "@/lib/activities";
 import { OutlineSidebar } from "@/components/studio/OutlineSidebar";
 import { BlockRenderer } from "@/components/studio/BlockRenderer";
 import { ResourcePickerModal } from "@/components/studio/ResourcePickerModal";
 import { WhiteboardPickerModal } from "@/components/studio/WhiteboardPickerModal";
+import { ActivityPickerModal } from "@/components/studio/ActivityPickerModal";
 import { LessonMetadataInspector } from "@/components/studio/LessonMetadataInspector";
 import { PublishVersionDialog } from "@/components/studio/PublishVersionDialog";
 import { VersionHistoryDrawer } from "@/components/studio/VersionHistoryDrawer";
@@ -173,6 +177,12 @@ export function LessonStudioView({ me }: LessonStudioViewProps) {
   >({ open: false });
 
   const [boardPickerState, setBoardPickerState] = useState<
+    | { open: false }
+    | { open: true; mode: "add"; sectionId: string }
+    | { open: true; mode: "replace"; blockId: string }
+  >({ open: false });
+
+  const [activityPickerState, setActivityPickerState] = useState<
     | { open: false }
     | { open: true; mode: "add"; sectionId: string }
     | { open: true; mode: "replace"; blockId: string }
@@ -596,7 +606,10 @@ export function LessonStudioView({ me }: LessonStudioViewProps) {
 
   const handleAddBlock = (
     sectionId: string,
-    blockType: Exclude<BlockType, "resource_attachment" | "whiteboard_ref">,
+    blockType: Exclude<
+      BlockType,
+      "resource_attachment" | "whiteboard_ref" | "activity_ref"
+    >,
   ) => {
     let payload: LessonBlockPayload;
     switch (blockType) {
@@ -688,6 +701,60 @@ export function LessonStudioView({ me }: LessonStudioViewProps) {
       }));
     }
     setBoardPickerState({ open: false });
+  };
+
+  const handleSelectActivityFromPicker = (picked: ActivityDetail) => {
+    if (!activityPickerState.open) return;
+    const refPayload: ActivityRefPayload = {
+      activity_id: picked.activity.id,
+      activity_version_id: picked.activity.latest_published_version_id ?? null,
+      activity_type: picked.activity.activity_type,
+      title: picked.activity.title,
+      default_gameplay_mode: "mastery_summit",
+      caption: "",
+    };
+
+    if (activityPickerState.mode === "add") {
+      const targetSectionId = activityPickerState.sectionId;
+      mutateDraft((prev) => {
+        const count = prev.blocks.filter(
+          (b) => b.section_id === targetSectionId,
+        ).length;
+        return {
+          ...prev,
+          blocks: [
+            ...prev.blocks,
+            {
+              id: generateStudioId(),
+              section_id: targetSectionId,
+              block_type: "activity_ref",
+              schema_version: 1,
+              position: count,
+              payload: refPayload,
+            },
+          ],
+        };
+      });
+    } else {
+      const targetBlockId = activityPickerState.blockId;
+      mutateDraft((prev) => ({
+        ...prev,
+        blocks: prev.blocks.map((b) => {
+          if (b.id !== targetBlockId) return b;
+          const prevRef = b.payload as ActivityRefPayload;
+          return {
+            ...b,
+            payload: {
+              ...refPayload,
+              default_gameplay_mode:
+                prevRef.default_gameplay_mode ?? "mastery_summit",
+              caption: prevRef.caption ?? "",
+            },
+          };
+        }),
+      }));
+    }
+    setActivityPickerState({ open: false });
   };
 
   const handleSelectResourceFromPicker = (resource: ResourceItem) => {
@@ -1570,6 +1637,9 @@ export function LessonStudioView({ me }: LessonStudioViewProps) {
                       onReplaceWhiteboard={() =>
                         setBoardPickerState({ open: true, mode: "replace", blockId: block.id })
                       }
+                      onReplaceActivity={() =>
+                        setActivityPickerState({ open: true, mode: "replace", blockId: block.id })
+                      }
                     />
                   </div>
                 ))}
@@ -1652,6 +1722,20 @@ export function LessonStudioView({ me }: LessonStudioViewProps) {
                     </button>
                     <button
                       type="button"
+                      onClick={() =>
+                        setActivityPickerState({
+                          open: true,
+                          mode: "add",
+                          sectionId: activeSection.id,
+                        })
+                      }
+                      className="inline-flex min-h-8 cursor-pointer items-center gap-1.5 rounded-xl border border-[#D6C29F]/40 bg-[#D6C29F]/14 px-3 py-1.5 text-xs font-medium text-[#D6C29F] hover:bg-[#D6C29F]/24"
+                    >
+                      <Gamepad2 className="h-3.5 w-3.5" aria-hidden="true" />
+                      Activity / Game
+                    </button>
+                    <button
+                      type="button"
                       onClick={() => setLibraryOpen(true)}
                       className="inline-flex min-h-8 cursor-pointer items-center gap-1.5 rounded-xl border border-[#F3F0E8]/16 bg-[#222B24] px-3 py-1.5 text-xs font-medium text-[#E3E1D8] hover:border-[#8FAF94]/45 hover:text-[#8FAF94]"
                     >
@@ -1696,6 +1780,15 @@ export function LessonStudioView({ me }: LessonStudioViewProps) {
         lessonGradeBand={doc.lesson.grade_band}
         onClose={() => setBoardPickerState({ open: false })}
         onSelect={handleSelectWhiteboardFromPicker}
+      />
+
+      <ActivityPickerModal
+        open={activityPickerState.open}
+        lessonTitle={doc.lesson.title}
+        lessonSubject={doc.lesson.subject}
+        lessonGradeBand={doc.lesson.grade_band}
+        onClose={() => setActivityPickerState({ open: false })}
+        onSelect={handleSelectActivityFromPicker}
       />
 
       <PublishVersionDialog

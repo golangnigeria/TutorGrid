@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   AlignCenterHorizontal,
   AlignCenterVertical,
@@ -10,13 +10,17 @@ import {
   ArrowDownToLine,
   ArrowUp,
   ArrowUpToLine,
+  Bold,
   Copy,
+  GitBranch,
   Group as GroupIcon,
+  Italic,
   Layers,
   Lock,
   ShieldCheck,
   SlidersHorizontal,
   Trash2,
+  Underline,
   Ungroup,
   Unlock,
 } from "lucide-react";
@@ -31,10 +35,14 @@ import {
   WHITEBOARD_COLOR_SWATCHES,
   WHITEBOARD_PAGE_TEMPLATES,
   WHITEBOARD_SURFACE_THEMES,
+  type CanvasMode,
   type LineArrowKind,
   type LineArrowPayload,
+  type LineRouting,
+  type ResourceObjectPayload,
   type ShapeKind,
   type ShapePayload,
+  type ActivityObjectPayload,
   type StrokePayload,
   type TextAlign,
   type TextFontFamily,
@@ -46,7 +54,17 @@ import {
   type WhiteboardTemplate,
   type WhiteboardTheme,
 } from "@/whiteboard/core/schema";
-import type { KonvaToolSettings } from "@/whiteboard/konva/KonvaBoardCanvas";
+import {
+  applyUniformStyleToObjects,
+  deriveSelectionStyle,
+  type UniformStylePatch,
+} from "@/whiteboard/core/styleSync";
+import type {
+  KonvaToolSettings,
+  StrokeDashPreset,
+} from "@/whiteboard/konva/KonvaBoardCanvas";
+import { createSnapBoundConnector } from "@/whiteboard/education/factories";
+import { EducationalObjectInspector } from "./EducationalObjectInspector";
 
 interface WhiteboardInspectorProps {
   page: WhiteboardPage;
@@ -57,6 +75,8 @@ interface WhiteboardInspectorProps {
   onSelectIds: (ids: string[]) => void;
   onCommitCommand: (cmd: WhiteboardCommand) => void;
   onDuplicateSelected: () => void;
+  onConfigureActivity?: (obj: WhiteboardObject<ActivityObjectPayload>) => void;
+  onMonitorActivityRun?: (obj: WhiteboardObject<ActivityObjectPayload>) => void;
 }
 
 const SHAPE_OPTIONS: { id: ShapeKind; label: string }[] = [
@@ -75,6 +95,18 @@ const LINE_OPTIONS: { id: LineArrowKind; label: string }[] = [
   { id: "double_arrow", label: "Double" },
 ];
 
+const ROUTING_OPTIONS: { id: LineRouting; label: string }[] = [
+  { id: "straight", label: "Straight" },
+  { id: "curved", label: "Curved" },
+  { id: "elbow", label: "Elbow" },
+];
+
+const DASH_OPTIONS: { id: StrokeDashPreset; label: string }[] = [
+  { id: "solid", label: "Solid" },
+  { id: "dashed", label: "Dashed" },
+  { id: "dotted", label: "Dotted" },
+];
+
 const GRID_OPTIONS: { id: WhiteboardGrid; label: string }[] = [
   { id: "none", label: "None" },
   { id: "dot", label: "Dots" },
@@ -91,13 +123,39 @@ function objectDisplayName(obj: WhiteboardObject, idx: number): string {
         : `Ink Stroke #${idx + 1}`;
     case "shape": {
       const sp = obj.payload as ShapePayload;
-      return sp.label ? `Shape: ${sp.label.slice(0, 18)}` : `${sp.shape_kind.replace("_", " ")} #${idx + 1}`;
+      return sp.label
+        ? `Shape: ${sp.label.slice(0, 18)}`
+        : `${sp.shape_kind.replace("_", " ")} #${idx + 1}`;
     }
     case "line_arrow":
       return `${(obj.payload as LineArrowPayload).kind.replace("_", " ")} #${idx + 1}`;
     case "text": {
       const txt = (obj.payload as TextPayload).text?.trim();
       return txt ? `Text: ${txt.slice(0, 20)}` : `Text Box #${idx + 1}`;
+    }
+    case "math_equation":
+      return `KaTeX Equation #${idx + 1}`;
+    case "number_line":
+      return `Number Line #${idx + 1}`;
+    case "coordinate_plane":
+      return `Coordinate Plane #${idx + 1}`;
+    case "geometry_tool":
+      return `Geometry Tool #${idx + 1}`;
+    case "diagram_node":
+      return `Diagram Node #${idx + 1}`;
+    case "chart":
+      return `Chart #${idx + 1}`;
+    case "english_tiles":
+      return `English Tiles #${idx + 1}`;
+    case "sticker":
+      return `Sticker #${idx + 1}`;
+    case "resource_object": {
+      const rp = obj.payload as ResourceObjectPayload;
+      return rp.filename ? `File: ${rp.filename.slice(0, 18)}` : `Attachment #${idx + 1}`;
+    }
+    case "activity_object": {
+      const ap = obj.payload as ActivityObjectPayload;
+      return ap.title ? `Activity: ${ap.title.slice(0, 16)}` : `Activity #${idx + 1}`;
     }
     default:
       return `${obj.type.replace(/_/g, " ")} #${idx + 1}`;
@@ -113,8 +171,19 @@ export function WhiteboardInspector({
   onSelectIds,
   onCommitCommand,
   onDuplicateSelected,
+  onConfigureActivity,
+  onMonitorActivityRun,
 }: WhiteboardInspectorProps) {
   const [tab, setTab] = useState<"style" | "page">("style");
+  const prevSelCountRef = useRef(0);
+
+  // Auto-switch to Style & Object tab when user selects an object from an empty selection
+  useEffect(() => {
+    if (prevSelCountRef.current === 0 && selectedIds.length > 0) {
+      setTab("style");
+    }
+    prevSelCountRef.current = selectedIds.length;
+  }, [selectedIds.length]);
 
   const selectedObjects = page.objects.filter((o) =>
     selectedIds.includes(o.id),
@@ -128,6 +197,8 @@ export function WhiteboardInspector({
       ? selectedObjects[0].group_id
       : null;
 
+  // Single source of truth: derived directly from canonical selectedObjects (falling back to toolSettings only when empty)
+  const derived = deriveSelectionStyle(selectedObjects, toolSettings);
   const layersReversed = sortByOrderKey(page.objects).reverse();
 
   const updatePrimaryPayload = (patch: Record<string, unknown>) => {
@@ -142,48 +213,33 @@ export function WhiteboardInspector({
     });
   };
 
-  const applyColorToSelectionOrTool = (
-    target: "stroke" | "fill",
-    hex: string,
-  ) => {
-    if (target === "stroke") {
-      onChangeToolSettings({ strokeColor: hex });
-    } else {
-      onChangeToolSettings({ fillColor: hex });
+  const applyUnifiedPatch = (patch: UniformStylePatch) => {
+    const toolPatch: Partial<KonvaToolSettings> = {};
+    if (patch.strokeColor !== undefined) toolPatch.strokeColor = patch.strokeColor;
+    if (patch.fillColor !== undefined) toolPatch.fillColor = patch.fillColor;
+    if (patch.strokeWidth !== undefined) {
+      toolPatch.strokeWidth = patch.strokeWidth;
+      toolPatch.penSize = Math.max(2, patch.strokeWidth * 1.4);
+    }
+    if (patch.strokeDash !== undefined) toolPatch.strokeDash = patch.strokeDash;
+    if (patch.lineKind !== undefined) toolPatch.lineKind = patch.lineKind;
+    if (patch.lineRouting !== undefined) toolPatch.lineRouting = patch.lineRouting;
+    if (patch.styleMode !== undefined) toolPatch.styleMode = patch.styleMode;
+    if (patch.fontFamily !== undefined) toolPatch.fontFamily = patch.fontFamily;
+    if (patch.fontSize !== undefined) toolPatch.fontSize = patch.fontSize;
+    if (patch.fontWeight !== undefined) toolPatch.fontWeight = patch.fontWeight;
+    if (patch.fontStyle !== undefined) toolPatch.fontStyle = patch.fontStyle;
+    if (patch.textDecoration !== undefined) {
+      toolPatch.textDecoration = patch.textDecoration;
+    }
+    if (patch.textAlign !== undefined) toolPatch.textAlign = patch.textAlign;
+
+    if (Object.keys(toolPatch).length > 0) {
+      onChangeToolSettings(toolPatch);
     }
     if (readOnly || selectedObjects.length === 0) return;
 
-    const updated: WhiteboardObject[] = [];
-    for (const obj of selectedObjects) {
-      if (obj.locked) continue;
-      if (obj.type === "stroke" && target === "stroke") {
-        updated.push({
-          ...obj,
-          payload: { ...(obj.payload as StrokePayload), color: hex },
-        });
-      } else if (obj.type === "shape") {
-        updated.push({
-          ...obj,
-          payload: {
-            ...(obj.payload as ShapePayload),
-            ...(target === "stroke" ? { stroke: hex } : { fill: hex }),
-          },
-        });
-      } else if (obj.type === "line_arrow" && target === "stroke") {
-        updated.push({
-          ...obj,
-          payload: { ...(obj.payload as LineArrowPayload), stroke: hex },
-        });
-      } else if (obj.type === "text") {
-        updated.push({
-          ...obj,
-          payload: {
-            ...(obj.payload as TextPayload),
-            ...(target === "stroke" ? { color: hex } : { background_color: hex }),
-          },
-        });
-      }
-    }
+    const updated = applyUniformStyleToObjects(selectedObjects, patch);
     if (updated.length > 0) {
       onCommitCommand({
         type: "object.upsert_many",
@@ -193,14 +249,20 @@ export function WhiteboardInspector({
     }
   };
 
-  const applyStyleMode = (mode: WhiteboardStyleMode) => {
-    onChangeToolSettings({ styleMode: mode });
-    if (readOnly || selectedIds.length === 0) return;
+  const updatePrimaryGeometry = (
+    field: "x" | "y" | "width" | "height" | "rotation",
+    raw: string,
+  ) => {
+    if (!primary || readOnly || primary.locked) return;
+    const val = Number(raw);
+    if (!Number.isFinite(val)) return;
+    const clamped =
+      field === "width" || field === "height" ? Math.max(16, Math.round(val)) : val;
     onCommitCommand({
       type: "object.patch",
       page_id: page.id,
-      object_ids: selectedObjects.filter((o) => !o.locked).map((o) => o.id),
-      patch: { style_mode: mode },
+      object_ids: [primary.id],
+      patch: { [field]: clamped },
     });
   };
 
@@ -224,8 +286,13 @@ export function WhiteboardInspector({
     });
   };
 
+  const isBold =
+    derived.fontWeight === "bold" || derived.fontWeight === "semibold";
+  const isItalic = derived.fontStyle === "italic";
+  const isUnderline = derived.textDecoration === "underline";
+
   return (
-    <aside className="flex h-full w-72 shrink-0 flex-col border-l border-white/10 bg-[#181F1A]/90 backdrop-blur-md">
+    <aside className="flex h-full w-76 shrink-0 flex-col border-l border-white/10 bg-[#181F1A]/94 backdrop-blur-md">
       {/* Tab Header */}
       <div className="flex items-center gap-1 border-b border-white/10 p-2">
         <button
@@ -238,7 +305,7 @@ export function WhiteboardInspector({
           }`}
         >
           <SlidersHorizontal className="h-3.5 w-3.5" />
-          Style & Object
+          Style &amp; Object
         </button>
         <button
           type="button"
@@ -250,7 +317,7 @@ export function WhiteboardInspector({
           }`}
         >
           <Layers className="h-3.5 w-3.5" />
-          Page & Layers
+          Page &amp; Layers
         </button>
       </div>
 
@@ -258,51 +325,91 @@ export function WhiteboardInspector({
       <div className="flex-1 overflow-y-auto p-3.5 space-y-4">
         {tab === "style" ? (
           <>
-            {/* Style Mode: Clean vs RoughJS Sketch */}
-            <div className="space-y-1.5">
-              <div className="flex items-center justify-between text-[11px] font-medium uppercase tracking-wider text-[#A6B0A8]">
-                <span>Visual Style</span>
-                <span className="text-[10px] text-[#D6C29F]">RoughJS</span>
+            {/* Live Geometry Inspector (synced live with canvas drag/resize/rotate) */}
+            {primary && (
+              <div className="space-y-1.5">
+                <div className="flex items-center justify-between text-[11px] font-medium uppercase tracking-wider text-[#A6B0A8]">
+                  <span>Transform</span>
+                  <span className="text-[10px] capitalize text-[#8FAF94]">
+                    {primary.type.replace(/_/g, " ")}
+                  </span>
+                </div>
+                <div className="grid grid-cols-5 gap-1">
+                  {(
+                    [
+                      { key: "x", label: "X", val: Math.round(primary.x) },
+                      { key: "y", label: "Y", val: Math.round(primary.y) },
+                      { key: "width", label: "W", val: Math.round(primary.width) },
+                      { key: "height", label: "H", val: Math.round(primary.height) },
+                      { key: "rotation", label: "°", val: Math.round(primary.rotation) },
+                    ] as const
+                  ).map((g) => (
+                    <label key={g.key} className="space-y-0.5">
+                      <span className="block text-center text-[9px] text-[#A6B0A8]">
+                        {g.label}
+                      </span>
+                      <input
+                        type="number"
+                        disabled={readOnly || primary.locked}
+                        value={g.val}
+                        onChange={(e) =>
+                          updatePrimaryGeometry(g.key, e.target.value)
+                        }
+                        className="w-full rounded border border-white/12 bg-[#101411] px-1 py-0.5 text-center text-[11px] tabular-nums text-[#F3F0E8] outline-none focus:border-[#8FAF94]"
+                      />
+                    </label>
+                  ))}
+                </div>
               </div>
-              <div className="grid grid-cols-2 gap-1.5">
-                {(["clean", "sketch"] as const).map((mode) => {
-                  const active = primary
-                    ? primary.style_mode === mode
-                    : toolSettings.styleMode === mode;
-                  return (
-                    <button
-                      key={mode}
-                      type="button"
-                      disabled={readOnly}
-                      onClick={() => applyStyleMode(mode)}
-                      className={`rounded-lg border px-2.5 py-1.5 text-xs font-medium capitalize transition-colors ${
-                        active
-                          ? "border-[#8FAF94]/50 bg-[#8FAF94]/20 text-[#F3F0E8]"
-                          : "border-white/10 bg-[#101411]/60 text-[#A6B0A8] hover:text-[#F3F0E8]"
-                      }`}
-                    >
-                      {mode === "clean" ? "Clean Crisp" : "Hand Sketch"}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
+            )}
 
-            {/* Stroke / Ink Color Swatches */}
+            {/* Style Mode: Clean vs RoughJS Sketch */}
+            {derived.supportsSketchMode && (
+              <div className="space-y-1.5">
+                <div className="flex items-center justify-between text-[11px] font-medium uppercase tracking-wider text-[#A6B0A8]">
+                  <span>Visual Style</span>
+                  <span className="text-[10px] text-[#D6C29F]">RoughJS</span>
+                </div>
+                <div className="grid grid-cols-2 gap-1.5">
+                  {(["clean", "sketch"] as WhiteboardStyleMode[]).map((mode) => {
+                    const active = derived.styleMode === mode;
+                    return (
+                      <button
+                        key={mode}
+                        type="button"
+                        disabled={readOnly || anyLocked}
+                        onClick={() => applyUnifiedPatch({ styleMode: mode })}
+                        className={`rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-colors ${
+                          active
+                            ? "border-[#8FAF94]/50 bg-[#8FAF94]/20 text-[#F3F0E8]"
+                            : "border-white/10 bg-[#101411]/60 text-[#A6B0A8] hover:text-[#F3F0E8]"
+                        }`}
+                      >
+                        {mode === "clean" ? "Clean Crisp" : "Hand Sketch"}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
+            {/* Stroke / Ink Color Swatches (live-synced to derived.strokeColor) */}
             <div className="space-y-1.5">
               <span className="text-[11px] font-medium uppercase tracking-wider text-[#A6B0A8]">
-                Ink / Stroke Color
+                {primary?.type === "text" || primary?.type === "math_equation"
+                  ? "Text / Ink Color"
+                  : "Stroke / Accent Color"}
               </span>
               <div className="grid grid-cols-8 gap-1.5">
                 {WHITEBOARD_COLOR_SWATCHES.map((sw) => {
-                  const active = toolSettings.strokeColor === sw.hex;
+                  const active = derived.strokeColor === sw.hex;
                   return (
                     <button
                       key={sw.hex}
                       type="button"
                       title={sw.name}
-                      disabled={readOnly}
-                      onClick={() => applyColorToSelectionOrTool("stroke", sw.hex)}
+                      disabled={readOnly || anyLocked}
+                      onClick={() => applyUnifiedPatch({ strokeColor: sw.hex })}
                       style={{ backgroundColor: sw.hex }}
                       className={`h-6 w-6 rounded-full border transition-transform ${
                         active
@@ -315,78 +422,96 @@ export function WhiteboardInspector({
               </div>
             </div>
 
-            {/* Fill Color Swatches */}
-            <div className="space-y-1.5">
-              <span className="text-[11px] font-medium uppercase tracking-wider text-[#A6B0A8]">
-                Shape Fill / Text Bg
-              </span>
-              <div className="flex flex-wrap items-center gap-1.5">
-                <button
-                  type="button"
-                  title="Transparent"
-                  disabled={readOnly}
-                  onClick={() =>
-                    applyColorToSelectionOrTool("fill", "transparent")
-                  }
-                  className={`h-6 rounded-md border px-2 text-[10px] font-medium ${
-                    toolSettings.fillColor === "transparent"
-                      ? "border-[#8FAF94] bg-[#8FAF94]/20 text-[#F3F0E8]"
-                      : "border-white/15 bg-[#101411]/60 text-[#A6B0A8]"
-                  }`}
-                >
-                  None
-                </button>
-                {WHITEBOARD_COLOR_SWATCHES.slice(0, 6).map((sw) => (
+            {/* Fill Color Swatches (live-synced to derived.fillColor) */}
+            {derived.supportsFill && (
+              <div className="space-y-1.5">
+                <span className="text-[11px] font-medium uppercase tracking-wider text-[#A6B0A8]">
+                  Fill / Background
+                </span>
+                <div className="flex flex-wrap items-center gap-1.5">
                   <button
-                    key={`fill-${sw.hex}`}
                     type="button"
-                    title={sw.name}
-                    disabled={readOnly}
-                    onClick={() => applyColorToSelectionOrTool("fill", sw.hex)}
-                    style={{ backgroundColor: sw.hex }}
-                    className={`h-6 w-6 rounded-full border transition-transform ${
-                      toolSettings.fillColor === sw.hex
-                        ? "scale-110 border-[#D6C29F] ring-2 ring-[#8FAF94]/50"
-                        : "border-white/25 hover:scale-105"
-                    }`}
-                  />
-                ))}
-              </div>
-            </div>
-
-            {/* Stroke Width / Pen Thickness */}
-            <div className="space-y-1.5">
-              <div className="flex items-center justify-between text-[11px] text-[#A6B0A8]">
-                <span className="font-medium uppercase tracking-wider">
-                  Stroke Weight
-                </span>
-                <span className="tabular-nums text-[#F3F0E8]">
-                  {toolSettings.strokeWidth}px
-                </span>
-              </div>
-              <input
-                type="range"
-                min={1}
-                max={16}
-                step={1}
-                disabled={readOnly}
-                value={toolSettings.strokeWidth}
-                onChange={(e) => {
-                  const val = Number(e.target.value);
-                  onChangeToolSettings({ strokeWidth: val, penSize: Math.max(2, val * 1.4) });
-                  if (primary && !primary.locked) {
-                    if (primary.type === "shape" || primary.type === "line_arrow") {
-                      updatePrimaryPayload({ stroke_width: val });
-                    } else if (primary.type === "stroke") {
-                      updatePrimaryPayload({ size: Math.max(2, val * 1.4) });
+                    title="Transparent"
+                    disabled={readOnly || anyLocked}
+                    onClick={() =>
+                      applyUnifiedPatch({ fillColor: "transparent" })
                     }
-                  }
-                }}
-                className="w-full accent-[#8FAF94]"
-              />
-            </div>
+                    className={`h-6 rounded-md border px-2 text-[10px] font-medium ${
+                      derived.fillColor === "transparent"
+                        ? "border-[#8FAF94] bg-[#8FAF94]/20 text-[#F3F0E8]"
+                        : "border-white/15 bg-[#101411]/60 text-[#A6B0A8]"
+                    }`}
+                  >
+                    None
+                  </button>
+                  {WHITEBOARD_COLOR_SWATCHES.slice(0, 6).map((sw) => (
+                    <button
+                      key={`fill-${sw.hex}`}
+                      type="button"
+                      title={sw.name}
+                      disabled={readOnly || anyLocked}
+                      onClick={() => applyUnifiedPatch({ fillColor: sw.hex })}
+                      style={{ backgroundColor: sw.hex }}
+                      className={`h-6 w-6 rounded-full border transition-transform ${
+                        derived.fillColor === sw.hex
+                          ? "scale-110 border-[#D6C29F] ring-2 ring-[#8FAF94]/50"
+                          : "border-white/25 hover:scale-105"
+                      }`}
+                    />
+                  ))}
+                </div>
+              </div>
+            )}
 
-            {/* Shape Kind Picker (when shape selected or default shape tool) */}
+            {/* Stroke Width & Dash */}
+            {derived.supportsStrokeWidth && (
+              <div className="space-y-2">
+                <div className="space-y-1">
+                  <div className="flex items-center justify-between text-[11px] text-[#A6B0A8]">
+                    <span className="font-medium uppercase tracking-wider">
+                      Stroke Weight
+                    </span>
+                    <span className="tabular-nums text-[#F3F0E8]">
+                      {derived.strokeWidth}px
+                    </span>
+                  </div>
+                  <input
+                    type="range"
+                    min={1}
+                    max={16}
+                    step={1}
+                    disabled={readOnly || anyLocked}
+                    value={derived.strokeWidth}
+                    onChange={(e) =>
+                      applyUnifiedPatch({ strokeWidth: Number(e.target.value) })
+                    }
+                    className="w-full accent-[#8FAF94]"
+                  />
+                </div>
+
+                {derived.supportsDash && (
+                  <div className="grid grid-cols-3 gap-1">
+                    {DASH_OPTIONS.map((d) => (
+                      <button
+                        key={d.id}
+                        type="button"
+                        disabled={readOnly || anyLocked}
+                        onClick={() => applyUnifiedPatch({ strokeDash: d.id })}
+                        className={`rounded-md border py-1 text-[11px] ${
+                          derived.strokeDash === d.id
+                            ? "border-[#8FAF94]/50 bg-[#8FAF94]/20 text-[#F3F0E8]"
+                            : "border-white/10 bg-[#101411]/50 text-[#A6B0A8]"
+                        }`}
+                      >
+                        {d.label}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* Shape Kind Picker */}
             {(!primary || primary.type === "shape") && (
               <div className="space-y-1.5">
                 <span className="text-[11px] font-medium uppercase tracking-wider text-[#A6B0A8]">
@@ -394,14 +519,15 @@ export function WhiteboardInspector({
                 </span>
                 <div className="grid grid-cols-4 gap-1">
                   {SHAPE_OPTIONS.map((opt) => {
-                    const active = primary?.type === "shape"
-                      ? (primary.payload as ShapePayload).shape_kind === opt.id
-                      : toolSettings.shapeKind === opt.id;
+                    const active =
+                      primary?.type === "shape"
+                        ? (primary.payload as ShapePayload).shape_kind === opt.id
+                        : toolSettings.shapeKind === opt.id;
                     return (
                       <button
                         key={opt.id}
                         type="button"
-                        disabled={readOnly}
+                        disabled={readOnly || anyLocked}
                         onClick={() => {
                           onChangeToolSettings({ shapeKind: opt.id });
                           if (primary?.type === "shape") {
@@ -425,97 +551,160 @@ export function WhiteboardInspector({
               </div>
             )}
 
-            {/* Line / Arrow Style */}
-            {primary?.type === "line_arrow" && (
-              <div className="space-y-1.5">
+            {/* Connector Endpoints & Routing */}
+            {derived.supportsConnector && (
+              <div className="space-y-2">
                 <span className="text-[11px] font-medium uppercase tracking-wider text-[#A6B0A8]">
-                  Connector Endpoints
+                  Connector Style
                 </span>
                 <div className="grid grid-cols-3 gap-1">
-                  {LINE_OPTIONS.map((opt) => {
-                    const active =
-                      (primary.payload as LineArrowPayload).kind === opt.id;
-                    return (
-                      <button
-                        key={opt.id}
-                        type="button"
-                        disabled={readOnly}
-                        onClick={() => {
-                          onChangeToolSettings({ lineKind: opt.id });
-                          updatePrimaryPayload({ kind: opt.id });
-                        }}
-                        className={`rounded-md border px-2 py-1 text-[11px] transition-colors ${
-                          active
-                            ? "border-[#8FAF94]/50 bg-[#8FAF94]/20 text-[#F3F0E8]"
-                            : "border-white/10 bg-[#101411]/50 text-[#A6B0A8] hover:text-[#F3F0E8]"
-                        }`}
-                      >
-                        {opt.label}
-                      </button>
-                    );
-                  })}
+                  {LINE_OPTIONS.map((opt) => (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      disabled={readOnly || anyLocked}
+                      onClick={() => applyUnifiedPatch({ lineKind: opt.id })}
+                      className={`rounded-md border px-2 py-1 text-[11px] ${
+                        derived.lineKind === opt.id
+                          ? "border-[#8FAF94]/50 bg-[#8FAF94]/20 text-[#F3F0E8]"
+                          : "border-white/10 bg-[#101411]/50 text-[#A6B0A8]"
+                      }`}
+                    >
+                      {opt.label}
+                    </button>
+                  ))}
+                </div>
+                <div className="grid grid-cols-3 gap-1">
+                  {ROUTING_OPTIONS.map((opt) => (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      disabled={readOnly || anyLocked}
+                      onClick={() => applyUnifiedPatch({ lineRouting: opt.id })}
+                      className={`rounded-md border px-2 py-1 text-[11px] ${
+                        derived.lineRouting === opt.id
+                          ? "border-[#8FAF94]/50 bg-[#8FAF94]/20 text-[#F3F0E8]"
+                          : "border-white/10 bg-[#101411]/50 text-[#A6B0A8]"
+                      }`}
+                    >
+                      {opt.label}
+                    </button>
+                  ))}
                 </div>
               </div>
             )}
 
-            {/* Text Typography */}
-            {primary?.type === "text" && (() => {
-              const tp = primary.payload as TextPayload;
-              return (
-                <div className="space-y-2.5 border-t border-white/10 pt-3">
-                  <span className="text-[11px] font-medium uppercase tracking-wider text-[#A6B0A8]">
-                    Typography
-                  </span>
+            {/* Unified Typography (Text, Shapes, Diagram Nodes & Educational Primitives) */}
+            {derived.supportsTypography && (
+              <div className="space-y-2 border-t border-white/10 pt-3">
+                <span className="text-[11px] font-medium uppercase tracking-wider text-[#A6B0A8]">
+                  Typography
+                </span>
+
+                {primary?.type !== "math_equation" && (
                   <div className="grid grid-cols-3 gap-1">
-                    {(["Inter", "Fredoka", "JetBrains Mono"] as TextFontFamily[]).map(
-                      (ff) => (
-                        <button
-                          key={ff}
-                          type="button"
-                          disabled={readOnly || primary.locked}
-                          onClick={() => {
-                            onChangeToolSettings({ fontFamily: ff });
-                            updatePrimaryPayload({ font_family: ff });
-                          }}
-                          className={`truncate rounded-md border px-1.5 py-1 text-[11px] ${
-                            tp.font_family === ff
-                              ? "border-[#8FAF94]/50 bg-[#8FAF94]/20 text-[#F3F0E8]"
-                              : "border-white/10 bg-[#101411]/50 text-[#A6B0A8]"
-                          }`}
-                        >
-                          {ff === "JetBrains Mono" ? "Mono" : ff}
-                        </button>
-                      ),
-                    )}
+                    {(
+                      ["Inter", "Fredoka", "JetBrains Mono"] as TextFontFamily[]
+                    ).map((ff) => (
+                      <button
+                        key={ff}
+                        type="button"
+                        disabled={readOnly || anyLocked}
+                        onClick={() => applyUnifiedPatch({ fontFamily: ff })}
+                        className={`truncate rounded-md border px-1.5 py-1 text-[11px] ${
+                          derived.fontFamily === ff
+                            ? "border-[#8FAF94]/50 bg-[#8FAF94]/20 text-[#F3F0E8]"
+                            : "border-white/10 bg-[#101411]/50 text-[#A6B0A8]"
+                        }`}
+                      >
+                        {ff === "JetBrains Mono" ? "Mono" : ff}
+                      </button>
+                    ))}
                   </div>
+                )}
+
+                {/* Bold / Italic / Underline Toggles */}
+                <div className="grid grid-cols-3 gap-1">
+                  <button
+                    type="button"
+                    disabled={readOnly || anyLocked}
+                    onClick={() =>
+                      applyUnifiedPatch({ fontWeight: isBold ? "normal" : "bold" })
+                    }
+                    className={`flex items-center justify-center gap-1 rounded-md border py-1 text-[11px] ${
+                      isBold
+                        ? "border-[#8FAF94]/50 bg-[#8FAF94]/20 text-[#F3F0E8]"
+                        : "border-white/10 bg-[#101411]/50 text-[#A6B0A8]"
+                    }`}
+                  >
+                    <Bold className="h-3 w-3" /> Bold
+                  </button>
+                  <button
+                    type="button"
+                    disabled={readOnly || anyLocked}
+                    onClick={() =>
+                      applyUnifiedPatch({
+                        fontStyle: isItalic ? "normal" : "italic",
+                      })
+                    }
+                    className={`flex items-center justify-center gap-1 rounded-md border py-1 text-[11px] ${
+                      isItalic
+                        ? "border-[#8FAF94]/50 bg-[#8FAF94]/20 text-[#F3F0E8]"
+                        : "border-white/10 bg-[#101411]/50 text-[#A6B0A8]"
+                    }`}
+                  >
+                    <Italic className="h-3 w-3" /> Italic
+                  </button>
+                  <button
+                    type="button"
+                    disabled={
+                      readOnly || anyLocked || !derived.supportsUnderlineAndAlign
+                    }
+                    onClick={() =>
+                      applyUnifiedPatch({
+                        textDecoration: isUnderline ? "none" : "underline",
+                      })
+                    }
+                    className={`flex items-center justify-center gap-1 rounded-md border py-1 text-[11px] disabled:opacity-35 ${
+                      isUnderline
+                        ? "border-[#8FAF94]/50 bg-[#8FAF94]/20 text-[#F3F0E8]"
+                        : "border-white/10 bg-[#101411]/50 text-[#A6B0A8]"
+                    }`}
+                  >
+                    <Underline className="h-3 w-3" /> Under
+                  </button>
+                </div>
+
+                {derived.supportsFontSize && (
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-xs text-[#A6B0A8]">Size</span>
                     <input
                       type="range"
                       min={12}
                       max={72}
-                      disabled={readOnly || primary.locked}
-                      value={tp.font_size || 22}
-                      onChange={(e) => {
-                        const sz = Number(e.target.value);
-                        onChangeToolSettings({ fontSize: sz });
-                        updatePrimaryPayload({ font_size: sz });
-                      }}
+                      disabled={readOnly || anyLocked}
+                      value={derived.fontSize}
+                      onChange={(e) =>
+                        applyUnifiedPatch({ fontSize: Number(e.target.value) })
+                      }
                       className="flex-1 accent-[#8FAF94]"
                     />
                     <span className="w-8 text-right text-xs tabular-nums text-[#F3F0E8]">
-                      {tp.font_size}
+                      {derived.fontSize}
                     </span>
                   </div>
+                )}
+
+                {derived.supportsUnderlineAndAlign && (
                   <div className="grid grid-cols-3 gap-1">
                     {(["left", "center", "right"] as TextAlign[]).map((al) => (
                       <button
                         key={al}
                         type="button"
-                        disabled={readOnly || primary.locked}
-                        onClick={() => updatePrimaryPayload({ text_align: al })}
+                        disabled={readOnly || anyLocked}
+                        onClick={() => applyUnifiedPatch({ textAlign: al })}
                         className={`rounded-md border py-1 text-[11px] capitalize ${
-                          tp.text_align === al
+                          derived.textAlign === al
                             ? "border-[#8FAF94]/50 bg-[#8FAF94]/20 text-[#F3F0E8]"
                             : "border-white/10 bg-[#101411]/50 text-[#A6B0A8]"
                         }`}
@@ -524,9 +713,20 @@ export function WhiteboardInspector({
                       </button>
                     ))}
                   </div>
-                </div>
-              );
-            })()}
+                )}
+              </div>
+            )}
+
+            {/* Typed Slice 5b/5c Educational Primitive, Activity & Resource Editors */}
+            {primary && (
+              <EducationalObjectInspector
+                obj={primary}
+                readOnly={readOnly}
+                onUpdatePayload={updatePrimaryPayload}
+                onConfigureActivity={onConfigureActivity}
+                onMonitorActivityRun={onMonitorActivityRun}
+              />
+            )}
 
             {/* Selected Object Actions: Opacity, Arrange, Align, Group, Lock, Delete */}
             {selectedObjects.length > 0 && (
@@ -595,7 +795,7 @@ export function WhiteboardInspector({
                     max={1}
                     step={0.05}
                     disabled={readOnly || anyLocked}
-                    value={primary?.opacity ?? 1}
+                    value={primary?.opacity ?? selectedObjects[0]?.opacity ?? 1}
                     onChange={(e) =>
                       onCommitCommand({
                         type: "object.patch",
@@ -609,7 +809,10 @@ export function WhiteboardInspector({
                     className="flex-1 accent-[#8FAF94]"
                   />
                   <span className="w-9 text-right text-xs tabular-nums text-[#F3F0E8]">
-                    {Math.round((primary?.opacity ?? 1) * 100)}%
+                    {Math.round(
+                      (primary?.opacity ?? selectedObjects[0]?.opacity ?? 1) * 100,
+                    )}
+                    %
                   </span>
                 </div>
 
@@ -669,6 +872,34 @@ export function WhiteboardInspector({
                       </div>
                     </div>
 
+                    {selectedObjects.length === 2 &&
+                      selectedObjects.every(
+                        (o) => o.type === "diagram_node" || o.type === "shape",
+                      ) && (
+                        <button
+                          type="button"
+                          disabled={readOnly}
+                          onClick={() => {
+                            const conn = createSnapBoundConnector(
+                              page,
+                              selectedObjects[0],
+                              selectedObjects[1],
+                              toolSettings.strokeColor || "#8FAF94",
+                            );
+                            onCommitCommand({
+                              type: "object.upsert",
+                              page_id: page.id,
+                              object: conn,
+                            });
+                            onSelectIds([conn.id]);
+                          }}
+                          className="flex w-full items-center justify-center gap-1.5 rounded-lg border border-[#8FAF94]/40 bg-[#8FAF94]/15 px-2.5 py-1.5 text-xs font-medium text-[#F3F0E8] hover:bg-[#8FAF94]/25"
+                        >
+                          <GitBranch className="h-3.5 w-3.5 text-[#8FAF94]" />
+                          Connect with Snap Arrow
+                        </button>
+                      )}
+
                     <div className="flex gap-1.5">
                       {activeGroupId ? (
                         <button
@@ -707,7 +938,7 @@ export function WhiteboardInspector({
                   </>
                 )}
 
-                {/* Classroom Object Permissions (canonical schema ready for Slice 5d) */}
+                {/* Classroom Object Permissions */}
                 <div className="space-y-1.5 border-t border-white/10 pt-3">
                   <div className="flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-wider text-[#A6B0A8]">
                     <ShieldCheck className="h-3.5 w-3.5 text-[#8FAF94]" />
@@ -753,6 +984,45 @@ export function WhiteboardInspector({
           </>
         ) : (
           <>
+            {/* Canvas Mode: Infinite vs Fixed Frame */}
+            <div className="space-y-1.5">
+              <span className="text-[11px] font-medium uppercase tracking-wider text-[#A6B0A8]">
+                Canvas Bounds
+              </span>
+              <div className="grid grid-cols-2 gap-1.5">
+                {(
+                  [
+                    { id: "infinite", label: "Infinite Canvas" },
+                    { id: "frame", label: "Slide Frame" },
+                  ] as { id: CanvasMode; label: string }[]
+                ).map((m) => {
+                  const currentMode = page.background.canvas_mode ?? "infinite";
+                  const active = currentMode === m.id;
+                  return (
+                    <button
+                      key={m.id}
+                      type="button"
+                      disabled={readOnly}
+                      onClick={() =>
+                        onCommitCommand({
+                          type: "page.set_background",
+                          page_id: page.id,
+                          background: { canvas_mode: m.id },
+                        })
+                      }
+                      className={`rounded-lg border px-2 py-1.5 text-xs font-medium ${
+                        active
+                          ? "border-[#8FAF94]/50 bg-[#8FAF94]/20 text-[#F3F0E8]"
+                          : "border-white/10 bg-[#101411]/60 text-[#A6B0A8] hover:text-[#F3F0E8]"
+                      }`}
+                    >
+                      {m.label}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
             {/* Isolated Page Surface Theme */}
             <div className="space-y-1.5">
               <span className="text-[11px] font-medium uppercase tracking-wider text-[#A6B0A8]">
