@@ -217,8 +217,8 @@ github.com/newrelic/go-agent/v3 v3.40.1 h1:8nb4R252Fpuc3oySvlHpDwqySqaPWL5nf7ZVE
 github.com/newrelic/go-agent/v3 v3.40.1/go.mod h1:X0TLXDo+ttefTIue1V96Y5seb8H6wqf6uUq4UpPsYj8=
 github.com/newrelic/go-agent/v3/integrations/logcontext-v2/nrwriter v1.0.1 h1:toG3gbzYlm9LxL6KFbfykVHk8RXivM7OD2hmqJG7bpY=
 github.com/newrelic/go-agent/v3/integrations/logcontext-v2/nrwriter v1.0.1/go.mod h1:7N1iAritq/sxgJ8Cbak13iQeQdVZS+wFyoRSMGXGksg=
-github.com/newrelic/go-agent/v3/integrations/logcontext-v2/zerologWriter v1.0.4 h1:AsrvW54o1KRptIoxA+66igDzqKHvaeBpFFlOaQ42G2U=
-github.com/newrelic/go-agent/v3/integrations/logcontext-v2/zerologWriter v1.0.4/go.mod h1:CTjlZ5aTOzuZs2kcNntm1/FhLLbAimhZQCRYzadBuhA=
+github.com/newrelic/go-agent/v3/integrations/logcontext-v2/zerologWriter v1.0.5 h1:pPtcJX2Pbk6AxQ1gvlsaVrE/+1UgH+WDmHRF1xF5wI4=
+github.com/newrelic/go-agent/v3/integrations/logcontext-v2/zerologWriter v1.0.5/go.mod h1:Hot23cpgbuo2bFWkfmj6z5KxVEfFgWFU8vpBMlNSZeY=
 github.com/newrelic/go-agent/v3/integrations/nrecho-v4 v1.1.5 h1:jssc3hvAuR3nGFn8JMQ1/5UmIWlfI9DXAGzwBCsQYRg=
 github.com/newrelic/go-agent/v3/integrations/nrecho-v4 v1.1.5/go.mod h1:FVR7PksbXmqbXNPINXQDVqDk+YKdMZ8IWKkmiNmYfak=
 github.com/newrelic/go-agent/v3/integrations/nrpgx5 v1.3.1 h1:dF3ZxV4Y8fSKUVaG6q425y2b+TyW3dNZtRoH5APvofQ=
