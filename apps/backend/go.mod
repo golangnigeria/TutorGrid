@@ -18,10 +18,10 @@ require (
 	github.com/knadh/koanf/v2 v2.2.2
 	github.com/labstack/echo/v4 v4.16.6
 	github.com/nats-io/nats.go v1.56.0
-	github.com/newrelic/go-agent/v3 v3.40.1
+	github.com/newrelic/go-agent/v3 v3.43.3
 	github.com/newrelic/go-agent/v3/integrations/logcontext-v2/zerologWriter v1.0.4
 	github.com/newrelic/go-agent/v3/integrations/nrecho-v4 v1.1.5
-	github.com/newrelic/go-agent/v3/integrations/nrpgx5 v1.3.1
+	github.com/newrelic/go-agent/v3/integrations/nrpgx5 v1.3.4
 	github.com/newrelic/go-agent/v3/integrations/nrpkgerrors v1.1.0
 	github.com/newrelic/go-agent/v3/integrations/nrredis-v9 v1.1.1
 	github.com/pkg/errors v0.9.1
